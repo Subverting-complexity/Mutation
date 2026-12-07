@@ -23,6 +23,7 @@ You only need the keys for the features you actually want. Here is what each one
 | OpenAI | Dictation (speech to text) and AI prompts |
 | Anthropic | AI prompts using Claude models |
 | Deepgram | An alternative dictation service, if you prefer it to OpenAI |
+| Microsoft (Azure Speech) | Another dictation service, using Microsoft's MAI-Transcribe models |
 | Azure Computer Vision (key *and* endpoint) | Reading text out of screenshots and images |
 
 If all you want is the microphone mute, you need no keys at all. That feature works straight away.
@@ -47,10 +48,12 @@ One other message you might see later: if you have set up a dictation service bu
 
 1. Press **Ctrl+Comma** to open **Settings**.
 2. Choose **API keys** in the list on the left.
-3. Paste your key into the matching box: **OpenAI API key**, **Anthropic API key** or **Deepgram API key**.
+3. Paste your key into the matching box: **OpenAI API key**, **Anthropic API key**, **Deepgram API key** or **Microsoft (Azure Speech) API key**.
 4. Save.
 
-The OpenAI key covers both AI prompts and OpenAI dictation, so one key does double duty there. The Deepgram key is only for Deepgram dictation.
+The OpenAI key covers both AI prompts and OpenAI dictation, so one key does double duty there. The Deepgram key is only for Deepgram dictation, and the Microsoft key is only for Microsoft dictation.
+
+Microsoft dictation needs one more thing besides the key: the endpoint (the web address) of your own Azure Speech resource, such as `https://myresource.cognitiveservices.azure.com`. You get the key and the endpoint from the same page in the Azure portal. The endpoint goes in the **Base domain** box of the speech service, under **Speech to Text** in Settings.
 
 The Azure Computer Vision key lives somewhere else, because it belongs to the screenshot features. You will find it under **Screen capture & OCR** in Settings, together with the **Endpoint** box.
 

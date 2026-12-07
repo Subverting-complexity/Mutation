@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using CognitiveSupport;
+using Mutation.Ui.Views.SettingsUi;
 
 namespace Mutation.Ui;
 
@@ -11,7 +12,7 @@ namespace Mutation.Ui;
 public sealed class SpeechServiceEntry : System.ComponentModel.INotifyPropertyChanged
 {
 	private static readonly IReadOnlyList<SpeechToTextProviders> _providerOptions =
-		new[] { SpeechToTextProviders.None, SpeechToTextProviders.OpenAi, SpeechToTextProviders.Deepgram };
+		new[] { SpeechToTextProviders.None, SpeechToTextProviders.OpenAi, SpeechToTextProviders.Deepgram, SpeechToTextProviders.Microsoft };
 
 	private readonly SpeechToTextServiceSettings _model;
 
@@ -52,6 +53,27 @@ public sealed class SpeechServiceEntry : System.ComponentModel.INotifyPropertyCh
 			if (_model.Provider == value) return;
 			_model.Provider = value;
 			OnPropertyChanged(nameof(Provider));
+
+			// A new service starts with OpenAI's address and model. Left in place after a
+			// switch to Microsoft, the address would send the Azure key to OpenAI's server
+			// and the model would name whisper-1, so clear whichever still holds the
+			// untouched OpenAI default. A value the user typed is kept.
+			if (value == SpeechToTextProviders.Microsoft)
+			{
+				if (IsOpenAiDefaultBaseDomain(_model.BaseDomain))
+					BaseDomain = string.Empty;
+				if (string.Equals(_model.ModelId?.Trim(), SettingsDefaults.Speech.DefaultServiceModelId, StringComparison.OrdinalIgnoreCase))
+					ModelId = string.Empty;
+			}
+			// And the way back: a service switched to Microsoft and then back to OpenAI would
+			// otherwise keep the blanks, and OpenAI needs a model. Only blanks are filled.
+			else if (value == SpeechToTextProviders.OpenAi)
+			{
+				if (string.IsNullOrWhiteSpace(_model.BaseDomain))
+					BaseDomain = SettingsDefaults.Speech.DefaultServiceBaseDomain;
+				if (string.IsNullOrWhiteSpace(_model.ModelId))
+					ModelId = SettingsDefaults.Speech.DefaultServiceModelId;
+			}
 		}
 	}
 
@@ -116,6 +138,13 @@ public sealed class SpeechServiceEntry : System.ComponentModel.INotifyPropertyCh
 			OnPropertyChanged(nameof(TimeoutSeconds));
 		}
 	}
+
+	// The OpenAI default address, with or without its trailing slash.
+	private static bool IsOpenAiDefaultBaseDomain(string? baseDomain) =>
+		string.Equals(
+			baseDomain?.Trim().TrimEnd('/'),
+			SettingsDefaults.Speech.DefaultServiceBaseDomain.TrimEnd('/'),
+			StringComparison.OrdinalIgnoreCase);
 
 	private void OnPropertyChanged(string propertyName) =>
 		PropertyChanged?.Invoke(this, new System.ComponentModel.PropertyChangedEventArgs(propertyName));

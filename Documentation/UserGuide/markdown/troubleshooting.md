@@ -69,7 +69,7 @@ Some services answer a busy moment by telling Mutation how long to wait before a
 again. When Mutation is told, it waits that long, up to a minute — so a gap between
 beeps that is longer than usual is the service setting the pace, not something going
 wrong. Deepgram does not tell Mutation, so its retries come at the usual short
-intervals.
+intervals. Microsoft may or may not tell it; if it does, Mutation waits as asked.
 
 Not everything is worth another go. If the service turns the request down for a reason
 that will not change — your key was rejected, or the recording is bigger than it
@@ -714,10 +714,40 @@ naming the mapping.
 fill in the missing shortcut or delete the row. A mapping with a blank side simply
 does nothing until you finish it.
 
+### Microsoft dictation fails straight away
+
+**What's happening.** Microsoft dictation goes to your own Azure Speech resource, so
+three things have to match: the key, the endpoint, and where in the world the resource
+lives. When one of them is wrong, Mutation tells you at once rather than retrying,
+because asking again will not help. The message says what Microsoft objected to:
+
+- **"Microsoft rejected the API key"** means the key is wrong, or it belongs to a
+  different resource from the endpoint.
+- **"Microsoft did not find the transcription service at that address"** means the
+  endpoint is wrong, or the resource is in a region that does not offer MAI-Transcribe.
+- **"The Microsoft speech service ... has no endpoint"** means the **Base domain** box
+  of the service is empty.
+- **"The Microsoft speech service ... still has the OpenAI address"** means the
+  **Base domain** box still holds the OpenAI address. Mutation will not send your
+  Microsoft key there.
+- **"... does not start with https://"** or **"... is not a web address"** means the
+  address in the **Base domain** box is incomplete. It must start with `https://`.
+
+MAI-Transcribe is only offered in these Azure regions: Central India, Central US, East
+US, North Europe, Southeast Asia, Sweden Central, West Europe, West US and West US 2.
+
+**What to do.** In the Azure portal, open your Speech resource and copy its key and its
+endpoint from the same page. Paste the key into **Microsoft (Azure Speech) API key** on
+the **API keys** page of **Settings** (**Ctrl+Comma**). Paste the endpoint, such as
+`https://myresource.cognitiveservices.azure.com`, into the service's **Base domain** box
+under **Speech to Text**. Save, then restart Mutation. If your resource is in a region
+not on the list above, create a new one in a listed region and use its key and
+endpoint instead.
+
 ### A speech service came back set to OpenAI
 
 **What's happening.** Every speech service in the settings file records which company
-does the transcribing — OpenAI or Deepgram. If that entry is missing, blank, or
+does the transcribing — OpenAI, Deepgram or Microsoft. If that entry is missing, blank, or
 misspelt, Mutation cannot tell which one you meant. Rather than refuse to start, it
 sets that service to OpenAI while starting up and keeps everything else you had
 configured. This normally only happens after editing the file by hand — the

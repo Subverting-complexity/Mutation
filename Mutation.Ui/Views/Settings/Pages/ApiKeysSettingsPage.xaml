@@ -20,5 +20,6 @@
 		<controls:SecretBox x:Name="TxtOpenAiKey" Header="OpenAI API key" HelpText="{StaticResource Help.ApiKeys.OpenAi}" />
 		<controls:SecretBox x:Name="TxtAnthropicKey" Header="Anthropic API key" HelpText="{StaticResource Help.ApiKeys.Anthropic}" />
 		<controls:SecretBox x:Name="TxtDeepgramKey" Header="Deepgram API key" HelpText="{StaticResource Help.ApiKeys.Deepgram}" />
+		<controls:SecretBox x:Name="TxtMicrosoftKey" Header="Microsoft (Azure Speech) API key" HelpText="{StaticResource Help.ApiKeys.Microsoft}" />
 	</StackPanel>
 </UserControl>

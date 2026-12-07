@@ -59,11 +59,11 @@
 	<x:String x:Key="Help.Speech.MaxUploadSize">Largest audio file sent for transcription in one go, in megabytes. Anything bigger is split into pieces, each transcribed in turn and joined back together in order. Splits are made where a long pause was removed, so a break falls between sentences. Default 24, which stays under OpenAI's 25 MB limit. Set 0 to never split. Range 0, then 1 to 1000.</x:String>
 	<x:String x:Key="Help.Speech.Services">Define the transcription services you can choose from. Adding, removing, or editing a service definition takes effect after you restart the app; the per-service prompt and the active-service selection apply immediately.</x:String>
 	<x:String x:Key="Help.Speech.Service.Name">A label for this service, shown in the active-service list. Must be unique.</x:String>
-	<x:String x:Key="Help.Speech.Service.Provider">Which transcription backend this service talks to: OpenAI (Whisper) or Deepgram.</x:String>
+	<x:String x:Key="Help.Speech.Service.Provider">Which transcription backend this service talks to: OpenAI (Whisper), Deepgram, or Microsoft (MAI-Transcribe through Azure Speech).</x:String>
 	<x:String x:Key="Help.Speech.Service.ApiKey">Optional override of the central API key for this provider (set under API keys). Leave blank to use the central key; fill it in only to use a different key for this service.</x:String>
-	<x:String x:Key="Help.Speech.Service.BaseDomain">The provider's API base URL, for example https://api.openai.com/. Change only to target a proxy or self-hosted endpoint.</x:String>
-	<x:String x:Key="Help.Speech.Service.ModelId">The provider's model identifier, for example whisper-1.</x:String>
-	<x:String x:Key="Help.Speech.Service.Prompt">Optional priming text sent with each transcription to bias spelling of names and punctuation. Applies immediately for the active service.</x:String>
+	<x:String x:Key="Help.Speech.Service.BaseDomain">The provider's API base URL, for example https://api.openai.com/. Change only to target a proxy or self-hosted endpoint. For Microsoft this is required: enter your Azure Speech resource endpoint, for example https://myresource.cognitiveservices.azure.com.</x:String>
+	<x:String x:Key="Help.Speech.Service.ModelId">The provider's model identifier, for example whisper-1. For Microsoft, leave blank to use MAI-Transcribe-2.5, or enter MAI-Transcribe-2.</x:String>
+	<x:String x:Key="Help.Speech.Service.Prompt">Optional priming text sent with each transcription to bias spelling of names and punctuation. Applies immediately for the active service. Deepgram and Microsoft use only a line that starts with keyterms: followed by comma-separated words; Microsoft sends nothing else from the prompt.</x:String>
 	<x:String x:Key="Help.Speech.Service.Timeout">Per-attempt timeout in seconds for a transcription request to this service before it is retried or aborted.</x:String>
 
 	<!-- Audio -->
@@ -74,6 +74,7 @@
 	<x:String x:Key="Help.ApiKeys.OpenAi">API key used to authenticate requests to OpenAI, for both LLM models and OpenAI/Whisper speech-to-text. A speech service can override this with its own key.</x:String>
 	<x:String x:Key="Help.ApiKeys.Anthropic">API key used to authenticate requests to Anthropic (Claude) models.</x:String>
 	<x:String x:Key="Help.ApiKeys.Deepgram">API key used to authenticate requests to Deepgram speech-to-text. A speech service can override this with its own key.</x:String>
+	<x:String x:Key="Help.ApiKeys.Microsoft">Key of your Azure Speech resource, used for Microsoft MAI-Transcribe speech-to-text. The resource's endpoint goes in the speech service's base domain. A speech service can override this with its own key.</x:String>
 
 	<!-- LLM / AI assistance -->
 	<x:String x:Key="Help.Llm.RequestTimeout">How long to wait for the language model to respond before giving up.</x:String>

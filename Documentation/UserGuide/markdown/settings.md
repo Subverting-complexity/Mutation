@@ -95,7 +95,7 @@ Where your dictation gets turned into text.
 
 | Setting | What it does |
 |---|---|
-| Service definitions | The transcription services you can pick from. Each one has a name, a provider (OpenAI Whisper or Deepgram), an optional key of its own, a model, and a prompt. |
+| Service definitions | The transcription services you can pick from. Each one has a name, a provider (OpenAI Whisper, Deepgram or Microsoft), an optional key of its own, a model, and a prompt. |
 | Per-service prompt | Optional priming text sent with each transcription to nudge the spelling of names and the punctuation. |
 | Recording sessions to keep | How many past recordings stay on disk. Once you pass this, the oldest go first; the recording in progress is never deleted. Anything from 1 to 500, and 10 by default. |
 | Temp directory | The folder your recordings are written to while they are being made. It starts out as `%USERPROFILE%\Mutation`, which means a folder called Mutation inside your own user folder. You can type a full path that starts with a drive, like `D:\Recordings`, or one that starts with a Windows variable (a short code in percent signs that Windows swaps for a real folder), like `%USERPROFILE%` for your user folder or `%LOCALAPPDATA%`. A `~` at the start also means your user folder, so `~\Recordings` works too. |
@@ -107,7 +107,7 @@ Where your dictation gets turned into text.
 > Mutation. The per-service prompt and your choice of active service apply straight
 > away. You choose which service is active from the main window.
 
-If the service you are using is Deepgram, the prompt can also carry a list of words you
+If the service you are using is Deepgram or Microsoft, the prompt can also carry a list of words you
 want it to listen out for. Put them on a line of their own that starts with `keyterms:`
 and separate them with commas, like this:
 
@@ -117,6 +117,26 @@ keyterms: Dr. Bosch, Mutation, WinUI
 
 Everything to the end of that line is the list, so full stops inside a name are safe. A
 full stop at the very end is optional and is not treated as part of the last word.
+
+Microsoft uses only that `keyterms:` line. The rest of the prompt is not sent to it,
+because its model does not take written instructions.
+
+A Microsoft service needs two things filled in that the others can leave alone:
+
+- **Base domain** is the endpoint of your own Azure Speech resource, such as
+  `https://myresource.cognitiveservices.azure.com`. When you change a service's
+  provider to Microsoft, Mutation empties this box if it still holds the OpenAI
+  address. If the box is empty, or does not start with `https://`, Microsoft dictation
+  stops with a message asking for the endpoint. Your key is not sent anywhere.
+- **Model ID** can stay blank, which picks **MAI-Transcribe-2.5**. When you change a
+  service's provider to Microsoft, Mutation empties this box if it still says
+  **whisper-1**. You can type **MAI-Transcribe-2** instead to use the older model.
+
+If you change a service back to OpenAI, Mutation fills an empty **Base domain** or
+**Model ID** box with the OpenAI address and **whisper-1** again.
+
+Microsoft works out which language you are speaking by itself, so there is nothing to
+set for that.
 
 If you clear the **Temp directory** box, type a folder name on its own like
 `Recordings`, misspell a variable like `%USERPROFILES%`, or type a character Windows does not allow in a folder name, such as `|`, Mutation cannot save yet. It puts its own folder back in the box, plays
@@ -152,6 +172,7 @@ service on your behalf.
 | OpenAI API key | Used for OpenAI's AI models and for OpenAI/Whisper dictation. |
 | Anthropic API key | Used for Anthropic (Claude) AI models. |
 | Deepgram API key | Used for Deepgram dictation. |
+| Microsoft (Azure Speech) API key | Used for Microsoft MAI-Transcribe dictation. The matching endpoint goes in the speech service's **Base domain** box. |
 
 A speech service can override its key from the Speech to Text section. Otherwise
 the key here is the one used.

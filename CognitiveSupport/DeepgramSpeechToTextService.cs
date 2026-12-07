@@ -1,7 +1,6 @@
 ﻿using CognitiveSupport.Extensions;
 using Deepgram.Models.Listen.v1.REST;
 using Polly;
-using System.Text.RegularExpressions;
 
 namespace CognitiveSupport;
 
@@ -108,32 +107,8 @@ public class DeepgramSpeechToTextService : ISpeechToTextService
 	}
 
 	/// <summary>
-	/// Reads the comma-separated keyterms out of a prompt line beginning <c>keyterms:</c>.
-	/// <para>
-	/// The list runs to the end of its line, with one optional full stop allowed to close it.
-	/// It used to stop at the first period anywhere, which meant "keyterms: Dr. Bosch, Mutation."
-	/// yielded the single term "Dr" — and keyterms exist precisely to help with names and jargon,
-	/// the text most likely to contain an abbreviation period. A prompt with no closing period
-	/// dropped every term instead (issue #245).
-	/// </para>
+	/// Reads the keyterms out of the prompt; see <see cref="KeytermParser"/>.
 	/// </summary>
-	internal static List<string> ParseKeyterms(string speechToTextPrompt)
-	{
-		if (speechToTextPrompt == null)
-			speechToTextPrompt = string.Empty;
-
-		// Multiline `$` matches before the `\n` of a CRLF, so the `\r` has to be spelled out
-		// or the lazy match swallows it — and with it the closing period it was meant to trim.
-		string pattern = @"(?<=\bkeyterms:[ \t]*).*?(?=\.?[ \t]*\r?$)";
-		Match match = Regex.Match(speechToTextPrompt, pattern, RegexOptions.IgnoreCase | RegexOptions.Multiline);
-		if (match.Success)
-		{
-			string keytermsString = match.Value.Trim();
-			var keyterms = keytermsString.Split(",", StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
-			.ToList();
-			return keyterms;
-		}
-		else
-			return new List<string>();
-	}
+	internal static List<string> ParseKeyterms(string speechToTextPrompt) =>
+		KeytermParser.Parse(speechToTextPrompt);
 }

@@ -211,6 +211,8 @@ Out of the box, Mutation knows about:
   gpt-4o-mini-transcribe)
 - **Groq Whisper 3**
 - **Deepgram Nova3**
+- **Microsoft MAI-Transcribe-2.5** (and the older MAI-Transcribe-2), through your own
+  Azure Speech resource
 - Any other service that speaks the same language as OpenAI's Whisper
 
 Each service needs an API key — a long password that lets Mutation talk to the

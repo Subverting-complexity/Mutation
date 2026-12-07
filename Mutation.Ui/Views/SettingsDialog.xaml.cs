@@ -98,9 +98,9 @@ public sealed partial class SettingsDialog : ContentDialog
 		_allCategories.Add(new SettingsCategoryItem("ocr", "Screen capture & OCR", "Screenshot automation, OCR, Azure vision.", "",
 			new[] { "ocr", "azure", "screenshot", "vision", "endpoint", "free tier", "paste" }));
 		_allCategories.Add(new SettingsCategoryItem("speech", "Speech to Text", "Transcription providers and recording behavior.", "",
-			new[] { "speech", "stt", "whisper", "deepgram", "transcription", "temp directory", "timeout" }));
-		_allCategories.Add(new SettingsCategoryItem("apikeys", "API keys", "Central provider keys: OpenAI, Anthropic, Deepgram.", "",
-			new[] { "api key", "api keys", "openai", "anthropic", "claude", "deepgram", "key", "credentials" }));
+			new[] { "speech", "stt", "whisper", "deepgram", "microsoft", "azure", "mai-transcribe", "transcription", "temp directory", "timeout" }));
+		_allCategories.Add(new SettingsCategoryItem("apikeys", "API keys", "Central provider keys: OpenAI, Anthropic, Deepgram, Microsoft.", "",
+			new[] { "api key", "api keys", "openai", "anthropic", "claude", "deepgram", "microsoft", "azure", "key", "credentials" }));
 		_allCategories.Add(new SettingsCategoryItem("llm", "AI assistance", "LLM providers, models, prompts.", "",
 			new[] { "llm", "openai", "anthropic", "claude", "prompts", "models" }));
 		_allCategories.Add(new SettingsCategoryItem("tts", "Text to Speech", "Voice playback and narration.", "",

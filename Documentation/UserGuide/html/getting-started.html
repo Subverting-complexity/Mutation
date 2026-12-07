@@ -176,6 +176,10 @@ footer{margin-top:3rem; padding-top:1rem; border-top:1px solid var(--rule); colo
 <td>An alternative dictation service, if you prefer it to OpenAI</td>
 </tr>
 <tr>
+<td>Microsoft (Azure Speech)</td>
+<td>Another dictation service, using Microsoft's MAI-Transcribe models</td>
+</tr>
+<tr>
 <td>Azure Computer Vision (key <em>and</em> endpoint)</td>
 <td>Reading text out of screenshots and images</td>
 </tr>
@@ -197,10 +201,11 @@ footer{margin-top:3rem; padding-top:1rem; border-top:1px solid var(--rule); colo
 <ol>
 <li>Press <strong>Ctrl+Comma</strong> to open <strong>Settings</strong>.</li>
 <li>Choose <strong>API keys</strong> in the list on the left.</li>
-<li>Paste your key into the matching box: <strong>OpenAI API key</strong>, <strong>Anthropic API key</strong> or <strong>Deepgram API key</strong>.</li>
+<li>Paste your key into the matching box: <strong>OpenAI API key</strong>, <strong>Anthropic API key</strong>, <strong>Deepgram API key</strong> or <strong>Microsoft (Azure Speech) API key</strong>.</li>
 <li>Save.</li>
 </ol>
-<p>The OpenAI key covers both AI prompts and OpenAI dictation, so one key does double duty there. The Deepgram key is only for Deepgram dictation.</p>
+<p>The OpenAI key covers both AI prompts and OpenAI dictation, so one key does double duty there. The Deepgram key is only for Deepgram dictation, and the Microsoft key is only for Microsoft dictation.</p>
+<p>Microsoft dictation needs one more thing besides the key: the endpoint (the web address) of your own Azure Speech resource, such as <code>https://myresource.cognitiveservices.azure.com</code>. You get the key and the endpoint from the same page in the Azure portal. The endpoint goes in the <strong>Base domain</strong> box of the speech service, under <strong>Speech to Text</strong> in Settings.</p>
 <p>The Azure Computer Vision key lives somewhere else, because it belongs to the screenshot features. You will find it under <strong>Screen capture &amp; OCR</strong> in Settings, together with the <strong>Endpoint</strong> box.</p>
 <hr />
 <h2 id="where-your-settings-are-kept">Where your settings are kept</h2>
