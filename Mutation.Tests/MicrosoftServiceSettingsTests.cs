@@ -47,11 +47,16 @@ public class MicrosoftServiceSettingsTests
 		});
 
 		entry.Provider = SpeechToTextProviders.Microsoft;
+		var changed = new List<string?>();
+		entry.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
 		entry.Provider = SpeechToTextProviders.OpenAi;
 
 		// OpenAI needs a model; a blank one would fail every transcription.
 		Assert.Equal(SettingsDefaults.Speech.DefaultServiceBaseDomain, entry.BaseDomain);
 		Assert.Equal(SettingsDefaults.Speech.DefaultServiceModelId, entry.ModelId);
+		// The boxes on screen are bound to these, so they must hear about the change.
+		Assert.Contains(nameof(SpeechServiceEntry.BaseDomain), changed);
+		Assert.Contains(nameof(SpeechServiceEntry.ModelId), changed);
 	}
 
 	[Fact]
