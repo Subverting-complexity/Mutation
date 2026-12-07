@@ -132,6 +132,9 @@ A Microsoft service needs two things filled in that the others can leave alone:
   service's provider to Microsoft, Mutation empties this box if it still says
   **whisper-1**. You can type **MAI-Transcribe-2** instead to use the older model.
 
+If you change a service back to OpenAI, Mutation fills an empty **Base domain** or
+**Model ID** box with the OpenAI address and **whisper-1** again.
+
 Microsoft works out which language you are speaking by itself, so there is nothing to
 set for that.
 

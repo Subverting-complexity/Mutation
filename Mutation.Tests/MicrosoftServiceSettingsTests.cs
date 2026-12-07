@@ -36,6 +36,40 @@ public class MicrosoftServiceSettingsTests
 		Assert.Contains(nameof(SpeechServiceEntry.ModelId), changed);
 	}
 
+	[Fact]
+	public void SwitchingToMicrosoftAndBackToOpenAiRestoresTheOpenAiAddressAndModel()
+	{
+		var entry = new SpeechServiceEntry(new SpeechToTextServiceSettings
+		{
+			Provider = SpeechToTextProviders.OpenAi,
+			BaseDomain = SettingsDefaults.Speech.DefaultServiceBaseDomain,
+			ModelId = SettingsDefaults.Speech.DefaultServiceModelId,
+		});
+
+		entry.Provider = SpeechToTextProviders.Microsoft;
+		entry.Provider = SpeechToTextProviders.OpenAi;
+
+		// OpenAI needs a model; a blank one would fail every transcription.
+		Assert.Equal(SettingsDefaults.Speech.DefaultServiceBaseDomain, entry.BaseDomain);
+		Assert.Equal(SettingsDefaults.Speech.DefaultServiceModelId, entry.ModelId);
+	}
+
+	[Fact]
+	public void SwitchingToOpenAiKeepsAModelTheUserTyped()
+	{
+		var entry = new SpeechServiceEntry(new SpeechToTextServiceSettings
+		{
+			Provider = SpeechToTextProviders.Microsoft,
+			BaseDomain = "https://proxy.example.com/",
+			ModelId = "gpt-4o-transcribe",
+		});
+
+		entry.Provider = SpeechToTextProviders.OpenAi;
+
+		Assert.Equal("https://proxy.example.com/", entry.BaseDomain);
+		Assert.Equal("gpt-4o-transcribe", entry.ModelId);
+	}
+
 	[Theory]
 	[InlineData("https://api.openai.com")]
 	[InlineData(" HTTPS://API.OPENAI.COM/ ")]

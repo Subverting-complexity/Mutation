@@ -65,6 +65,15 @@ public sealed class SpeechServiceEntry : System.ComponentModel.INotifyPropertyCh
 				if (string.Equals(_model.ModelId?.Trim(), SettingsDefaults.Speech.DefaultServiceModelId, StringComparison.OrdinalIgnoreCase))
 					ModelId = string.Empty;
 			}
+			// And the way back: a service switched to Microsoft and then back to OpenAI would
+			// otherwise keep the blanks, and OpenAI needs a model. Only blanks are filled.
+			else if (value == SpeechToTextProviders.OpenAi)
+			{
+				if (string.IsNullOrWhiteSpace(_model.BaseDomain))
+					BaseDomain = SettingsDefaults.Speech.DefaultServiceBaseDomain;
+				if (string.IsNullOrWhiteSpace(_model.ModelId))
+					ModelId = SettingsDefaults.Speech.DefaultServiceModelId;
+			}
 		}
 	}
 
