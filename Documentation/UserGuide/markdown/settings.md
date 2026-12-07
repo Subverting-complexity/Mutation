@@ -124,10 +124,13 @@ because its model does not take written instructions.
 A Microsoft service needs two things filled in that the others can leave alone:
 
 - **Base domain** is the endpoint of your own Azure Speech resource, such as
-  `https://myresource.cognitiveservices.azure.com`. Without it, Microsoft dictation
-  stops with a message asking for the endpoint.
-- **Model ID** can stay blank, which picks **MAI-Transcribe-2.5**. You can type
-  **MAI-Transcribe-2** instead to use the older model.
+  `https://myresource.cognitiveservices.azure.com`. When you change a service's
+  provider to Microsoft, Mutation empties this box if it still holds the OpenAI
+  address. If the box is empty, or does not start with `https://`, Microsoft dictation
+  stops with a message asking for the endpoint. Your key is not sent anywhere.
+- **Model ID** can stay blank, which picks **MAI-Transcribe-2.5**. When you change a
+  service's provider to Microsoft, Mutation empties this box if it still says
+  **whisper-1**. You can type **MAI-Transcribe-2** instead to use the older model.
 
 Microsoft works out which language you are speaking by itself, so there is nothing to
 set for that.

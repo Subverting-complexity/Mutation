@@ -435,7 +435,7 @@ public partial class App : Application
 				{
 					// LLM is configured, but a speech-to-text service (e.g. Deepgram) may still
 					// be missing its key. Warn and open the API keys tab instead of crashing.
-					var missingSpeechKeys = GetSpeechServicesMissingApiKey(settings);
+					var missingSpeechKeys = SpeechServiceApiKeys.ServicesMissingKey(settings);
 					if (missingSpeechKeys.Count > 0)
 						await onboardingWindow.ShowMissingSpeechServiceKeysWarningAsync(missingSpeechKeys);
 				}
@@ -545,8 +545,8 @@ public partial class App : Application
 					{
 						// A missing key would make the OpenAI client constructor throw and crash
 						// startup. Skip the service instead; the user is warned and steered to the
-						// API keys tab (see GetSpeechServicesMissingApiKey / OnLaunched).
-						string apiKey = ResolveServiceApiKey(settings.ApiKeys?.OpenAiApiKey, serviceSettings.ApiKey);
+						// API keys tab (see SpeechServiceApiKeys.ServicesMissingKey / OnLaunched).
+						string apiKey = SpeechServiceApiKeys.Resolve(settings.ApiKeys?.OpenAiApiKey, serviceSettings.ApiKey);
 						if (string.IsNullOrEmpty(apiKey))
 							break;
 						services.Add(CreateWhisperSpeechToTextService(builder, serviceSettings, apiKey, sp));
@@ -556,7 +556,7 @@ public partial class App : Application
 					{
 						// Same rationale as OpenAI above: ClientFactory.CreateListenRESTClient throws
 						// on an empty key, which previously surfaced as a fatal startup error dialog.
-						string apiKey = ResolveServiceApiKey(settings.ApiKeys?.DeepgramApiKey, serviceSettings.ApiKey);
+						string apiKey = SpeechServiceApiKeys.Resolve(settings.ApiKeys?.DeepgramApiKey, serviceSettings.ApiKey);
 						if (string.IsNullOrEmpty(apiKey))
 							break;
 						services.Add(CreateDeepgramSpeechToTextService(builder, serviceSettings, apiKey));
@@ -566,7 +566,7 @@ public partial class App : Application
 					{
 						// Same rationale again: a service with no key is skipped and named in the
 						// missing-key warning rather than failing every transcription with a 401.
-						string apiKey = ResolveServiceApiKey(settings.ApiKeys?.MicrosoftApiKey, serviceSettings.ApiKey);
+						string apiKey = SpeechServiceApiKeys.Resolve(settings.ApiKeys?.MicrosoftApiKey, serviceSettings.ApiKey);
 						if (string.IsNullOrEmpty(apiKey))
 							break;
 						services.Add(CreateMicrosoftSpeechToTextService(serviceSettings, apiKey));
@@ -578,55 +578,6 @@ public partial class App : Application
 			}
 			return services.ToArray();
 		});
-	}
-
-	// Names of configured speech-to-text services that have no resolvable API key.
-	// These are skipped during service creation (so startup no longer crashes), and
-	// the names are surfaced in the missing-key warning that opens the API keys tab.
-	private static List<string> GetSpeechServicesMissingApiKey(Settings settings)
-	{
-		var missing = new List<string>();
-		var sttSettings = settings.SpeechToTextSettings?.Services ?? Array.Empty<SpeechToTextServiceSettings>();
-		foreach (var serviceSettings in sttSettings)
-		{
-			string? rootKey = serviceSettings.Provider switch
-			{
-				SpeechToTextProviders.OpenAi => settings.ApiKeys?.OpenAiApiKey,
-				SpeechToTextProviders.Deepgram => settings.ApiKeys?.DeepgramApiKey,
-				SpeechToTextProviders.Microsoft => settings.ApiKeys?.MicrosoftApiKey,
-				_ => null,
-			};
-
-			// Only providers that require a key participate; unknown/None providers are ignored.
-			if (serviceSettings.Provider != SpeechToTextProviders.OpenAi
-				&& serviceSettings.Provider != SpeechToTextProviders.Deepgram
-				&& serviceSettings.Provider != SpeechToTextProviders.Microsoft)
-				continue;
-
-			string apiKey = ResolveServiceApiKey(rootKey, serviceSettings.ApiKey);
-			if (string.IsNullOrEmpty(apiKey))
-			{
-				string name = string.IsNullOrWhiteSpace(serviceSettings.Name)
-					? serviceSettings.Provider.ToString()
-					: serviceSettings.Name!;
-				missing.Add(name);
-			}
-		}
-
-		return missing;
-	}
-
-	// Resolve the API key for a speech service: the per-service key is an optional
-	// override that wins when set; otherwise the central root-level key is used.
-	// A placeholder value counts as "not set" so it never shadows a real root key.
-	private static string ResolveServiceApiKey(string? rootKey, string? overrideKey)
-	{
-		string ov = overrideKey?.Trim() ?? string.Empty;
-		if (ov.Length > 0 && ov != SettingsDefaults.PlaceholderValue)
-			return ov;
-
-		string root = rootKey?.Trim() ?? string.Empty;
-		return root == SettingsDefaults.PlaceholderValue ? string.Empty : root;
 	}
 
 	private static ISpeechToTextService CreateWhisperSpeechToTextService(HostApplicationBuilder builder, SpeechToTextServiceSettings serviceSettings, string apiKey, IServiceProvider sp)

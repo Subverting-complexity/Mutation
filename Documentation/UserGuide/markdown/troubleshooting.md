@@ -727,6 +727,11 @@ because asking again will not help. The message says what Microsoft objected to:
   endpoint is wrong, or the resource is in a region that does not offer MAI-Transcribe.
 - **"The Microsoft speech service ... has no endpoint"** means the **Base domain** box
   of the service is empty.
+- **"The Microsoft speech service ... still has the OpenAI address"** means the
+  **Base domain** box still holds the OpenAI address. Mutation will not send your
+  Microsoft key there.
+- **"... does not start with https://"** or **"... is not a web address"** means the
+  address in the **Base domain** box is incomplete. It must start with `https://`.
 
 MAI-Transcribe is only offered in these Azure regions: Central India, Central US, East
 US, North Europe, Southeast Asia, Sweden Central, West Europe, West US and West US 2.

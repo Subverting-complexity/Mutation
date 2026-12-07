@@ -194,6 +194,35 @@ public class MicrosoftSpeechToTextServiceTests
 		Assert.Empty(handler.Requests);
 	}
 
+	[Theory]
+	// The address every new service definition starts with: sending to it would hand the
+	// Azure key to OpenAI's server.
+	[InlineData("https://api.openai.com/", "OpenAI")]
+	[InlineData("https://API.OpenAI.com/v1", "OpenAI")]
+	// Plain http would send the key unencrypted.
+	[InlineData("http://myresource.cognitiveservices.azure.com", "https://")]
+	// No scheme at all: used to surface as a raw "Invalid URI" error.
+	[InlineData("myresource.cognitiveservices.azure.com", "not a web address")]
+	[InlineData("ftp://myresource.cognitiveservices.azure.com", "not a web address")]
+	public async Task AnEndpointTheKeyMustNotGoToIsRefusedWithoutCallingTheService(string endpoint, string expected)
+	{
+		var (service, handler, _, _) = CreateService(endpoint, null, _ => Transcript("hello"));
+
+		var ex = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+			WithAudio(path => service.ConvertAudioToText("", path, CancellationToken.None)));
+
+		Assert.Contains(expected, ex.Message);
+		Assert.Contains("Base domain", ex.Message);
+		Assert.DoesNotContain(Key, ex.Message);
+		Assert.Empty(handler.Requests);
+	}
+
+	[Fact]
+	public void AnHttpsAzureEndpointHasNoProblem()
+	{
+		Assert.Null(MicrosoftSpeechToTextService.EndpointProblem(Endpoint));
+	}
+
 	// --- Retries ---
 
 	[Theory]

@@ -85,9 +85,10 @@ public class MicrosoftSpeechToTextService : ISpeechToTextService
 		if (string.IsNullOrEmpty(audioffilePath))
 			throw new ArgumentException($"'{nameof(audioffilePath)}' cannot be null or empty.", nameof(audioffilePath));
 
-		if (_endpoint.Length == 0)
+		string? endpointProblem = EndpointProblem(_endpoint);
+		if (endpointProblem is not null)
 			throw new InvalidOperationException(
-				$"The Microsoft speech service '{ServiceName}' has no endpoint. Enter the Azure resource endpoint, for example https://myresource.cognitiveservices.azure.com, in the service's Base domain setting.");
+				$"The Microsoft speech service '{ServiceName}' {endpointProblem}. Enter the Azure resource endpoint, for example https://myresource.cognitiveservices.azure.com, in the service's Base domain setting.");
 
 		Uri requestUri = TranscribeUri(_endpoint);
 		string definition = BuildDefinition(_modelId, KeytermParser.Parse(speechToTextPrompt));
@@ -108,6 +109,33 @@ public class MicrosoftSpeechToTextService : ISpeechToTextService
 			return await Transcribe(requestUri, definition, fileName, audioBytes, linkedCts.Token).ConfigureAwait(false);
 		}, overallCancellationToken).ConfigureAwait(false);
 	}
+
+	/// <summary>
+	/// Why <paramref name="endpoint"/> cannot be sent the key, or null when it can. Checked
+	/// before anything is sent, because the request carries the Azure key in a header: an
+	/// <c>http://</c> endpoint would send it unencrypted, and the OpenAI address a new
+	/// service definition starts with would hand it to a third party. Both look like a
+	/// filled-in box, so a blank check alone lets them through.
+	/// </summary>
+	internal static string? EndpointProblem(string endpoint)
+	{
+		if (string.IsNullOrWhiteSpace(endpoint))
+			return "has no endpoint";
+
+		if (!Uri.TryCreate(endpoint, UriKind.Absolute, out Uri? uri)
+			|| (uri.Scheme != Uri.UriSchemeHttps && uri.Scheme != Uri.UriSchemeHttp))
+			return $"has an endpoint that is not a web address ({endpoint})";
+
+		if (uri.Scheme != Uri.UriSchemeHttps)
+			return $"has an endpoint that does not start with https:// ({endpoint}), so the key would be sent unencrypted";
+
+		if (string.Equals(uri.Host, OpenAiHost, StringComparison.OrdinalIgnoreCase))
+			return $"still has the OpenAI address as its endpoint ({endpoint})";
+
+		return null;
+	}
+
+	private const string OpenAiHost = "api.openai.com";
 
 	internal static Uri TranscribeUri(string endpoint) =>
 		new($"{endpoint}/speechtotext/transcriptions:transcribe?api-version={ApiVersion}");
