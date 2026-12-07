@@ -456,6 +456,11 @@ internal class SettingsManager : ISettingsManager
 			apiKeys.DeepgramApiKey = PlaceholderValue;
 			somethingWasMissing = true;
 		}
+		if (string.IsNullOrWhiteSpace(apiKeys.MicrosoftApiKey))
+		{
+			apiKeys.MicrosoftApiKey = PlaceholderValue;
+			somethingWasMissing = true;
+		}
 
 		if (settings.LlmSettings is null)
 		{
@@ -1135,11 +1140,15 @@ End of summary.
 	/// The stored provider spelled the way <see cref="SpeechToTextProviders"/> spells it,
 	/// or the OpenAI default when it names no provider the app can actually build.
 	/// <see cref="Enum.TryParse{TEnum}(string, bool, out TEnum)"/> alone is not enough:
-	/// it happily returns a value of 5 for "5" and 3 for "OpenAi, Deepgram", neither of
-	/// which is defined, so <see cref="Enum.IsDefined{TEnum}(TEnum)"/> has to gate it too.
+	/// it happily returns a value of 5 for "5", which is not defined, so
+	/// <see cref="Enum.IsDefined{TEnum}(TEnum)"/> has to gate it too. It also ORs a
+	/// comma-list together, and since Microsoft took the value 3, "OpenAi, Deepgram" now
+	/// lands on a defined provider — so a comma is refused outright, rather than letting a
+	/// hand-edited list silently become a provider the user never named.
 	/// </summary>
 	internal static string NormalizeProviderName(string? storedProvider) =>
-		Enum.TryParse<SpeechToTextProviders>(storedProvider, ignoreCase: true, out var provider)
+		storedProvider?.Contains(',') != true
+		&& Enum.TryParse<SpeechToTextProviders>(storedProvider, ignoreCase: true, out var provider)
 		&& Enum.IsDefined(provider)
 		&& provider != SpeechToTextProviders.None
 			? provider.ToString()
@@ -1183,6 +1192,9 @@ End of summary.
 			settings.ApiKeys?.OpenAiApiKey,
 			settings.ApiKeys?.AnthropicApiKey,
 			settings.ApiKeys?.DeepgramApiKey,
+			// A 32-character Azure key matches none of the sk-, Bearer or Token patterns,
+			// so exact-match registration is the only thing that keeps it out of the log.
+			settings.ApiKeys?.MicrosoftApiKey,
 			settings.AzureComputerVisionSettings?.ApiKey,
 		};
 

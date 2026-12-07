@@ -87,4 +87,22 @@ public class RetryAfterHintTests
 		Assert.Null(RetryAfterHint.From(new HttpRequestException("connection reset"), Now));
 		Assert.Null(RetryAfterHint.From(null, Now));
 	}
+
+	[Fact]
+	public void A_microsoft_transcription_failure_is_read_for_its_header()
+	{
+		// Issue #460: Microsoft's failures come from raw HTTP, not the OpenAI SDK, so they
+		// carry the header on their own exception.
+		var failure = new MicrosoftTranscriptionException(429, "TooManyRequests", null, "4");
+
+		Assert.Equal(TimeSpan.FromSeconds(4), RetryAfterHint.From(failure, Now));
+	}
+
+	[Fact]
+	public void A_microsoft_transcription_failure_without_a_header_leaves_the_backoff_in_charge()
+	{
+		var failure = new MicrosoftTranscriptionException(503, null, null, null);
+
+		Assert.Null(RetryAfterHint.From(failure, Now));
+	}
 }

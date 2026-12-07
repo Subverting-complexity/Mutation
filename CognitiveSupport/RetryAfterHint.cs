@@ -30,9 +30,14 @@ internal static class RetryAfterHint
 	/// Null leaves the caller's own backoff in charge.
 	/// </summary>
 	internal static TimeSpan? From(Exception? exception, DateTimeOffset now) =>
-		exception is ClientResultException answered
-			? Parse(HeaderOf(answered), now)
-			: null;
+		exception switch
+		{
+			ClientResultException answered => Parse(HeaderOf(answered), now),
+			// Microsoft does not document whether its transcription service sends one, so
+			// it is read when present and the backoff stays in charge when it is not.
+			MicrosoftTranscriptionException microsoft => Parse(microsoft.RetryAfter, now),
+			_ => null,
+		};
 
 	private static string? HeaderOf(ClientResultException answered)
 	{

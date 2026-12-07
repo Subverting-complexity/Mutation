@@ -259,6 +259,8 @@ public class ApiKeys
 	public string? OpenAiApiKey { get; set; }
 	public string? AnthropicApiKey { get; set; }
 	public string? DeepgramApiKey { get; set; }
+	// Key of an Azure Speech (Foundry) resource, sent as Ocp-Apim-Subscription-Key.
+	public string? MicrosoftApiKey { get; set; }
 
 	public ApiKeys()
 	{

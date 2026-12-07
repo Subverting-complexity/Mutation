@@ -11,7 +11,7 @@ namespace Mutation.Ui;
 public sealed class SpeechServiceEntry : System.ComponentModel.INotifyPropertyChanged
 {
 	private static readonly IReadOnlyList<SpeechToTextProviders> _providerOptions =
-		new[] { SpeechToTextProviders.None, SpeechToTextProviders.OpenAi, SpeechToTextProviders.Deepgram };
+		new[] { SpeechToTextProviders.None, SpeechToTextProviders.OpenAi, SpeechToTextProviders.Deepgram, SpeechToTextProviders.Microsoft };
 
 	private readonly SpeechToTextServiceSettings _model;
 

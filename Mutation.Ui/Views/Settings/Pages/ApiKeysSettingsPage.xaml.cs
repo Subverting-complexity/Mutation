@@ -31,6 +31,12 @@ public sealed partial class ApiKeysSettingsPage : UserControl
 			if (_suppressEvents) return;
 			(_settings.ApiKeys ??= new ApiKeys()).DeepgramApiKey = TxtDeepgramKey.Secret;
 		});
+
+		TxtMicrosoftKey.RegisterPropertyChangedCallback(Controls.SecretBox.SecretProperty, (_, _) =>
+		{
+			if (_suppressEvents) return;
+			(_settings.ApiKeys ??= new ApiKeys()).MicrosoftApiKey = TxtMicrosoftKey.Secret;
+		});
 	}
 
 	private void LoadValues()
@@ -42,6 +48,7 @@ public sealed partial class ApiKeysSettingsPage : UserControl
 			TxtOpenAiKey.Secret = keys.OpenAiApiKey ?? string.Empty;
 			TxtAnthropicKey.Secret = keys.AnthropicApiKey ?? string.Empty;
 			TxtDeepgramKey.Secret = keys.DeepgramApiKey ?? string.Empty;
+			TxtMicrosoftKey.Secret = keys.MicrosoftApiKey ?? string.Empty;
 		}
 		finally { _suppressEvents = false; }
 	}

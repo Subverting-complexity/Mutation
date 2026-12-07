@@ -562,6 +562,16 @@ public partial class App : Application
 						services.Add(CreateDeepgramSpeechToTextService(builder, serviceSettings, apiKey));
 						break;
 					}
+					case SpeechToTextProviders.Microsoft:
+					{
+						// Same rationale again: a service with no key is skipped and named in the
+						// missing-key warning rather than failing every transcription with a 401.
+						string apiKey = ResolveServiceApiKey(settings.ApiKeys?.MicrosoftApiKey, serviceSettings.ApiKey);
+						if (string.IsNullOrEmpty(apiKey))
+							break;
+						services.Add(CreateMicrosoftSpeechToTextService(serviceSettings, apiKey));
+						break;
+					}
 					default:
 						throw new NotSupportedException($"The SpeechToText service '{serviceSettings.Provider}' is not supported.");
 				}
@@ -583,12 +593,14 @@ public partial class App : Application
 			{
 				SpeechToTextProviders.OpenAi => settings.ApiKeys?.OpenAiApiKey,
 				SpeechToTextProviders.Deepgram => settings.ApiKeys?.DeepgramApiKey,
+				SpeechToTextProviders.Microsoft => settings.ApiKeys?.MicrosoftApiKey,
 				_ => null,
 			};
 
 			// Only providers that require a key participate; unknown/None providers are ignored.
 			if (serviceSettings.Provider != SpeechToTextProviders.OpenAi
-				&& serviceSettings.Provider != SpeechToTextProviders.Deepgram)
+				&& serviceSettings.Provider != SpeechToTextProviders.Deepgram
+				&& serviceSettings.Provider != SpeechToTextProviders.Microsoft)
 				continue;
 
 			string apiKey = ResolveServiceApiKey(rootKey, serviceSettings.ApiKey);
@@ -652,6 +664,21 @@ public partial class App : Application
 				  serviceSettings.Name ?? string.Empty,
 				  deepgramClient,
 				  serviceSettings.ModelId ?? string.Empty,
+				  serviceSettings.TimeoutSeconds > 0 ? serviceSettings.TimeoutSeconds : 10);
+	}
+
+	private static ISpeechToTextService CreateMicrosoftSpeechToTextService(SpeechToTextServiceSettings serviceSettings, string apiKey)
+	{
+		// The service gives each attempt its own deadline, growing with every retry, so the
+		// client's own timeout is switched off rather than left to cut the later attempts short.
+		var httpClient = new HttpClient { Timeout = System.Threading.Timeout.InfiniteTimeSpan };
+
+		return new MicrosoftSpeechToTextService(
+				  serviceSettings.Name ?? string.Empty,
+				  httpClient,
+				  serviceSettings.BaseDomain,
+				  apiKey,
+				  serviceSettings.ModelId,
 				  serviceSettings.TimeoutSeconds > 0 ? serviceSettings.TimeoutSeconds : 10);
 	}
 }
