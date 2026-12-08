@@ -749,15 +749,16 @@ Microsoft key there.</li>
 <li><strong>&quot;... does not start with https://&quot;</strong> or <strong>&quot;... is not a web address&quot;</strong> means the
 address in the <strong>Base domain</strong> box is incomplete. It must start with <code>https://</code>.</li>
 </ul>
-<p>MAI-Transcribe is only offered in these Azure regions: Central India, Central US, East
-US, North Europe, Southeast Asia, Sweden Central, West Europe, West US and West US 2.</p>
+<p>MAI-Transcribe is only offered in some Azure regions. The list is in
+<a href="dictation.html#setting-up-microsoft-dictation">Setting up Microsoft dictation</a>.</p>
 <p><strong>What to do.</strong> In the Azure portal, open your Speech resource and copy its key and its
 endpoint from the same page. Paste the key into <strong>Microsoft (Azure Speech) API key</strong> on
 the <strong>API keys</strong> page of <strong>Settings</strong> (<strong>Ctrl+Comma</strong>). Paste the endpoint, such as
 <code>https://myresource.cognitiveservices.azure.com</code>, into the service's <strong>Base domain</strong> box
 under <strong>Speech to Text</strong>. Save, then restart Mutation. If your resource is in a region
-not on the list above, create a new one in a listed region and use its key and
-endpoint instead.</p>
+that is not on the list, create a new one in a listed region and use its key and
+endpoint instead. <a href="dictation.html#setting-up-microsoft-dictation">Setting up Microsoft dictation</a> walks
+you through every step.</p>
 <h3 id="a-speech-service-came-back-set-to-openai">A speech service came back set to OpenAI</h3>
 <p><strong>What's happening.</strong> Every speech service in the settings file records which company
 does the transcribing — OpenAI, Deepgram or Microsoft. If that entry is missing, blank, or

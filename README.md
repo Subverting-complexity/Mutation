@@ -56,6 +56,7 @@ Press one hotkey to start recording, press it again to stop and send the audio f
 * OpenAI Whisper family (gpt-4o-transcribe, gpt-4o-mini-transcribe)  
 * Deepgram nova-3  
 * Groq Whisper
+* Microsoft MAI-Transcribe (MAI-Transcribe-2.5 and MAI-Transcribe-2), through your own Azure Speech resource. To set one up, see [Setting up Microsoft dictation](Documentation/UserGuide/markdown/dictation.md#setting-up-microsoft-dictation) in the user guide.
 * Any service exposing an OpenAI-compatible Whisper API
 
 **Hotkeys:**

@@ -128,12 +128,14 @@ A Microsoft service needs two things filled in that the others can leave alone:
   provider to Microsoft, Mutation empties this box if it still holds the OpenAI
   address. If the box is empty, or does not start with `https://`, Microsoft dictation
   stops with a message asking for the endpoint. Your key is not sent anywhere.
-- **Model ID** can stay blank, which picks **MAI-Transcribe-2.5**. When you change a
+  [Setting up Microsoft dictation](dictation.md#setting-up-microsoft-dictation) shows where to find
+  the endpoint.
+- **Model id** can stay blank, which picks **MAI-Transcribe-2.5**. When you change a
   service's provider to Microsoft, Mutation empties this box if it still says
   **whisper-1**. You can type **MAI-Transcribe-2** instead to use the older model.
 
 If you change a service back to OpenAI, Mutation fills an empty **Base domain** or
-**Model ID** box with the OpenAI address and **whisper-1** again.
+**Model id** box with the OpenAI address and **whisper-1** again.
 
 Microsoft works out which language you are speaking by itself, so there is nothing to
 set for that.

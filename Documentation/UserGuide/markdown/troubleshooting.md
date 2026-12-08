@@ -733,16 +733,17 @@ because asking again will not help. The message says what Microsoft objected to:
 - **"... does not start with https://"** or **"... is not a web address"** means the
   address in the **Base domain** box is incomplete. It must start with `https://`.
 
-MAI-Transcribe is only offered in these Azure regions: Central India, Central US, East
-US, North Europe, Southeast Asia, Sweden Central, West Europe, West US and West US 2.
+MAI-Transcribe is only offered in some Azure regions. The list is in
+[Setting up Microsoft dictation](dictation.md#setting-up-microsoft-dictation).
 
 **What to do.** In the Azure portal, open your Speech resource and copy its key and its
 endpoint from the same page. Paste the key into **Microsoft (Azure Speech) API key** on
 the **API keys** page of **Settings** (**Ctrl+Comma**). Paste the endpoint, such as
 `https://myresource.cognitiveservices.azure.com`, into the service's **Base domain** box
 under **Speech to Text**. Save, then restart Mutation. If your resource is in a region
-not on the list above, create a new one in a listed region and use its key and
-endpoint instead.
+that is not on the list, create a new one in a listed region and use its key and
+endpoint instead. [Setting up Microsoft dictation](dictation.md#setting-up-microsoft-dictation) walks
+you through every step.
 
 ### A speech service came back set to OpenAI
 
