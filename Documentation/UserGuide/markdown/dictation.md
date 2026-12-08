@@ -234,7 +234,8 @@ Microsoft Foundry resource for Speech". You only set it up once.
 Before you start, you need two things:
 
 - **An Azure account with a subscription.** Azure is Microsoft's online service, and the
-  subscription is the account that Microsoft charges.
+  subscription is the account that Microsoft charges. If you do not have an account yet,
+  the [Azure portal](https://portal.azure.com) offers to create one when you go there.
 - **Permission to create things in that subscription.** You need to be an **Owner** or a
   **Contributor** on it. If someone else looks after Azure where you work, ask them.
 
@@ -266,7 +267,7 @@ the portal, some labels may be slightly different.
 5. Wait until Azure says the resource is deployed (ready), and then select
    **Go to resource**.
 6. In the resource's menu, under **Resource Management**, open **Keys and Endpoint**.
-7. Copy one of the two keys. Either one works. Treat it like a password.
+7. Copy a key from that page. Treat it like a password.
 8. Copy the **Endpoint** too. It is the web address of your resource, and it looks like
    `https://yourresourcename.cognitiveservices.azure.com`.
 
@@ -292,8 +293,9 @@ the portal, some labels may be slightly different.
 10. On the main window, in the **Speech to Text** card, pick your new service from the
     dropdown at the top. Dictate as usual with **Shift+Alt+U**.
 
-Already have a service you want to switch to Microsoft? Expand it instead of adding a
-new one, and start at step 5.
+Already have a service you want to switch to Microsoft? Do steps 1 and 2 first, so
+Mutation has your key. Then expand your existing service instead of adding a new one,
+and carry on from step 5.
 
 If Microsoft dictation fails straight away, the message tells you what is wrong. See
 [Microsoft dictation fails straight away](troubleshooting.md#microsoft-dictation-fails-straight-away)

@@ -351,7 +351,8 @@ Microsoft Foundry resource for Speech&quot;. You only set it up once.</p>
 <p>Before you start, you need two things:</p>
 <ul>
 <li><strong>An Azure account with a subscription.</strong> Azure is Microsoft's online service, and the
-subscription is the account that Microsoft charges.</li>
+subscription is the account that Microsoft charges. If you do not have an account yet,
+the <a href="https://portal.azure.com">Azure portal</a> offers to create one when you go there.</li>
 <li><strong>Permission to create things in that subscription.</strong> You need to be an <strong>Owner</strong> or a
 <strong>Contributor</strong> on it. If someone else looks after Azure where you work, ask them.</li>
 </ul>
@@ -384,7 +385,7 @@ for dictation.</li>
 <li>Wait until Azure says the resource is deployed (ready), and then select
 <strong>Go to resource</strong>.</li>
 <li>In the resource's menu, under <strong>Resource Management</strong>, open <strong>Keys and Endpoint</strong>.</li>
-<li>Copy one of the two keys. Either one works. Treat it like a password.</li>
+<li>Copy a key from that page. Treat it like a password.</li>
 <li>Copy the <strong>Endpoint</strong> too. It is the web address of your resource, and it looks like
 <code>https://yourresourcename.cognitiveservices.azure.com</code>.</li>
 </ol>
@@ -410,8 +411,9 @@ after a restart.</li>
 <li>On the main window, in the <strong>Speech to Text</strong> card, pick your new service from the
 dropdown at the top. Dictate as usual with <strong>Shift+Alt+U</strong>.</li>
 </ol>
-<p>Already have a service you want to switch to Microsoft? Expand it instead of adding a
-new one, and start at step 5.</p>
+<p>Already have a service you want to switch to Microsoft? Do steps 1 and 2 first, so
+Mutation has your key. Then expand your existing service instead of adding a new one,
+and carry on from step 5.</p>
 <p>If Microsoft dictation fails straight away, the message tells you what is wrong. See
 <a href="troubleshooting.html#microsoft-dictation-fails-straight-away">Microsoft dictation fails straight away</a>
 for what each message means.</p>
