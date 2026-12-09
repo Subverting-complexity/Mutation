@@ -52,6 +52,23 @@ public class KeytermPromptNormalizerTests
 		Assert.Equal("Kobus, Piro", Normalized(SpeechToTextProviders.Deepgram, prompt, out _));
 	}
 
+	// A last term with its own full stop keeps it: the rewrite adds the line-closing one.
+	[Fact]
+	public void LastTermEndingInAFullStop_KeepsIt()
+	{
+		Assert.Equal("Mutation, Inc..", Normalized(SpeechToTextProviders.Deepgram, "keyterms: Mutation, Inc..", out bool changed));
+		Assert.True(changed);
+	}
+
+	// A rewrite that would send different terms is not saved: here the plain list would
+	// still carry a keyterms: label and send only "b".
+	[Fact]
+	public void RewriteThatWouldChangeTheTerms_IsNotSaved()
+	{
+		Assert.Equal("keyterms: a, keyterms: b", Normalized(SpeechToTextProviders.Deepgram, "keyterms: a, keyterms: b", out bool changed));
+		Assert.False(changed);
+	}
+
 	[Fact]
 	public void DeepgramKeytermsLabel_IsRewrittenToo()
 	{
