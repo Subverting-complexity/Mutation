@@ -113,17 +113,29 @@ public class MicrosoftSpeechToTextServiceTests
 	{
 		var (service, handler, _, _) = CreateService(_ => Transcript("hello"));
 
-		await WithAudio(path => service.ConvertAudioToText("Use British spelling.", path, CancellationToken.None));
+		await WithAudio(path => service.ConvertAudioToText("", path, CancellationToken.None));
 
 		using var definition = JsonDocument.Parse(handler.Requests[0].Parts["definition"].Text);
 		var root = definition.RootElement;
 		Assert.True(root.GetProperty("enhancedMode").GetProperty("enabled").GetBoolean());
 		Assert.Equal("MAI-Transcribe-2.5", root.GetProperty("enhancedMode").GetProperty("model").GetString());
-		// No locales, so the model detects the language; no phrase list without keyterms.
+		// No locales, so the model detects the language; no phrase list without terms.
 		Assert.False(root.TryGetProperty("locales", out _));
 		Assert.False(root.TryGetProperty("phraseList", out _));
-		// The free text of the prompt is not sent anywhere.
-		Assert.DoesNotContain("British", handler.Requests[0].Parts["definition"].Text);
+	}
+
+	// With no keyterms: line the whole prompt is the list (issue #465).
+	[Fact]
+	public async Task APlainCommaListReachesTheRequestAsAPhraseList()
+	{
+		var (service, handler, _, _) = CreateService(_ => Transcript("hello"));
+
+		await WithAudio(path => service.ConvertAudioToText("Adrienne, Kobus,\r\nMutation.", path, CancellationToken.None));
+
+		using var definition = JsonDocument.Parse(handler.Requests[0].Parts["definition"].Text);
+		var phrases = definition.RootElement.GetProperty("phraseList").GetProperty("phrases")
+			.EnumerateArray().Select(p => p.GetString()!).ToArray();
+		Assert.Equal(["Adrienne", "Kobus", "Mutation"], phrases);
 	}
 
 	[Theory]

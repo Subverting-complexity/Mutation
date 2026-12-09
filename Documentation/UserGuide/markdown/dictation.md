@@ -317,6 +317,10 @@ spell them properly instead of guessing:
 Siobhán, Kestrel Nine, EBITDA, Bloemfontein, Anthropic
 ```
 
+A list like this suits every service. Deepgram and Microsoft take only the list: they
+treat everything in the box as words to listen for, so keep sentences out of it when
+you use one of them. There is more about this in [Settings](settings.md).
+
 The Prompt box belongs to whichever service is currently selected, so you can keep
 a different list of terms for each one. It saves itself as you type.
 
