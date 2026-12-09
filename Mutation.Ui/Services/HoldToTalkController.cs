@@ -114,6 +114,11 @@ internal sealed class HoldToTalkController : IDisposable
 		switch (_tracker.Phase)
 		{
 			case HoldToTalkPhase.Idle:
+				// A tap being thrown away may still be opening its recording. Let the discard
+				// finish, or the toggle reads nothing running and starts a second recording on
+				// top of it. Not _start: a start handed to the toggle can wait seconds for the
+				// microphone, and that case must answer at once.
+				await WaitQuietlyAsync(_discard);
 				return false;
 
 			case HoldToTalkPhase.WaitingForMicrophone:

@@ -160,6 +160,23 @@ public class HoldToTalkControllerTests
 	}
 
 	[Fact]
+	public async Task A_toggle_press_just_after_a_tap_waits_for_the_tap_to_be_thrown_away()
+	{
+		_host.StartGate = new TaskCompletionSource();
+		Task press = Press();
+		ReleaseAfter(100);
+
+		Task<bool> toggle = _controller.YieldToToggleAsync();
+		Assert.False(toggle.IsCompleted);
+
+		_host.StartGate.SetResult();
+		await press;
+
+		Assert.False(await toggle);
+		Assert.Equal(1, _host.DiscardCount);
+	}
+
+	[Fact]
 	public async Task A_toggle_press_while_the_hold_waits_for_the_microphone_lets_the_start_go_ahead()
 	{
 		_host.MicrophoneWait = new TaskCompletionSource<bool>();
