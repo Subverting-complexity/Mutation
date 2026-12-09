@@ -119,6 +119,71 @@ public class MicrosoftServiceSettingsTests
 		Assert.Equal(SettingsDefaults.Speech.DefaultServiceModelId, entry.ModelId);
 	}
 
+	// --- The OpenAI default prompt (issue #465) ---
+
+	[Theory]
+	[InlineData(SpeechToTextProviders.Deepgram)]
+	[InlineData(SpeechToTextProviders.Microsoft)]
+	public void SwitchingToAKeytermProviderClearsTheOpenAiDefaultPrompt(SpeechToTextProviders provider)
+	{
+		var entry = new SpeechServiceEntry(new SpeechToTextServiceSettings
+		{
+			Provider = SpeechToTextProviders.OpenAi,
+			SpeechToTextPrompt = SettingsDefaults.Speech.DefaultServicePrompt + "  ",
+		});
+		var changed = new List<string?>();
+		entry.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+
+		entry.Provider = provider;
+
+		Assert.Equal(string.Empty, entry.SpeechToTextPrompt);
+		Assert.Contains(nameof(SpeechServiceEntry.SpeechToTextPrompt), changed);
+	}
+
+	[Theory]
+	[InlineData(SpeechToTextProviders.Deepgram)]
+	[InlineData(SpeechToTextProviders.Microsoft)]
+	public void SwitchingToAKeytermProviderKeepsAPromptTheUserTyped(SpeechToTextProviders provider)
+	{
+		var entry = new SpeechServiceEntry(new SpeechToTextServiceSettings
+		{
+			Provider = SpeechToTextProviders.OpenAi,
+			SpeechToTextPrompt = "Adrienne, Kobus, Mutation",
+		});
+
+		entry.Provider = provider;
+
+		Assert.Equal("Adrienne, Kobus, Mutation", entry.SpeechToTextPrompt);
+	}
+
+	[Fact]
+	public void SwitchingToOpenAiLeavesThePromptAlone()
+	{
+		var entry = new SpeechServiceEntry(new SpeechToTextServiceSettings
+		{
+			Provider = SpeechToTextProviders.Deepgram,
+			SpeechToTextPrompt = SettingsDefaults.Speech.DefaultServicePrompt,
+		});
+
+		entry.Provider = SpeechToTextProviders.OpenAi;
+
+		Assert.Equal(SettingsDefaults.Speech.DefaultServicePrompt, entry.SpeechToTextPrompt);
+	}
+
+	[Fact]
+	public void SwitchingToOpenAiDoesNotRefillAnEmptyPrompt()
+	{
+		var entry = new SpeechServiceEntry(new SpeechToTextServiceSettings
+		{
+			Provider = SpeechToTextProviders.Microsoft,
+			SpeechToTextPrompt = string.Empty,
+		});
+
+		entry.Provider = SpeechToTextProviders.OpenAi;
+
+		Assert.Equal(string.Empty, entry.SpeechToTextPrompt);
+	}
+
 	// --- Missing key at startup ---
 
 	private static Settings WithMicrosoftService(string? centralKey, string? serviceKey) =>

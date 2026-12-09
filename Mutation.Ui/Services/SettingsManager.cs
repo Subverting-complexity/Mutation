@@ -328,15 +328,21 @@ internal class SettingsManager : ISettingsManager
 			// A service's ApiKey is an optional override of the root-level ApiKeys.
 			// Leave it blank by default so the central key is used unless the user
 			// explicitly supplies a per-service key here.
-			if (string.IsNullOrWhiteSpace(s.SpeechToTextPrompt))
+			// Deepgram and Microsoft read the prompt as a list of key terms, so the starting
+			// sentence would be sent to them as junk terms: a blank prompt stays blank there.
+			if (string.IsNullOrWhiteSpace(s.SpeechToTextPrompt) && !KeytermPromptNormalizer.TakesKeyterms(s.Provider))
 			{
-				s.SpeechToTextPrompt = "Hello, let's use punctuation. Names: Kobus, Piro.";
+				s.SpeechToTextPrompt = SettingsDefaults.Speech.DefaultServicePrompt;
 			}
 			if (s.TimeoutSeconds <= 0)
 			{
 				s.TimeoutSeconds = 10;
 			}
 		}
+		// Every load, not once: a keyterms: line on a Deepgram or Microsoft service becomes a
+		// plain list, and a leftover OpenAI default prompt there is emptied (issue #465).
+		if (KeytermPromptNormalizer.Normalize(speechToTextSettings.Services, SettingsDefaults.Speech.DefaultServicePrompt))
+			somethingWasMissing = true;
 
 		if (string.IsNullOrWhiteSpace(speechToTextSettings.SpeechToTextWithLlmProcessingHotKey))
 		{

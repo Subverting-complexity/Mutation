@@ -107,19 +107,31 @@ Where your dictation gets turned into text.
 > Mutation. The per-service prompt and your choice of active service apply straight
 > away. You choose which service is active from the main window.
 
-If the service you are using is Deepgram or Microsoft, the prompt can also carry a list of words you
-want it to listen out for. Put them on a line of their own that starts with `keyterms:`
-and separate them with commas, like this:
+If the service you are using is Deepgram or Microsoft, the prompt is simply a list of
+words you want it to listen out for. Type them separated by commas, like this:
 
 ```
-keyterms: Dr. Bosch, Mutation, WinUI
+Adrienne, Kobus, Mutation
 ```
 
-Everything to the end of that line is the list, so full stops inside a name are safe. A
-full stop at the very end is optional and is not treated as part of the last word.
+You can also put each word, or a few, on a line of their own. Full stops inside a name,
+such as `Dr. Bosch`, are safe. A full stop at the end of a line is optional and is not
+treated as part of the last word.
 
-Microsoft uses only that `keyterms:` line. The rest of the prompt is not sent to it,
-because its model does not take written instructions.
+These two services do not read sentences. Everything in the box is treated as the list,
+so remove any sentences you have left there, or they are sent as words to listen for.
+Deepgram and Microsoft limit how many words they accept, so a long block of text may be
+refused.
+
+The older way still works: a line that starts with `keyterms:`, such as
+`keyterms: Dr. Bosch, Mutation, WinUI`. When the box has a line like that, only that line
+is used. Each time Mutation starts, it rewrites such a prompt on a Deepgram or Microsoft
+service as a plain list of the same words, and drops any other text in it, because those
+services never used that text.
+
+When you change a service's provider to Deepgram or Microsoft, Mutation empties the
+prompt if it still holds the starting OpenAI prompt ("Hello, let's use punctuation.
+Names: Kobus, Piro."). A prompt you wrote yourself is kept.
 
 A Microsoft service needs two things filled in that the others can leave alone:
 

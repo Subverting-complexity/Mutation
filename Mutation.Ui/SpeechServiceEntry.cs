@@ -54,6 +54,13 @@ public sealed class SpeechServiceEntry : System.ComponentModel.INotifyPropertyCh
 			_model.Provider = value;
 			OnPropertyChanged(nameof(Provider));
 
+			// A new service also starts with OpenAI's prompt, a sentence. Deepgram and Microsoft
+			// read a prompt with no keyterms: line as a list of terms, so that sentence would be
+			// sent as junk terms. Clear it while it is still the untouched default.
+			if (KeytermPromptNormalizer.TakesKeyterms(value)
+				&& string.Equals(_model.SpeechToTextPrompt?.Trim(), SettingsDefaults.Speech.DefaultServicePrompt, StringComparison.Ordinal))
+				SpeechToTextPrompt = string.Empty;
+
 			// A new service starts with OpenAI's address and model. Left in place after a
 			// switch to Microsoft, the address would send the Azure key to OpenAI's server
 			// and the model would name whisper-1, so clear whichever still holds the
