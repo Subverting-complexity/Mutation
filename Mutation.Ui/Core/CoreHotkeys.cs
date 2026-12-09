@@ -19,14 +19,14 @@ internal static class CoreHotkeys
 
 	public const string HoldToDictateHelp =
 		"Records while you hold the shortcut down, and transcribes when you let go of every key. "
-		+ "A press shorter than the minimum hold time is ignored. Windows will not send this "
+		+ "A press shorter than the minimum hold time records nothing. Windows will not send this "
 		+ "shortcut to other apps while Mutation runs. Clear the box to turn it off. "
 		+ "A modifier key on its own, such as Right Ctrl, cannot be used.";
 
 	public const string HoldToDictateWithLlmHelp =
 		"Records while you hold the shortcut down. When you let go of every key, the recording is "
 		+ "transcribed and then run through the Auto-Run AI prompt. A press shorter than the minimum "
-		+ "hold time is ignored. Windows will not send this shortcut to other apps while Mutation "
+		+ "hold time records nothing. Windows will not send this shortcut to other apps while Mutation "
 		+ "runs. Clear the box to turn it off. A modifier key on its own, such as Right Ctrl, "
 		+ "cannot be used.";
 

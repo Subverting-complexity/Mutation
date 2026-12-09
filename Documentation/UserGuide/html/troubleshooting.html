@@ -188,6 +188,19 @@ is not free yet. Mutation refuses to start a new one on top of it rather than lo
 either recording.</p>
 <p><strong>What to do.</strong> Wait for the previous transcription to finish — the status area will
 say when it is done — then press your dictation shortcut again.</p>
+<h3 id="holding-alte-says-too-short-to-record">Holding Alt+E says &quot;Too short to record&quot;</h3>
+<p><strong>What's happening.</strong> You let go of the hold shortcut before the <strong>minimum hold time</strong>
+was up, so Mutation took it for an accidental tap and threw the recording away.</p>
+<p><strong>What to do.</strong> Keep the keys down for the whole time you speak. If you often say
+just one quick word, lower <strong>Minimum hold time (milliseconds)</strong> on the <strong>Hotkeys</strong> page
+in <strong>Settings</strong>, or set it to 0 to keep every hold.</p>
+<h3 id="alte-or-altu-no-longer-works-in-another-app">Alt+E or Alt+U no longer works in another app</h3>
+<p><strong>What's happening.</strong> While Mutation is running it keeps <strong>Alt+E</strong> and <strong>Alt+U</strong> for
+its hold to dictate shortcuts, so other apps do not get them. In Notepad, for
+example, <strong>Alt+E</strong> no longer opens the Edit menu.</p>
+<p><strong>What to do.</strong> Open <strong>Settings</strong>, go to <strong>Hotkeys</strong>, and give <strong>Hold to dictate</strong> or
+<strong>Hold to dictate and run the AI prompt</strong> a different combination, or press <strong>Clear</strong>
+to turn it off. Then press <strong>Save</strong>.</p>
 <h3 id="dictation-is-slow-or-fails-with-a-timeout">Dictation is slow, or fails with a timeout</h3>
 <p><strong>What's happening.</strong> Transcription happens over the internet, so a slow connection or
 a busy service makes it slow. Mutation retries a failed attempt, giving each retry a

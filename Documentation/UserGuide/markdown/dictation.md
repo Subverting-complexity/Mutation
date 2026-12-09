@@ -21,6 +21,50 @@ If you prefer clicking, the **Speech to Text** card on the main window has a
 > **Shift+Alt+U** is just the default. Every shortcut in Mutation can be changed.
 > Open **Settings** with **Ctrl+Comma** and look on the **Hotkeys** tab.
 
+## Holding a shortcut instead of pressing twice
+
+If you would rather not press twice, hold a shortcut down while you talk, like the
+button on a walkie-talkie.
+
+1. Press and hold **Alt+E**. You hear the usual start beep, and recording begins.
+2. Keep holding while you speak.
+3. Let go. The recording stops, and your text arrives just as it does after
+   **Shift+Alt+U**.
+
+**Alt+U** works the same way, and then runs your **Auto-Run** AI prompt on the text,
+just like **Shift+Alt+I**.
+
+Recording stops only when every key of the shortcut is up. So if you let go of E but
+still have your thumb on Alt, Mutation keeps recording. It stops when Alt comes up
+too.
+
+A few things are worth knowing:
+
+- **It waits a moment after you let go.** Recording carries on for a short
+  **release delay** (0.3 seconds to start with), so your last word is not cut off.
+  Press the shortcut again within that moment and the same recording simply carries
+  on.
+- **A quick tap is ignored.** If you hold the shortcut for less than the **minimum
+  hold time** (half a second to start with), Mutation treats it as an accident. You
+  hear the failure beep and "Too short to record. Hold the shortcut down while you
+  speak." Nothing is sent off to be turned into text.
+- **Letting go while it waits for the microphone cancels.** If the microphone is not
+  ready yet (see below) and you let go before it is, nothing is recorded. You hear the
+  failure beep and "Recording cancelled. You let go before the microphone was ready."
+- **Pressing it while Mutation is busy cancels, as the toggle does.** Hold the shortcut
+  while Mutation is still turning your last recording into text, or while the AI is
+  tidying it up, and that work stops, exactly as if you had pressed **Shift+Alt+U**.
+  Nothing new starts.
+- **The two kinds of shortcut stop each other.** Hold **Alt+E** while a
+  **Shift+Alt+U** recording is running, and that recording stops. Press
+  **Shift+Alt+U** during a hold, and the hold recording stops.
+- **A locked PC counts as letting go.** If you lock the PC with **Win+L** while
+  holding the keys, Mutation cannot tell whether they are still down, so it stops
+  recording.
+
+You can change both timings, and both shortcuts, on the **Hotkeys** page in
+**Settings**. Clear a shortcut's box if you do not want it at all.
+
 ## When the microphone is not ready yet
 
 Some microphones take a second or two to open — a Bluetooth headset, or a USB mic
@@ -54,6 +98,9 @@ the dropdown will not help.
 
 Stopping a recording never waits. Once you are recording, the microphone is already
 open, and your press to stop takes effect straight away.
+
+If you are holding **Alt+E** or **Alt+U** and let go while Mutation is still waiting,
+the wait is cancelled and nothing is recorded.
 
 ## Changed your mind while it is transcribing
 

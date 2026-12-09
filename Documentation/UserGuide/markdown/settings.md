@@ -308,6 +308,17 @@ Small comforts for the main window.
 Every keyboard shortcut in one place, plus the shortcut router. This one has a
 chapter of its own: [Keyboard shortcuts](keyboard-shortcuts.md).
 
+Two of the shortcuts record only while you hold them down, and a **Hold to dictate**
+section under the list fine-tunes them. Any of the four can be changed, and the
+change works as soon as you save.
+
+| Setting | What it does |
+|---|---|
+| Hold to dictate | Records while you hold the keys down, and turns it into text when you let go. **Alt+E** to start with. Clear it to turn it off. |
+| Hold to dictate and run the AI prompt | The same, then runs your **Auto-Run** AI prompt on the text. **Alt+U** to start with. Clear it to turn it off. |
+| Release delay (milliseconds) | How long recording carries on after you let go, so your last word is not cut off. 300 to start with (a third of a second). Set 0 to stop the moment you let go. Pressing the shortcut again within this time carries on with the same recording. |
+| Minimum hold time (milliseconds) | A hold shorter than this is treated as an accidental tap: nothing is turned into text, and you hear the failure beep. 500 to start with (half a second). Set 0 to keep every hold. |
+
 ### Timers
 
 Reminders that play a sound every so often. **Add timer** adds one. Each timer has a

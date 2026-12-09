@@ -158,10 +158,13 @@ listens.</p>
 <p>There is one exception, and it is noted in the tables below: <strong>Ctrl+Comma</strong> opens
 Settings, and that one only works when Mutation's own window is in front.</p>
 <p>Every default shortcut listed here can be changed. Nothing is fixed.</p>
-<p>A shortcut fires once per press. Holding the keys down a little too long does
+<p>Most shortcuts act once per press. Holding the keys down a little too long does
 nothing extra — you will not start a second recording, or flip the mute back and
 forth, just because your fingers lingered. Let go and press again when you want it
 to happen a second time.</p>
+<p>The two <strong>hold to dictate</strong> shortcuts are different. They act both when you press
+them and when you let go: recording starts on the press and stops on the release.
+See <a href="dictation.html#holding-a-shortcut-instead-of-pressing-twice">Holding a shortcut instead of pressing twice</a>.</p>
 <h2 id="the-full-list">The full list</h2>
 <h3 id="microphone">Microphone</h3>
 <div class="table-wrap"><table>
@@ -200,6 +203,16 @@ to happen a second time.</p>
 <td>Same, then send the text straight through an AI prompt</td>
 <td><strong>Shift+Alt+I</strong></td>
 <td><a href="dictation.html">Dictation</a></td>
+</tr>
+<tr>
+<td>Record only while you hold the keys down, then turn it into text</td>
+<td><strong>Alt+E</strong></td>
+<td><a href="dictation.html#holding-a-shortcut-instead-of-pressing-twice">Dictation</a></td>
+</tr>
+<tr>
+<td>Same, then send the text through your Auto-Run AI prompt</td>
+<td><strong>Alt+U</strong></td>
+<td><a href="dictation.html#holding-a-shortcut-instead-of-pressing-twice">Dictation</a></td>
 </tr>
 <tr>
 <td>Send a key to the app you are in, after the text is delivered</td>
@@ -397,6 +410,17 @@ or <strong>Ctrl+Escape</strong>, <strong>Bksp</strong> or <strong>Backspace</str
 takes either, in any box on the page, and saves the full name. The one word to
 avoid is <strong>Menu</strong>, which means the Alt key in a shortcut but the context-menu key
 in a &quot;send key after&quot; box.</p>
+<p><strong>Alt+E</strong> and <strong>Alt+U</strong> need a word of warning. While Mutation is running, it keeps
+them for itself, so other apps no longer get them. In Notepad, for example, <strong>Alt+E</strong>
+no longer opens the Edit menu. If you need them in another app, give the <strong>Hold to
+dictate</strong> and <strong>Hold to dictate and run the AI prompt</strong> rows a different combination,
+or press <strong>Clear</strong> to turn them off. A single key such as <strong>F9</strong> works too. A modifier
+key on its own, such as Right Ctrl, cannot be a hold shortcut. If you type one,
+Mutation tells you when you save, and that shortcut stays off until you choose
+another.</p>
+<p>Under the shortcut list there is a <strong>Hold to dictate</strong> section with two more settings
+for these shortcuts: <strong>Release delay (milliseconds)</strong> and <strong>Minimum hold time
+(milliseconds)</strong>. They are described in <a href="settings.html#hotkeys">The Settings window</a>.</p>
 <p>Two boxes are the exception: <strong>Send key after OCR (optional)</strong> and <strong>Send key
 after transcription (optional)</strong>. They keep whatever you type, exactly as you
 typed it, because what goes in them is not always a plain combination. There is

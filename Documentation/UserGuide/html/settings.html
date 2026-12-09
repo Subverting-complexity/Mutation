@@ -596,6 +596,36 @@ move them.</p>
 <h3 id="hotkeys">Hotkeys</h3>
 <p>Every keyboard shortcut in one place, plus the shortcut router. This one has a
 chapter of its own: <a href="keyboard-shortcuts.html">Keyboard shortcuts</a>.</p>
+<p>Two of the shortcuts record only while you hold them down, and a <strong>Hold to dictate</strong>
+section under the list fine-tunes them. Any of the four can be changed, and the
+change works as soon as you save.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th scope="col">Setting</th>
+<th scope="col">What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hold to dictate</td>
+<td>Records while you hold the keys down, and turns it into text when you let go. <strong>Alt+E</strong> to start with. Clear it to turn it off.</td>
+</tr>
+<tr>
+<td>Hold to dictate and run the AI prompt</td>
+<td>The same, then runs your <strong>Auto-Run</strong> AI prompt on the text. <strong>Alt+U</strong> to start with. Clear it to turn it off.</td>
+</tr>
+<tr>
+<td>Release delay (milliseconds)</td>
+<td>How long recording carries on after you let go, so your last word is not cut off. 300 to start with (a third of a second). Set 0 to stop the moment you let go. Pressing the shortcut again within this time carries on with the same recording.</td>
+</tr>
+<tr>
+<td>Minimum hold time (milliseconds)</td>
+<td>A hold shorter than this is treated as an accidental tap: nothing is turned into text, and you hear the failure beep. 500 to start with (half a second). Set 0 to keep every hold.</td>
+</tr>
+</tbody>
+</table>
+</div>
 <h3 id="timers">Timers</h3>
 <p>Reminders that play a sound every so often. <strong>Add timer</strong> adds one. Each timer has a
 <strong>Name</strong>, an on/off switch, <strong>Hours</strong> and <strong>Minutes</strong> for how often it plays, a <strong>Sound
