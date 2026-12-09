@@ -63,7 +63,7 @@
 	<x:String x:Key="Help.Speech.Service.ApiKey">Optional override of the central API key for this provider (set under API keys). Leave blank to use the central key; fill it in only to use a different key for this service.</x:String>
 	<x:String x:Key="Help.Speech.Service.BaseDomain">The provider's API base URL, for example https://api.openai.com/. Change only to target a proxy or self-hosted endpoint. For Microsoft this is required: enter your Azure Speech resource endpoint, for example https://myresource.cognitiveservices.azure.com.</x:String>
 	<x:String x:Key="Help.Speech.Service.ModelId">The provider's model identifier, for example whisper-1. For Microsoft, leave blank to use MAI-Transcribe-2.5, or enter MAI-Transcribe-2.</x:String>
-	<x:String x:Key="Help.Speech.Service.Prompt">Optional priming text sent with each transcription to bias spelling of names and punctuation. Applies immediately for the active service. Deepgram and Microsoft use only a line that starts with keyterms: followed by comma-separated words; Microsoft sends nothing else from the prompt.</x:String>
+	<x:String x:Key="Help.Speech.Service.Prompt">Optional priming text sent with each transcription to bias spelling of names and punctuation. Applies immediately for the active service. For Deepgram and Microsoft, type the words to listen for, separated by commas. A line that starts with keyterms: also works; then only that line is used.</x:String>
 	<x:String x:Key="Help.Speech.Service.Timeout">Per-attempt timeout in seconds for a transcription request to this service before it is retried or aborted.</x:String>
 
 	<!-- Audio -->
