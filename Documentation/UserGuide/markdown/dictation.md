@@ -286,16 +286,18 @@ the portal, some labels may be slightly different.
 6. Paste the endpoint into **Base domain**, in place of anything already there.
 7. Make sure **Model id** is empty, to use MAI-Transcribe-2.5. Type
    **MAI-Transcribe-2** there only if you want the older model.
-8. Leave **API key override (optional)** empty. It is only for giving this one service a
-   different key from the one on the **API keys** page.
+8. Make sure **API key override (optional)** is empty, and clear it if it holds another
+   key. It is only for giving this one service a different key from the one on the
+   **API keys** page.
 9. Press **Save**. Then restart Mutation, because a new or changed service only appears
    after a restart.
 10. On the main window, in the **Speech to Text** card, pick your new service from the
     dropdown at the top. Dictate as usual with **Shift+Alt+U**.
 
-Already have a service you want to switch to Microsoft? Do steps 1 and 2 first, so
-Mutation has your key. Then expand your existing service instead of adding a new one,
-and carry on from step 5.
+Already have a service you want to switch to Microsoft? Create the resource in
+**Step 1** if you have not already. Then, in **Step 2**, do numbers 1 and 2 so Mutation
+has your key. Expand your existing service instead of adding a new one, and carry on
+from number 5.
 
 If Microsoft dictation fails straight away, the message tells you what is wrong. See
 [Microsoft dictation fails straight away](troubleshooting.md#microsoft-dictation-fails-straight-away)
