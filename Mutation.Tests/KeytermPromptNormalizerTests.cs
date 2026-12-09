@@ -43,16 +43,28 @@ public class KeytermPromptNormalizerTests
 		Assert.Equal("Kobus, Piro", Normalized(SpeechToTextProviders.Deepgram, prompt, out _));
 	}
 
+	// WinUI text boxes store a line break as a bare \r.
+	[Fact]
+	public void ProseAroundThePrefixedLine_IsDropped_WithBareCarriageReturns()
+	{
+		string prompt = "Transcribe carefully.\rkeyterms: Kobus, Piro\rThanks.";
+
+		Assert.Equal("Kobus, Piro", Normalized(SpeechToTextProviders.Deepgram, prompt, out _));
+	}
+
 	[Fact]
 	public void DeepgramKeytermsLabel_IsRewrittenToo()
 	{
 		Assert.Equal("Adrienne, Kobus", Normalized(SpeechToTextProviders.Microsoft, "Deepgram Keyterms: Adrienne, Kobus", out _));
 	}
 
-	[Fact]
-	public void RewrittenPrompt_SendsTheSameTerms()
+	[Theory]
+	[InlineData("Hello.\nKEYTERMS: Dr. Bosch, Mutation , WinUI.")]
+	[InlineData("keyterms: Mutation, Inc..")]
+	[InlineData("keyterms: Mutation, Inc.")]
+	[InlineData("Hi\rkeyterms: Kobus, Piro\rThanks.")]
+	public void RewrittenPrompt_SendsTheSameTerms(string prompt)
 	{
-		string prompt = "Hello.\nKEYTERMS: Dr. Bosch, Mutation , WinUI.";
 
 		string rewritten = Normalized(SpeechToTextProviders.Deepgram, prompt, out _)!;
 

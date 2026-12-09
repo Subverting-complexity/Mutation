@@ -27,11 +27,12 @@ internal static class KeytermParser
 {
 	private static readonly string[] LineBreaks = { "\r\n", "\n", "\r" };
 
-	// Multiline `$` matches before the `\n` of a CRLF, so the `\r` has to be spelled out
-	// or the lazy match swallows it — and with it the closing period it was meant to trim.
+	// The line ends at any line-break character, not at `$`. WinUI text boxes store a line
+	// break as a bare `\r`, and Multiline `$` only matches before `\n`, so a `$`-based match
+	// ran on past a bare `\r` and swallowed every line after the keyterms: line.
 	private static readonly Regex KeytermsLine = new(
-		@"(?<=\bkeyterms:[ \t]*).*?(?=\.?[ \t]*\r?$)",
-		RegexOptions.IgnoreCase | RegexOptions.Multiline);
+		@"(?<=\bkeyterms:[ \t]*)[^\r\n]*?(?=\.?[ \t]*(?:[\r\n]|\z))",
+		RegexOptions.IgnoreCase);
 
 	/// <summary>True when the prompt has a line labelled <c>keyterms:</c>, which <see cref="Parse"/> then reads alone.</summary>
 	internal static bool HasKeytermsLine(string? speechToTextPrompt) =>

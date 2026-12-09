@@ -95,6 +95,7 @@ public class DeepgramKeytermParsingTests
 	[Theory]
 	[InlineData("\r\n")]
 	[InlineData("\n")]
+	[InlineData("\r")]
 	public void ListOverSeveralLines_IsSplitAtLineBreaksToo(string lineBreak)
 	{
 		string prompt = string.Join(lineBreak, new[] { "Adrienne, Kobus", "Mutation", "", "  WinUI ,Deepgram  " });
@@ -102,6 +103,20 @@ public class DeepgramKeytermParsingTests
 		var keyterms = DeepgramSpeechToTextService.ParseKeyterms(prompt);
 
 		Assert.Equal(new[] { "Adrienne", "Kobus", "Mutation", "WinUI", "Deepgram" }, keyterms);
+	}
+
+	// WinUI text boxes store a line break as a bare \r; the keyterms: line must still end there.
+	[Theory]
+	[InlineData("\r")]
+	[InlineData("\n")]
+	[InlineData("\r\n")]
+	public void KeytermsLine_EndsAtItsLineBreak(string lineBreak)
+	{
+		string prompt = $"Transcribe carefully.{lineBreak}keyterms: Kobus, Piro.{lineBreak}Thanks.";
+
+		var keyterms = DeepgramSpeechToTextService.ParseKeyterms(prompt);
+
+		Assert.Equal(new[] { "Kobus", "Piro" }, keyterms);
 	}
 
 	[Fact]

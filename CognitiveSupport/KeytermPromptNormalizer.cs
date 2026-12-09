@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace CognitiveSupport;
 
@@ -55,6 +56,16 @@ public static class KeytermPromptNormalizer
 			return null;
 
 		// The parser's own output, so the new prompt sends exactly the terms the old one did.
-		return string.Join(", ", KeytermParser.Parse(prompt));
+		List<string> terms = KeytermParser.Parse(prompt);
+		string joined = string.Join(", ", terms);
+
+		// A plain list drops one full stop at the end of the line, so a last term that ends
+		// in its own full stop ("Inc.") needs a second one to survive the rewrite.
+		if (joined.EndsWith('.'))
+			joined += ".";
+
+		// A one-way rewrite that the user never sees: if it would not send the same terms,
+		// keep the prompt as it is rather than change what reaches the service.
+		return KeytermParser.Parse(joined).SequenceEqual(terms, StringComparer.Ordinal) ? joined : null;
 	}
 }
