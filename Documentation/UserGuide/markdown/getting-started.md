@@ -53,7 +53,7 @@ One other message you might see later: if you have set up a dictation service bu
 
 The OpenAI key covers both AI prompts and OpenAI dictation, so one key does double duty there. The Deepgram key is only for Deepgram dictation, and the Microsoft key is only for Microsoft dictation.
 
-Microsoft dictation needs one more thing besides the key: the endpoint (the web address) of your own Azure Speech resource, such as `https://myresource.cognitiveservices.azure.com`. You get the key and the endpoint from the same page in the Azure portal. The endpoint goes in the **Base domain** box of the speech service, under **Speech to Text** in Settings.
+Microsoft dictation needs one more thing besides the key: the endpoint (the web address) of your own Azure Speech resource, such as `https://myresource.cognitiveservices.azure.com`. You get the key and the endpoint from the same page in the Azure portal. The endpoint goes in the **Base domain** box of the speech service, under **Speech to Text** in Settings. [Setting up Microsoft dictation](dictation.md#setting-up-microsoft-dictation) takes you through it step by step, starting from nothing.
 
 The Azure Computer Vision key lives somewhere else, because it belongs to the screenshot features. You will find it under **Screen capture & OCR** in Settings, together with the **Endpoint** box.
 

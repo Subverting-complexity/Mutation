@@ -212,7 +212,8 @@ Out of the box, Mutation knows about:
 - **Groq Whisper 3**
 - **Deepgram Nova3**
 - **Microsoft MAI-Transcribe-2.5** (and the older MAI-Transcribe-2), through your own
-  Azure Speech resource
+  Azure Speech resource. See
+  [Setting up Microsoft dictation](#setting-up-microsoft-dictation) for how to get one.
 - Any other service that speaks the same language as OpenAI's Whisper
 
 Each service needs an API key — a long password that lets Mutation talk to the
@@ -222,6 +223,85 @@ service on your behalf. See [Getting started](getting-started.md) for where thos
 > different one from the dropdown. But if you **add**, **remove**, or **edit** a
 > service definition in Settings, you need to restart Mutation before the change
 > takes hold.
+
+## Setting up Microsoft dictation
+
+Microsoft's MAI-Transcribe service does not hand you a key straight away. First you
+create your own Azure Speech resource: a small piece of Microsoft's online service that
+belongs to you. Mutation then sends your recordings to it. Microsoft calls this "a
+Microsoft Foundry resource for Speech". You only set it up once.
+
+Before you start, you need two things:
+
+- **An Azure account with a subscription.** Azure is Microsoft's online service, and the
+  subscription is the account that Microsoft charges. If you do not have an account yet,
+  the [Azure portal](https://portal.azure.com) offers to create one when you go there.
+- **Permission to create things in that subscription.** You need to be an **Owner** or a
+  **Contributor** on it. If someone else looks after Azure where you work, ask them.
+
+Microsoft charges for MAI-Transcribe by the hour of audio it transcribes. Look at
+Microsoft's Azure Speech pricing page for today's price. Microsoft does not say whether
+its free pricing tier works with MAI-Transcribe, so do not count on it.
+
+### Step 1: create the resource in Azure
+
+The Azure portal is the website where you look after your Azure resources. The steps
+below use the words the portal showed when this guide was written. If Microsoft changes
+the portal, some labels may be slightly different.
+
+1. Go to the [Azure portal](https://portal.azure.com) and sign in.
+2. Open the
+   [form that creates a Foundry resource](https://portal.azure.com/#create/Microsoft.CognitiveServicesAIFoundry).
+   You can also find it in the portal's list of services, under **Foundry**.
+3. Fill in the form:
+   - **Subscription**: the subscription that pays for it.
+   - **Resource group**: a folder that keeps your Azure resources together. You can
+     create a new one, for example called "Mutation".
+   - **Region**: where in the world the resource lives. Pick the one nearest to you
+     from this list, because MAI-Transcribe is only offered in these regions:
+     Central India, Central US, East US, North Europe, Southeast Asia, Sweden Central,
+     West Europe, West US and West US 2. A resource in any other region does not work
+     for dictation.
+   - **Name**: a name you will recognise later.
+4. Select **Review + create**, check what it shows you, and then select **Create**.
+5. Wait until Azure says the resource is deployed (ready), and then select
+   **Go to resource**.
+6. In the resource's menu, under **Resource Management**, open **Keys and Endpoint**.
+7. Copy a key from that page. Treat it like a password.
+8. Copy the **Endpoint** too. It is the web address of your resource, and it looks like
+   `https://yourresourcename.cognitiveservices.azure.com`.
+
+### Step 2: tell Mutation about it
+
+1. Press **Ctrl+Comma** to open **Settings**.
+2. Choose **API keys** in the list on the left. Paste the key into
+   **Microsoft (Azure Speech) API key**.
+3. Choose **Speech to Text**. Under **Service definitions**, press **Add service**. A new
+   service appears at the end of the list, called **OpenAI Whisper 1**, because every
+   new service starts out set up for OpenAI.
+4. Expand the new service. Change **Name** to something you will recognise, such as
+   "Microsoft MAI-Transcribe". This is the name you pick on the main window later.
+5. Set **Provider** to **Microsoft**. Mutation then empties the **Base domain** and
+   **Model id** boxes if they still hold the OpenAI address and **whisper-1**.
+6. Paste the endpoint into **Base domain**, in place of anything already there.
+7. Make sure **Model id** is empty, to use MAI-Transcribe-2.5. Type
+   **MAI-Transcribe-2** there only if you want the older model.
+8. Make sure **API key override (optional)** is empty, and clear it if it holds another
+   key. It is only for giving this one service a different key from the one on the
+   **API keys** page.
+9. Press **Save**. Then restart Mutation, because a new or changed service only appears
+   after a restart.
+10. On the main window, in the **Speech to Text** card, pick your new service from the
+    dropdown at the top. Dictate as usual with **Shift+Alt+U**.
+
+Already have a service you want to switch to Microsoft? Create the resource in
+**Step 1** if you have not already. Then, in **Step 2**, do numbers 1 and 2 so Mutation
+has your key. Expand your existing service instead of adding a new one, and carry on
+from number 5.
+
+If Microsoft dictation fails straight away, the message tells you what is wrong. See
+[Microsoft dictation fails straight away](troubleshooting.md#microsoft-dictation-fails-straight-away)
+for what each message means.
 
 ## The Prompt box
 

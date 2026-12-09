@@ -331,7 +331,8 @@ gpt-4o-mini-transcribe)</li>
 <li><strong>Groq Whisper 3</strong></li>
 <li><strong>Deepgram Nova3</strong></li>
 <li><strong>Microsoft MAI-Transcribe-2.5</strong> (and the older MAI-Transcribe-2), through your own
-Azure Speech resource</li>
+Azure Speech resource. See
+<a href="#setting-up-microsoft-dictation">Setting up Microsoft dictation</a> for how to get one.</li>
 <li>Any other service that speaks the same language as OpenAI's Whisper</li>
 </ul>
 <p>Each service needs an API key — a long password that lets Mutation talk to the
@@ -342,6 +343,82 @@ different one from the dropdown. But if you <strong>add</strong>, <strong>remove
 service definition in Settings, you need to restart Mutation before the change
 takes hold.</p>
 </blockquote>
+<h2 id="setting-up-microsoft-dictation">Setting up Microsoft dictation</h2>
+<p>Microsoft's MAI-Transcribe service does not hand you a key straight away. First you
+create your own Azure Speech resource: a small piece of Microsoft's online service that
+belongs to you. Mutation then sends your recordings to it. Microsoft calls this &quot;a
+Microsoft Foundry resource for Speech&quot;. You only set it up once.</p>
+<p>Before you start, you need two things:</p>
+<ul>
+<li><strong>An Azure account with a subscription.</strong> Azure is Microsoft's online service, and the
+subscription is the account that Microsoft charges. If you do not have an account yet,
+the <a href="https://portal.azure.com">Azure portal</a> offers to create one when you go there.</li>
+<li><strong>Permission to create things in that subscription.</strong> You need to be an <strong>Owner</strong> or a
+<strong>Contributor</strong> on it. If someone else looks after Azure where you work, ask them.</li>
+</ul>
+<p>Microsoft charges for MAI-Transcribe by the hour of audio it transcribes. Look at
+Microsoft's Azure Speech pricing page for today's price. Microsoft does not say whether
+its free pricing tier works with MAI-Transcribe, so do not count on it.</p>
+<h3 id="step-1-create-the-resource-in-azure">Step 1: create the resource in Azure</h3>
+<p>The Azure portal is the website where you look after your Azure resources. The steps
+below use the words the portal showed when this guide was written. If Microsoft changes
+the portal, some labels may be slightly different.</p>
+<ol>
+<li>Go to the <a href="https://portal.azure.com">Azure portal</a> and sign in.</li>
+<li>Open the
+<a href="https://portal.azure.com/#create/Microsoft.CognitiveServicesAIFoundry">form that creates a Foundry resource</a>.
+You can also find it in the portal's list of services, under <strong>Foundry</strong>.</li>
+<li>Fill in the form:
+<ul>
+<li><strong>Subscription</strong>: the subscription that pays for it.</li>
+<li><strong>Resource group</strong>: a folder that keeps your Azure resources together. You can
+create a new one, for example called &quot;Mutation&quot;.</li>
+<li><strong>Region</strong>: where in the world the resource lives. Pick the one nearest to you
+from this list, because MAI-Transcribe is only offered in these regions:
+Central India, Central US, East US, North Europe, Southeast Asia, Sweden Central,
+West Europe, West US and West US 2. A resource in any other region does not work
+for dictation.</li>
+<li><strong>Name</strong>: a name you will recognise later.</li>
+</ul>
+</li>
+<li>Select <strong>Review + create</strong>, check what it shows you, and then select <strong>Create</strong>.</li>
+<li>Wait until Azure says the resource is deployed (ready), and then select
+<strong>Go to resource</strong>.</li>
+<li>In the resource's menu, under <strong>Resource Management</strong>, open <strong>Keys and Endpoint</strong>.</li>
+<li>Copy a key from that page. Treat it like a password.</li>
+<li>Copy the <strong>Endpoint</strong> too. It is the web address of your resource, and it looks like
+<code>https://yourresourcename.cognitiveservices.azure.com</code>.</li>
+</ol>
+<h3 id="step-2-tell-mutation-about-it">Step 2: tell Mutation about it</h3>
+<ol>
+<li>Press <strong>Ctrl+Comma</strong> to open <strong>Settings</strong>.</li>
+<li>Choose <strong>API keys</strong> in the list on the left. Paste the key into
+<strong>Microsoft (Azure Speech) API key</strong>.</li>
+<li>Choose <strong>Speech to Text</strong>. Under <strong>Service definitions</strong>, press <strong>Add service</strong>. A new
+service appears at the end of the list, called <strong>OpenAI Whisper 1</strong>, because every
+new service starts out set up for OpenAI.</li>
+<li>Expand the new service. Change <strong>Name</strong> to something you will recognise, such as
+&quot;Microsoft MAI-Transcribe&quot;. This is the name you pick on the main window later.</li>
+<li>Set <strong>Provider</strong> to <strong>Microsoft</strong>. Mutation then empties the <strong>Base domain</strong> and
+<strong>Model id</strong> boxes if they still hold the OpenAI address and <strong>whisper-1</strong>.</li>
+<li>Paste the endpoint into <strong>Base domain</strong>, in place of anything already there.</li>
+<li>Make sure <strong>Model id</strong> is empty, to use MAI-Transcribe-2.5. Type
+<strong>MAI-Transcribe-2</strong> there only if you want the older model.</li>
+<li>Make sure <strong>API key override (optional)</strong> is empty, and clear it if it holds another
+key. It is only for giving this one service a different key from the one on the
+<strong>API keys</strong> page.</li>
+<li>Press <strong>Save</strong>. Then restart Mutation, because a new or changed service only appears
+after a restart.</li>
+<li>On the main window, in the <strong>Speech to Text</strong> card, pick your new service from the
+dropdown at the top. Dictate as usual with <strong>Shift+Alt+U</strong>.</li>
+</ol>
+<p>Already have a service you want to switch to Microsoft? Create the resource in
+<strong>Step 1</strong> if you have not already. Then, in <strong>Step 2</strong>, do numbers 1 and 2 so Mutation
+has your key. Expand your existing service instead of adding a new one, and carry on
+from number 5.</p>
+<p>If Microsoft dictation fails straight away, the message tells you what is wrong. See
+<a href="troubleshooting.html#microsoft-dictation-fails-straight-away">Microsoft dictation fails straight away</a>
+for what each message means.</p>
 <h2 id="the-prompt-box">The Prompt box</h2>
 <p>Under the session buttons there is a box simply labelled <strong>Prompt</strong>. It's optional
 and easy to overlook, but it can noticeably improve your results.</p>
