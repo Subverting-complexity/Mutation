@@ -14,6 +14,22 @@ namespace Mutation.Ui.Core;
 /// </summary>
 internal static class CoreHotkeys
 {
+	public const string HoldToDictateLabel = "Hold to dictate";
+	public const string HoldToDictateWithLlmLabel = "Hold to dictate and run the AI prompt";
+
+	public const string HoldToDictateHelp =
+		"Records while you hold the shortcut down, and transcribes when you let go of every key. "
+		+ "A press shorter than the minimum hold time is ignored. Windows will not send this "
+		+ "shortcut to other apps while Mutation runs. Clear the box to turn it off. "
+		+ "A modifier key on its own, such as Right Ctrl, cannot be used.";
+
+	public const string HoldToDictateWithLlmHelp =
+		"Records while you hold the shortcut down. When you let go of every key, the recording is "
+		+ "transcribed and then run through the Auto-Run AI prompt. A press shorter than the minimum "
+		+ "hold time is ignored. Windows will not send this shortcut to other apps while Mutation "
+		+ "runs. Clear the box to turn it off. A modifier key on its own, such as Right Ctrl, "
+		+ "cannot be used.";
+
 	public static readonly HotkeySpec[] All = new[]
 	{
 		new HotkeySpec("Toggle microphone mute",
@@ -54,6 +70,18 @@ internal static class CoreHotkeys
 			s => s.SpeechToTextSettings?.SpeechToTextWithLlmProcessingHotKey,
 			(s, v) => (s.SpeechToTextSettings ??= new SpeechToTextSettings()).SpeechToTextWithLlmProcessingHotKey = v,
 			false, SettingsDefaults.Speech.SpeechToTextWithLlmProcessingHotKey),
+		// The two hold-to-talk shortcuts may be left blank: blank turns them off, and the
+		// toggle shortcuts above still reach dictation (issue #467).
+		new HotkeySpec(HoldToDictateLabel,
+			s => s.SpeechToTextSettings?.HoldToDictateHotKey,
+			(s, v) => (s.SpeechToTextSettings ??= new SpeechToTextSettings()).HoldToDictateHotKey = v,
+			true, SettingsDefaults.Speech.HoldToDictateHotKey,
+			HelpText: HoldToDictateHelp),
+		new HotkeySpec(HoldToDictateWithLlmLabel,
+			s => s.SpeechToTextSettings?.HoldToDictateWithLlmProcessingHotKey,
+			(s, v) => (s.SpeechToTextSettings ??= new SpeechToTextSettings()).HoldToDictateWithLlmProcessingHotKey = v,
+			true, SettingsDefaults.Speech.HoldToDictateWithLlmProcessingHotKey,
+			HelpText: HoldToDictateWithLlmHelp),
 		new HotkeySpec("Send key after transcription (optional)",
 			s => s.SpeechToTextSettings?.SendHotkeyAfterTranscriptionOperation,
 			(s, v) => (s.SpeechToTextSettings ??= new SpeechToTextSettings()).SendHotkeyAfterTranscriptionOperation = v,

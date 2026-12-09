@@ -14,13 +14,18 @@ namespace Mutation.Ui.Core;
 /// one (issue #306). They are still checked against the shortcuts Mutation does claim,
 /// because Windows routes a synthesized keystroke back to whoever registered it.
 /// </param>
+/// <param name="HelpText">
+/// What the row's help button and screen reader say about it, for a shortcut whose label
+/// alone does not explain how it behaves. Null shows no help.
+/// </param>
 internal sealed record HotkeySpec(
 	string Label,
 	Func<Settings, string?> Getter,
 	Action<Settings, string?> Setter,
 	bool AllowEmpty,
 	string? Default = null,
-	bool Registers = true)
+	bool Registers = true,
+	string? HelpText = null)
 {
 	/// <summary>
 	/// Whether this row's box also accepts SendKeys syntax, the way the same two values

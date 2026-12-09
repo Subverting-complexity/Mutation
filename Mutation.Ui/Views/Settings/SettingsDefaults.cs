@@ -57,6 +57,15 @@ internal static class SettingsDefaults
 	{
 		public const string SpeechToTextHotKey = "SHIFT+ALT+U";
 		public const string SpeechToTextWithLlmProcessingHotKey = "SHIFT+ALT+I";
+		// Hold-to-talk: defaults and bounds mirror the domain, as the upload cap does.
+		public const string HoldToDictateHotKey = SpeechToTextSettings.DefaultHoldToDictateHotKey;
+		public const string HoldToDictateWithLlmProcessingHotKey = SpeechToTextSettings.DefaultHoldToDictateWithLlmProcessingHotKey;
+		public const int HoldReleaseDelayMilliseconds = SpeechToTextSettings.DefaultHoldReleaseDelayMilliseconds;
+		public const int MinHoldReleaseDelayMilliseconds = SpeechToTextSettings.MinHoldReleaseDelayMilliseconds;
+		public const int MaxHoldReleaseDelayMilliseconds = SpeechToTextSettings.MaxHoldReleaseDelayMilliseconds;
+		public const int HoldMinimumMilliseconds = SpeechToTextSettings.DefaultHoldMinimumMilliseconds;
+		public const int MinHoldMinimumMilliseconds = SpeechToTextSettings.MinHoldMinimumMilliseconds;
+		public const int MaxHoldMinimumMilliseconds = SpeechToTextSettings.MaxHoldMinimumMilliseconds;
 		// Recordings hold dictated speech (often personal or sensitive), so the
 		// default lives under the user's home folder where ACLs block other local
 		// users. It is stored with the variable rather than expanded, so a settings

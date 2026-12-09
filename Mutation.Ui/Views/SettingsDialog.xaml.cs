@@ -110,7 +110,7 @@ public sealed partial class SettingsDialog : ContentDialog
 		_allCategories.Add(new SettingsCategoryItem("ui", "Interface", "Window layout and dictation insert behavior.", "",
 			new[] { "ui", "interface", "max line", "dictation", "paste", "type" }));
 		_allCategories.Add(new SettingsCategoryItem("hotkeys", "Hotkeys", "All keyboard shortcuts in one place.", "",
-			new[] { "hotkey", "shortcut", "keys", "binding", "router" }));
+			new[] { "hotkey", "shortcut", "keys", "binding", "router", "hold", "push to talk", "release delay", "minimum hold" }));
 		_allCategories.Add(new SettingsCategoryItem("timers", "Timers", "Reminders that play a sound at a fixed interval.", "",
 			new[] { "timer", "timers", "interval", "reminder", "alarm", "sound", "wav" }));
 
