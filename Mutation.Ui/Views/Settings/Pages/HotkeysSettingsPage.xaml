@@ -18,6 +18,53 @@
 
 		<StackPanel x:Name="HotkeyList" Spacing="8" />
 
+		<!-- The hold-to-talk timings (issue #467), beside the two hold shortcuts they shape. -->
+		<Border Style="{StaticResource CardStyle}">
+			<StackPanel Spacing="12">
+				<TextBlock Text="Hold to dictate" Style="{StaticResource SectionHeaderTextStyle}" />
+
+				<StackPanel Spacing="4">
+					<StackPanel Orientation="Horizontal" Spacing="6">
+						<TextBlock Text="Release delay (milliseconds)" VerticalAlignment="Center" Style="{StaticResource BodyStrongTextBlockStyle}" />
+						<controls:InfoHint Text="{StaticResource Help.Hotkeys.HoldReleaseDelay}" VerticalAlignment="Center" />
+					</StackPanel>
+					<StackPanel Orientation="Horizontal" Spacing="6">
+						<NumberBox x:Name="NbHoldReleaseDelay"
+								   AutomationProperties.Name="Release delay (milliseconds)"
+								   AutomationProperties.HelpText="{StaticResource Help.Hotkeys.HoldReleaseDelay}"
+								   Minimum="0" Maximum="2000"
+								   SmallChange="50" LargeChange="250"
+								   SpinButtonPlacementMode="Inline"
+								   Width="220"
+								   ValueChanged="NbHoldReleaseDelay_ValueChanged" />
+						<Button Click="BtnResetHoldReleaseDelay_Click" ToolTipService.ToolTip="Reset to default" AutomationProperties.Name="Reset release delay">
+							<FontIcon Glyph="&#xE72C;" FontFamily="Segoe Fluent Icons" FontSize="12" AutomationProperties.AccessibilityView="Raw" />
+						</Button>
+					</StackPanel>
+				</StackPanel>
+
+				<StackPanel Spacing="4">
+					<StackPanel Orientation="Horizontal" Spacing="6">
+						<TextBlock Text="Minimum hold time (milliseconds)" VerticalAlignment="Center" Style="{StaticResource BodyStrongTextBlockStyle}" />
+						<controls:InfoHint Text="{StaticResource Help.Hotkeys.HoldMinimum}" VerticalAlignment="Center" />
+					</StackPanel>
+					<StackPanel Orientation="Horizontal" Spacing="6">
+						<NumberBox x:Name="NbHoldMinimum"
+								   AutomationProperties.Name="Minimum hold time (milliseconds)"
+								   AutomationProperties.HelpText="{StaticResource Help.Hotkeys.HoldMinimum}"
+								   Minimum="0" Maximum="5000"
+								   SmallChange="50" LargeChange="250"
+								   SpinButtonPlacementMode="Inline"
+								   Width="220"
+								   ValueChanged="NbHoldMinimum_ValueChanged" />
+						<Button Click="BtnResetHoldMinimum_Click" ToolTipService.ToolTip="Reset to default" AutomationProperties.Name="Reset minimum hold time">
+							<FontIcon Glyph="&#xE72C;" FontFamily="Segoe Fluent Icons" FontSize="12" AutomationProperties.AccessibilityView="Raw" />
+						</Button>
+					</StackPanel>
+				</StackPanel>
+			</StackPanel>
+		</Border>
+
 		<Border Style="{StaticResource CardStyle}">
 			<StackPanel Spacing="18">
 				<StackPanel Orientation="Horizontal" Spacing="6">

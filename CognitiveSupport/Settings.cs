@@ -181,6 +181,39 @@ public class SpeechToTextSettings
         public string? SpeechToTextHotKey { get; set; }
         public string? SpeechToTextWithLlmProcessingHotKey { get; set; }
 
+	// Hold-to-talk shortcuts (issue #467): record only while the keys are held down. The
+	// initializer is what a settings file without the key gets; a key the user cleared is
+	// saved as null and stays null, which turns the shortcut off.
+	public const string DefaultHoldToDictateHotKey = "ALT+E";
+	public const string DefaultHoldToDictateWithLlmProcessingHotKey = "ALT+U";
+
+	public string? HoldToDictateHotKey { get; set; } = DefaultHoldToDictateHotKey;
+	public string? HoldToDictateWithLlmProcessingHotKey { get; set; } = DefaultHoldToDictateWithLlmProcessingHotKey;
+
+	// How long a hold recording keeps going after the keys are let go, so the last word is
+	// not cut off. 0 stops at the release.
+	public const int DefaultHoldReleaseDelayMilliseconds = 300;
+	public const int MinHoldReleaseDelayMilliseconds = 0;
+	public const int MaxHoldReleaseDelayMilliseconds = 2000;
+
+	public int HoldReleaseDelayMilliseconds { get; set; } = DefaultHoldReleaseDelayMilliseconds;
+
+	// A hold shorter than this, from press to release, is an accidental tap and is thrown
+	// away rather than transcribed. 0 keeps every hold.
+	public const int DefaultHoldMinimumMilliseconds = 500;
+	public const int MinHoldMinimumMilliseconds = 0;
+	public const int MaxHoldMinimumMilliseconds = 5000;
+
+	public int HoldMinimumMilliseconds { get; set; } = DefaultHoldMinimumMilliseconds;
+
+	// Applied on load and again before use, so a hand-edited value cannot make the delay
+	// negative or hold a recording open for minutes after the keys are up.
+	public static int ClampHoldReleaseDelay(int value) =>
+		Math.Clamp(value, MinHoldReleaseDelayMilliseconds, MaxHoldReleaseDelayMilliseconds);
+
+	public static int ClampHoldMinimum(int value) =>
+		Math.Clamp(value, MinHoldMinimumMilliseconds, MaxHoldMinimumMilliseconds);
+
         // If this is not null, this hotkey will be sent to the system after a transcription operation completes.
         public string? SendHotkeyAfterTranscriptionOperation { get; set; }
 

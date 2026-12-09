@@ -50,6 +50,7 @@ public sealed partial class HotkeysSettingsPage : UserControl
 		_settings = settings;
 		InitializeComponent();
 		BuildRows();
+		LoadHoldTimings();
 
 		_routerController = new HotkeyRouterController(
 			HotkeyRouterEntries,
@@ -87,6 +88,7 @@ public sealed partial class HotkeysSettingsPage : UserControl
 			var editor = new HotkeyEditor
 			{
 				Header = spec.Label,
+				HelpText = spec.HelpText ?? string.Empty,
 				AllowEmpty = spec.AllowEmpty,
 				AllowSendKeysSyntax = spec.AllowsSendKeysSyntax,
 				// Before Hotkey is assigned, because assigning it validates straight away and a
@@ -256,6 +258,46 @@ public sealed partial class HotkeysSettingsPage : UserControl
 	/// silent while the very next one, after the user has typed, is not.
 	/// </summary>
 	private bool AnnouncementAllowed() => _announcementGate.HasBeenTouched;
+
+	// The hold-to-talk timings (issue #467). Written to the working copy as they change, as the
+	// Speech page does with its silence settings; the save hands them to the running app, which
+	// reads them on the next press.
+	private bool _suppressHoldTimingEvents;
+
+	private void LoadHoldTimings()
+	{
+		var stt = _settings.SpeechToTextSettings;
+		_suppressHoldTimingEvents = true;
+		try
+		{
+			NbHoldReleaseDelay.Value = stt?.HoldReleaseDelayMilliseconds ?? SettingsDefaults.Speech.HoldReleaseDelayMilliseconds;
+			NbHoldMinimum.Value = stt?.HoldMinimumMilliseconds ?? SettingsDefaults.Speech.HoldMinimumMilliseconds;
+		}
+		finally
+		{
+			_suppressHoldTimingEvents = false;
+		}
+	}
+
+	private void NbHoldReleaseDelay_ValueChanged(NumberBox sender, NumberBoxValueChangedEventArgs args)
+	{
+		if (_suppressHoldTimingEvents || double.IsNaN(args.NewValue)) return;
+		(_settings.SpeechToTextSettings ??= new SpeechToTextSettings()).HoldReleaseDelayMilliseconds =
+			SpeechToTextSettings.ClampHoldReleaseDelay((int)Math.Round(args.NewValue));
+	}
+
+	private void NbHoldMinimum_ValueChanged(NumberBox sender, NumberBoxValueChangedEventArgs args)
+	{
+		if (_suppressHoldTimingEvents || double.IsNaN(args.NewValue)) return;
+		(_settings.SpeechToTextSettings ??= new SpeechToTextSettings()).HoldMinimumMilliseconds =
+			SpeechToTextSettings.ClampHoldMinimum((int)Math.Round(args.NewValue));
+	}
+
+	private void BtnResetHoldReleaseDelay_Click(object sender, RoutedEventArgs e) =>
+		NbHoldReleaseDelay.Value = SettingsDefaults.Speech.HoldReleaseDelayMilliseconds;
+
+	private void BtnResetHoldMinimum_Click(object sender, RoutedEventArgs e) =>
+		NbHoldMinimum.Value = SettingsDefaults.Speech.HoldMinimumMilliseconds;
 
 	private void BtnAddHotkeyRoute_Click(object sender, RoutedEventArgs e) =>
 		_routerController.AddNewMapping();

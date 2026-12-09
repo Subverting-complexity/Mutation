@@ -75,6 +75,10 @@ public class SettingsDefaultsParityTests : IDisposable
 		Assert.Equal(SettingsDefaults.Speech.MinSilenceSeconds, stt.MinSilenceSeconds);
 		Assert.Equal(SettingsDefaults.Speech.SilenceGuardMilliseconds, stt.SilenceGuardMilliseconds);
 		Assert.Equal(SettingsDefaults.Speech.MaxTranscriptionUploadBytes, stt.MaxTranscriptionUploadBytes);
+		Assert.Equal(SettingsDefaults.Speech.HoldToDictateHotKey, stt.HoldToDictateHotKey);
+		Assert.Equal(SettingsDefaults.Speech.HoldToDictateWithLlmProcessingHotKey, stt.HoldToDictateWithLlmProcessingHotKey);
+		Assert.Equal(SettingsDefaults.Speech.HoldReleaseDelayMilliseconds, stt.HoldReleaseDelayMilliseconds);
+		Assert.Equal(SettingsDefaults.Speech.HoldMinimumMilliseconds, stt.HoldMinimumMilliseconds);
 
 		Assert.NotNull(stt.Services);
 		Assert.NotEmpty(stt.Services!);

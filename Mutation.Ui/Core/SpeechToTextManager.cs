@@ -410,6 +410,55 @@ public class SpeechToTextManager : IDisposable
 		}
 	}
 
+	/// <summary>
+	/// Stops the live recording without transcribing it, and deletes its file. Used when a
+	/// hold-to-talk press was too short to be speech (issue #467). A no-op when nothing is
+	/// recording.
+	/// </summary>
+	public async Task DiscardRecordingAsync()
+	{
+		await _state.AudioRecorderLock.WaitAsync().ConfigureAwait(false);
+		string? discardedPath = null;
+		try
+		{
+			IAudioRecorder? recorder = _audioRecorder;
+			_audioRecorder = null;
+			if (recorder is not null)
+			{
+				lock (_sessionLock)
+				{
+					discardedPath = _currentRecordingSession?.FilePath;
+				}
+
+				// Off the calling thread for the same reason as the transcribing stop: closing
+				// the device waits on the driver, and a slow one must not freeze the window.
+				await Task.Run(() =>
+				{
+					try
+					{
+						recorder.StopRecording();
+					}
+					finally
+					{
+						recorder.Dispose();
+					}
+				}).ConfigureAwait(false);
+			}
+		}
+		finally
+		{
+			lock (_sessionLock)
+			{
+				_currentRecordingSession = null;
+			}
+
+			_state.AudioRecorderLock.Release();
+		}
+
+		if (discardedPath is not null)
+			TryDeleteSessionFile(discardedPath);
+	}
+
 	public async Task<SpeechSession> ImportUploadedAudioAsync(string sourcePath, CancellationToken token)
 	{
 		if (string.IsNullOrWhiteSpace(sourcePath))

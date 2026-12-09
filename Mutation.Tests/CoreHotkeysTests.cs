@@ -78,12 +78,25 @@ public class CoreHotkeysTests
 	}
 
 	[Fact]
-	public void Only_those_two_rows_may_be_left_blank()
+	public void Only_the_send_key_and_hold_rows_may_be_left_blank()
 	{
-		// A blank registered shortcut would leave an action with no way to reach it. These two
-		// are the only ones the Clear button is meant for.
+		// A blank registered shortcut would leave an action with no way to reach it. The two
+		// "Send key after" rows are optional, and the two hold-to-talk rows are turned off by
+		// clearing them, because the toggle shortcuts still reach dictation (issue #467).
 		Assert.Equal(
-			new[] { SendKeyAfterOcr, SendKeyAfterTranscription },
+			new[] { SendKeyAfterOcr, CoreHotkeys.HoldToDictateLabel, CoreHotkeys.HoldToDictateWithLlmLabel, SendKeyAfterTranscription },
 			CoreHotkeys.All.Where(s => s.AllowEmpty).Select(s => s.Label).ToArray());
+	}
+
+	[Theory]
+	[InlineData(CoreHotkeys.HoldToDictateLabel, "ALT+E")]
+	[InlineData(CoreHotkeys.HoldToDictateWithLlmLabel, "ALT+U")]
+	public void The_hold_rows_are_claimed_have_a_default_and_explain_themselves(string label, string expectedDefault)
+	{
+		var spec = SpecFor(label);
+
+		Assert.True(spec.Registers);
+		Assert.Equal(expectedDefault, spec.Default);
+		Assert.False(string.IsNullOrWhiteSpace(spec.HelpText));
 	}
 }

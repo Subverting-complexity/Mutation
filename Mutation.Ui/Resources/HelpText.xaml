@@ -89,6 +89,8 @@
 	<x:String x:Key="Help.Transcript.CaseSensitive">When on, upper- and lower-case must match exactly. When off, case is ignored.</x:String>
 
 	<!-- Hotkeys -->
+	<x:String x:Key="Help.Hotkeys.HoldReleaseDelay">How long a hold-to-dictate recording keeps going after you let go of the keys, in milliseconds, so your last word is not cut off. Press the shortcut again within this time to carry on with the same recording. Default 300. Set 0 to stop as soon as you let go. Range 0 to 2000.</x:String>
+	<x:String x:Key="Help.Hotkeys.HoldMinimum">The shortest hold, in milliseconds, that counts as dictation. A shorter press is treated as an accident: nothing is transcribed, and you hear the failure beep. Measured from press to release, without the release delay. Default 500. Set 0 to keep every hold. Range 0 to 5000.</x:String>
 	<x:String x:Key="Help.Hotkeys.Router">Map one shortcut to another so a single key press can trigger a more complex shortcut. Changes apply when you save settings.</x:String>
 
 	<!-- Main window -->

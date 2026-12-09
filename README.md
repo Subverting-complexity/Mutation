@@ -65,6 +65,10 @@ Press one hotkey to start recording, press it again to stop and send the audio f
 |--------|-------------|
 | `SpeechToTextHotKey` | Start/stop recording for transcription. |
 | `SpeechToTextWithLlmProcessingHotKey` | Start/stop recording with automatic LLM processing applied. |
+| `HoldToDictateHotKey` | Record only while the shortcut is held down (default `ALT+E`). Leave blank to turn it off. |
+| `HoldToDictateWithLlmProcessingHotKey` | Record only while held, then run the Auto-Run prompt (default `ALT+U`). Leave blank to turn it off. |
+| `HoldReleaseDelayMilliseconds` | How long a hold recording keeps going after the keys are released (default 300, 0 to 2000; 0 stops at once). |
+| `HoldMinimumMilliseconds` | A hold shorter than this is discarded as an accidental tap (default 500, 0 to 5000; 0 keeps every hold). |
 | `SendHotkeyAfterTranscriptionOperation` | Sends a specified hotkey after transcription completes. |
 
 **Additional Features:**
@@ -217,6 +221,10 @@ All hotkeys are global and fully customisable. Below is an example covering ever
   "SpeechToTextSettings": {
     "SpeechToTextHotKey": "Ctrl+Shift+T",
     "SpeechToTextWithLlmProcessingHotKey": "Ctrl+Shift+Y",
+    "HoldToDictateHotKey": "ALT+E",
+    "HoldToDictateWithLlmProcessingHotKey": "ALT+U",
+    "HoldReleaseDelayMilliseconds": 300,
+    "HoldMinimumMilliseconds": 500,
     "SendHotkeyAfterTranscriptionOperation": "Ctrl+Alt+V",
     "FileTranscriptionTimeoutSeconds": 300,
     "TempDirectory": null,

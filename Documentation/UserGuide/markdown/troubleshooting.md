@@ -53,6 +53,25 @@ either recording.
 **What to do.** Wait for the previous transcription to finish — the status area will
 say when it is done — then press your dictation shortcut again.
 
+### Holding Alt+E says "Too short to record"
+
+**What's happening.** You let go of the hold shortcut before the **minimum hold time**
+was up, so Mutation took it for an accidental tap and threw the recording away.
+
+**What to do.** Keep the keys down for the whole time you speak. If you often say
+just one quick word, lower **Minimum hold time (milliseconds)** on the **Hotkeys** page
+in **Settings**, or set it to 0 to keep every hold.
+
+### Alt+E or Alt+U no longer works in another app
+
+**What's happening.** While Mutation is running it keeps **Alt+E** and **Alt+U** for
+its hold to dictate shortcuts, so other apps do not get them. In Notepad, for
+example, **Alt+E** no longer opens the Edit menu.
+
+**What to do.** Open **Settings**, go to **Hotkeys**, and give **Hold to dictate** or
+**Hold to dictate and run the AI prompt** a different combination, or press **Clear**
+to turn it off. Then press **Save**.
+
 ### Dictation is slow, or fails with a timeout
 
 **What's happening.** Transcription happens over the internet, so a slow connection or

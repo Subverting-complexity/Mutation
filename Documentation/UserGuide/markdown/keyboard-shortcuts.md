@@ -17,10 +17,14 @@ Settings, and that one only works when Mutation's own window is in front.
 
 Every default shortcut listed here can be changed. Nothing is fixed.
 
-A shortcut fires once per press. Holding the keys down a little too long does
+Most shortcuts act once per press. Holding the keys down a little too long does
 nothing extra — you will not start a second recording, or flip the mute back and
 forth, just because your fingers lingered. Let go and press again when you want it
 to happen a second time.
+
+The two **hold to dictate** shortcuts are different. They act both when you press
+them and when you let go: recording starts on the press and stops on the release.
+See [Holding a shortcut instead of pressing twice](dictation.md#holding-a-shortcut-instead-of-pressing-twice).
 
 ## The full list
 
@@ -36,6 +40,8 @@ to happen a second time.
 |---|---|---|
 | Start or stop recording your voice, then turn it into text | **Shift+Alt+U** | [Dictation](dictation.md) |
 | Same, then send the text straight through an AI prompt | **Shift+Alt+I** | [Dictation](dictation.md) |
+| Record only while you hold the keys down, then turn it into text | **Alt+E** | [Dictation](dictation.md#holding-a-shortcut-instead-of-pressing-twice) |
+| Same, then send the text through your Auto-Run AI prompt | **Alt+U** | [Dictation](dictation.md#holding-a-shortcut-instead-of-pressing-twice) |
 | Send a key to the app you are in, after the text is delivered | None — set your own | [Dictation](dictation.md) |
 
 ### Screenshots and OCR
@@ -133,6 +139,19 @@ or **Ctrl+Escape**, **Bksp** or **Backspace**, **ArrowUp** or **Up** — Mutatio
 takes either, in any box on the page, and saves the full name. The one word to
 avoid is **Menu**, which means the Alt key in a shortcut but the context-menu key
 in a "send key after" box.
+
+**Alt+E** and **Alt+U** need a word of warning. While Mutation is running, it keeps
+them for itself, so other apps no longer get them. In Notepad, for example, **Alt+E**
+no longer opens the Edit menu. If you need them in another app, give the **Hold to
+dictate** and **Hold to dictate and run the AI prompt** rows a different combination,
+or press **Clear** to turn them off. A single key such as **F9** works too. A modifier
+key on its own, such as Right Ctrl, cannot be a hold shortcut. If you type one,
+Mutation tells you when you save, and that shortcut stays off until you choose
+another.
+
+Under the shortcut list there is a **Hold to dictate** section with two more settings
+for these shortcuts: **Release delay (milliseconds)** and **Minimum hold time
+(milliseconds)**. They are described in [The Settings window](settings.md#hotkeys).
 
 Two boxes are the exception: **Send key after OCR (optional)** and **Send key
 after transcription (optional)**. They keep whatever you type, exactly as you

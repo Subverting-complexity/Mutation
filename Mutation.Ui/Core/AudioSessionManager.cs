@@ -121,12 +121,19 @@ public class AudioSessionManager : IDisposable
     /// not open is a recording the user cannot end.
     /// </para>
     /// </summary>
-    public bool NextPressStartsRecording => DictationPressPlanner.For(
+    public bool NextPressStartsRecording => NextPressAction == DictationPressAction.StartRecording;
+
+    /// <summary>
+    /// What the next dictation press would do. The hold-to-talk shortcuts ask this before
+    /// they start, because a hold press made while something else runs has to act on that
+    /// instead, exactly as a toggle press would (issue #467).
+    /// </summary>
+    public DictationPressAction NextPressAction => DictationPressPlanner.For(
         isTranscribing: IsTranscribing,
         transcriptionCancelRequested: _speechManager.TranscriptionCancelRequested,
         isProcessingWithLlm: IsProcessingWithLlm,
         llmCancelRequested: _llmOperation.CancelRequested,
-        isRecording: IsRecording) == DictationPressAction.StartRecording;
+        isRecording: IsRecording);
 
     // The recorder's own view of what it is doing. Used only where a failure has left
     // the session in a state this class cannot name from where it stands — everywhere
@@ -732,6 +739,32 @@ public class AudioSessionManager : IDisposable
             exclusions.Add(_speechManager.CurrentRecordingSession.FilePath);
 
         return _speechManager.CleanupSessionsAsync(exclusions);
+    }
+
+    /// <summary>
+    /// Stops the live recording and throws it away: nothing is transcribed, and the file is
+    /// deleted so a run of accidental taps cannot push real recordings out of the history.
+    /// Used for a hold-to-talk press too short to be speech (issue #467). A no-op when
+    /// nothing is recording.
+    /// </summary>
+    public async Task DiscardRecordingAsync()
+    {
+        if (!IsRecording)
+            return;
+
+        try
+        {
+            await _speechManager.DiscardRecordingAsync();
+        }
+        catch (Exception ex)
+        {
+            ErrorOccurred?.Invoke(this, ex.Message);
+        }
+
+        RefreshSessions();
+        // Cancelled, not Idle, so the "Recording..." placeholder is taken back out of the
+        // transcript box rather than left telling a screen reader the microphone is live.
+        StateChanged?.Invoke(this, RecordingActivity.Cancelled);
     }
 
     public async Task EnsureStoppedAsync()

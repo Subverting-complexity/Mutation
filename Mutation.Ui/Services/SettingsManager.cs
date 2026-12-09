@@ -398,6 +398,22 @@ internal class SettingsManager : ISettingsManager
 			somethingWasMissing = true;
 		}
 
+		// Hold-to-talk timings. A missing field keeps its initializer default; a hand-edited
+		// value outside the range is pulled back in. The two hold shortcuts are deliberately
+		// not re-seeded when blank: blank is how the user turns them off.
+		int clampedReleaseDelay = SpeechToTextSettings.ClampHoldReleaseDelay(speechToTextSettings.HoldReleaseDelayMilliseconds);
+		if (clampedReleaseDelay != speechToTextSettings.HoldReleaseDelayMilliseconds)
+		{
+			speechToTextSettings.HoldReleaseDelayMilliseconds = clampedReleaseDelay;
+			somethingWasMissing = true;
+		}
+		int clampedHoldMinimum = SpeechToTextSettings.ClampHoldMinimum(speechToTextSettings.HoldMinimumMilliseconds);
+		if (clampedHoldMinimum != speechToTextSettings.HoldMinimumMilliseconds)
+		{
+			speechToTextSettings.HoldMinimumMilliseconds = clampedHoldMinimum;
+			somethingWasMissing = true;
+		}
+
 		// A settings file missing this field keeps the property initializer default (10);
 		// an explicit out-of-range value is clamped to [1, 500] so cleanup cannot retain
 		// zero (which would delete every recording) or an unbounded count.

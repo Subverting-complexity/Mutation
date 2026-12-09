@@ -148,6 +148,7 @@ public sealed partial class MainWindow : Window, IDisposable
 	// leave every later press queued behind one that never completes — a hotkey that is
 	// silently dead for the rest of the session.
 	private static readonly TimeSpan MicrophoneReadyTimeout = TimeSpan.FromSeconds(8);
+	private const string MicrophoneStillWaitingMessage = "Still waiting for the microphone. Recording will start as soon as it is ready.";
 	private const string DetectingMicrophonesPlaceholder = "Finding microphones...";
 	private const string SelectMicrophonePlaceholder = "Select a microphone";
 	private const string NoMicrophonesPlaceholder = "No microphones available";
@@ -556,6 +557,9 @@ public sealed partial class MainWindow : Window, IDisposable
 			TryRegister(hk, failures, "Start/stop dictation with LLM processing", stt.SpeechToTextWithLlmProcessingHotKey!, () =>
 				DispatcherQueue.TryEnqueue(async () => await StartStopSpeechToTextAsync(true)));
 
+		RegisterHoldHotkey(hk, failures, "Hold to dictate", stt?.HoldToDictateHotKey, useLlmProcessing: false);
+		RegisterHoldHotkey(hk, failures, "Hold to dictate and run the AI prompt", stt?.HoldToDictateWithLlmProcessingHotKey, useLlmProcessing: true);
+
 		if (!string.IsNullOrWhiteSpace(tts?.SpeakClipboard))
 			TryRegister(hk, failures, "Speak clipboard", tts.SpeakClipboard!, () =>
 				DispatcherQueue.TryEnqueue(() => BtnTextToSpeech_Click(null!, null!)));
@@ -901,6 +905,9 @@ public sealed partial class MainWindow : Window, IDisposable
 		// Signal shutdown to any in-flight transcription HTTP requests so they
 		// observe cancellation rather than running until their server timeout.
 		try { _shutdownCts.Cancel(); } catch (ObjectDisposedException) { }
+		// No more polling of the hold-to-talk keys: a tick after this would act on a window
+		// that is going away. The close sequence stops any recording a hold left running.
+		DisposeHoldToTalk();
 
 		// The sequence persists everything before its first await; stopping a live
 		// recording only happens afterwards. See ApplicationCloseSequence for why the
@@ -1436,22 +1443,19 @@ public sealed partial class MainWindow : Window, IDisposable
 	{
 		try
 		{
-            if (_activeSpeechService == null)
-            {
-				var dlg = new ContentDialog
-				{
-					Title = "Warning",
-					Content = new TextBlock { Text = "No speech-to-text service selected.", TextWrapping = TextWrapping.Wrap },
-					CloseButtonText = "OK",
-					XamlRoot = this.Content.XamlRoot
-				};
-				AutomationProperties.SetName(dlg, "Warning");
-				AutomationProperties.SetHelpText(dlg, "No speech-to-text service selected.");
-				ShowStatus("Speech to Text", "Select a speech-to-text service to begin.", InfoBarSeverity.Warning);
-				await ShowDialogAsync(dlg);
+			// A toggle press takes over from a hold-to-talk recording (issue #467): the hold
+			// stops watching its keys, and this press stops the recording as it would any
+			// other. While the hold is still waiting for the microphone, its start goes ahead
+			// as a toggle recording instead, and this press has nothing more to do.
+			if (_holdToTalk is not null && await _holdToTalk.YieldToToggleAsync())
+			{
+				ShowStatus("Speech to Text", MicrophoneStillWaitingMessage, InfoBarSeverity.Informational);
 				return;
-            }
-            
+			}
+
+			if (!await EnsureSpeechServiceSelectedAsync())
+				return;
+
 			// Only a start waits. Asked of the session, through the same planner the
 			// recorder itself uses, because a stop must never be held up by a device that
 			// is slow to open: the recording is already running on a device that opened
@@ -1459,14 +1463,44 @@ public sealed partial class MainWindow : Window, IDisposable
 			if (_audioSessionManager.NextPressStartsRecording && !await WaitForMicrophoneAsync())
 				return;
 
-            LlmSettings.LlmPrompt? autoRunPrompt = _promptLibrary?.GetAutoRunPrompt();
-            await _audioSessionManager.StartStopRecordingAsync(_activeSpeechService, useLlmProcessing, GetActivePrompt(), autoRunPrompt, _shutdownCts.Token);
+			await PressDictationAsync(useLlmProcessing);
 		}
 		catch (Exception ex)
 		{
 			ShowStatus("Speech to Text", ex.Message, InfoBarSeverity.Error);
 			await ShowErrorDialog("Speech to Text Error", ex);
 		}
+	}
+
+	// The one call behind every dictation press, toggle or hold: the recorder decides whether
+	// it starts, stops or cancels.
+	private Task PressDictationAsync(bool useLlmProcessing)
+	{
+		LlmSettings.LlmPrompt? autoRunPrompt = _promptLibrary?.GetAutoRunPrompt();
+		return _audioSessionManager.StartStopRecordingAsync(_activeSpeechService!, useLlmProcessing, GetActivePrompt(), autoRunPrompt, _shutdownCts.Token);
+	}
+
+	/// <summary>
+	/// Whether a speech-to-text service is chosen. When none is, the user is told in a dialog
+	/// and the status bar, and the dictation press does nothing.
+	/// </summary>
+	private async Task<bool> EnsureSpeechServiceSelectedAsync()
+	{
+		if (_activeSpeechService != null)
+			return true;
+
+		var dlg = new ContentDialog
+		{
+			Title = "Warning",
+			Content = new TextBlock { Text = "No speech-to-text service selected.", TextWrapping = TextWrapping.Wrap },
+			CloseButtonText = "OK",
+			XamlRoot = this.Content.XamlRoot
+		};
+		AutomationProperties.SetName(dlg, "Warning");
+		AutomationProperties.SetHelpText(dlg, "No speech-to-text service selected.");
+		ShowStatus("Speech to Text", "Select a speech-to-text service to begin.", InfoBarSeverity.Warning);
+		await ShowDialogAsync(dlg);
+		return false;
 	}
 
 	/// <summary>
@@ -1491,7 +1525,11 @@ public sealed partial class MainWindow : Window, IDisposable
 	/// the first beat, so the press never reads as one that did not register.
 	/// </para>
 	/// </remarks>
-	private async Task<bool> WaitForMicrophoneAsync()
+	/// <param name="holdReleased">
+	/// Cancelled when a hold-to-talk press is let go during the wait (issue #467). The wait
+	/// then ends at once and nothing starts; the caller has already told the user why.
+	/// </param>
+	private async Task<bool> WaitForMicrophoneAsync(CancellationToken holdReleased = default)
 	{
 		// Checked before the settle test, not after. Between the switch landing and the
 		// parked press's continuation being dispatched, the microphone reads as settled
@@ -1504,9 +1542,7 @@ public sealed partial class MainWindow : Window, IDisposable
 		// acknowledgement, and nothing has changed since.
 		if (_dictationStartWaiting)
 		{
-			ShowStatus("Speech to Text",
-				"Still waiting for the microphone. Recording will start as soon as it is ready.",
-				InfoBarSeverity.Informational);
+			ShowStatus("Speech to Text", MicrophoneStillWaitingMessage, InfoBarSeverity.Informational);
 			return false;
 		}
 
@@ -1525,9 +1561,11 @@ public sealed partial class MainWindow : Window, IDisposable
 				"Waiting for the microphone to be ready — recording will start in a moment.",
 				InfoBarSeverity.Informational);
 
-			if (!await MicrophoneSettledAsync(MicrophoneReadyTimeout))
+			if (!await MicrophoneSettledAsync(MicrophoneReadyTimeout, holdReleased))
 			{
-				if (_isClosing)
+				// A released hold is not a wait that ran out: falling back to another
+				// microphone would start the recording the user has just let go of.
+				if (_isClosing || holdReleased.IsCancellationRequested)
 					return false;
 
 				return FallBackToTheLiveMicrophone();
@@ -1589,11 +1627,11 @@ public sealed partial class MainWindow : Window, IDisposable
 	// a user who changes their mind mid-wait: a switch that lands only for a newer one to
 	// start means the recording still has to follow the last choice, not the first. The
 	// budget spans the whole loop, so re-arming cannot extend the wait indefinitely.
-	private async Task<bool> MicrophoneSettledAsync(TimeSpan budget)
+	private async Task<bool> MicrophoneSettledAsync(TimeSpan budget, CancellationToken holdReleased)
 	{
 		var spent = System.Diagnostics.Stopwatch.StartNew();
 
-		while (!_isClosing && MicrophoneIsSettling())
+		while (!_isClosing && !holdReleased.IsCancellationRequested && MicrophoneIsSettling())
 		{
 			TimeSpan remaining = budget - spent.Elapsed;
 			if (remaining <= TimeSpan.Zero)
@@ -1604,7 +1642,7 @@ public sealed partial class MainWindow : Window, IDisposable
 			// Linked to the shutdown token so the timer does not outlive the window, and
 			// cancelled the moment the race is decided so a settled microphone does not
 			// leave a timer ticking for the rest of the budget.
-			using var expiry = CancellationTokenSource.CreateLinkedTokenSource(_shutdownCts.Token);
+			using var expiry = CancellationTokenSource.CreateLinkedTokenSource(_shutdownCts.Token, holdReleased);
 			var finished = await Task.WhenAny(settled, Task.Delay(remaining, expiry.Token));
 			expiry.Cancel();
 
@@ -1612,7 +1650,7 @@ public sealed partial class MainWindow : Window, IDisposable
 				return false;
 		}
 
-		return !_isClosing;
+		return !_isClosing && !holdReleased.IsCancellationRequested;
 	}
 
 	/// <summary>
@@ -4073,6 +4111,7 @@ public sealed partial class MainWindow : Window, IDisposable
 		// Before _shutdownCts: this source is linked to it, and cancelling as it disposes
 		// is what lets an in-flight prompt run unwind rather than be abandoned.
 		_promptLlmOperation.Dispose();
+		DisposeHoldToTalk();
 		_shutdownCts.Dispose();
 		_statusDismissTimer?.Stop();
 	}
