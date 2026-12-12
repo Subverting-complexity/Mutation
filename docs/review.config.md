@@ -26,7 +26,7 @@ State labels are mutually exclusive — exactly one is applied per review.
 | `updating` | `review-updating` | State | A builder agent is addressing review feedback — prevents concurrent updates |
 | `fixes-applied` | `review-fixes-applied` | Action | Claude pushed fix commits to the PR branch (sticky across runs) |
 
-These labels are managed by the `/github-workflow:code-review` skill
+These labels are managed by the `/synergy:pr-review` skill
 and form the single source of truth for PR review state. Claude labels
 in `ClaudeProject.md` (like `claude-authored`) are separate workflow
 markers that do not participate in this state machine.
@@ -38,7 +38,7 @@ markers that do not participate in this state machine.
 | auto-merge-on-approval  | `enabled`    |
 | require-ci-before-merge | `if-present` |
 
-When approved, the code-review skill squash-merges the PR (deleting its
+When approved, the pr-review skill squash-merges the PR (deleting its
 branch) once the review verdict is **Approved** and the review comment is
 posted.
 
@@ -53,7 +53,7 @@ gated before merge — no config change needed.
 > Note: `if-present` is **not** an absolute gate while no pipeline exists.
 > For a hard "never merge without green CI" guarantee, add a PR workflow and
 > either flip this to `true` or set up GitHub-enforced required status checks
-> (`/github-workflow:setup harden`).
+> (`/synergy:setup harden`).
 
 Because Claude records approval as a review comment + the `review-approved`
 label (not a GitHub *review*), the merging actor needs merge permission on

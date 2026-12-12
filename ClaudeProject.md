@@ -1,6 +1,6 @@
 # Project Configuration
 
-Settings for the `github-workflow` plugin. All commands and the execute
+Settings for the `synergy` plugin. All commands and the execute
 skill read this file. Keep it lean — it is auto-loaded into context on
 every workflow command, so prefer values over prose and remove sections
 your project does not use.
@@ -139,7 +139,7 @@ separate human approval label.
 | refinement-skill | `feature-discovery` |
 
 Skill the execute flow offers when a `needs-refinement` story is next:
-`feature-discovery` (default, code-aware spec+AC) or `grill-me`
+`feature-discovery` (default, code-aware spec+AC) or `grill`
 (lightweight Q&A, no codebase exploration).
 
 ## Session Budget
@@ -202,7 +202,8 @@ IDs above and re-apply each item's Status afterwards.
 
 ## Bundled Skills
 
-Available as `/github-workflow:*`: code-architect (planning),
-structured-coding (implementation), code-review (review/audit), grill-me
-(plan validation), feature-discovery (backlog creation), repo-scaffolding
-(project setup).
+Available as `/synergy:*`: acceptance-criteria, build, bulk-execute,
+code-architect, demo, pr-review, ecosystem-setup, execute, feature-discovery,
+functional-spec, grill, mockup, pr-body, preflight, spec, spec-driven,
+spec-hardening, support-request, tone, ui-ux, user-facing-communication,
+user-story, verify-feature, writing-github-issues.

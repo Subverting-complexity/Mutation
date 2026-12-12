@@ -1,7 +1,7 @@
 # Project Rules
 
 <!-- This file is yours — add whatever guidance you need for your project. -->
-<!-- The sections below are suggestions from the github-workflow plugin.   -->
+<!-- The sections below are suggestions from the synergy plugin.           -->
 <!-- Edit, reorder, or remove anything that doesn't fit your workflow.     -->
 
 ## Communication Style
@@ -93,7 +93,7 @@ just as plainly and say what is blocking it.
 Two places in this repository push the other way. These rules win in both,
 with one narrow exception.
 
-The `github-workflow` plugin, its skills, and this repository's own board
+The `synergy` plugin, its skills, and this repository's own board
 tooling present work items as bare numbers, and the branch convention in
 `ClaudeProject.md` builds a branch name out of one
 (`feature/{number}/{short-desc}`). In prose you write for me, name the
@@ -188,7 +188,7 @@ When a bug, security issue, architecture violation, or tech debt is found during
 development:
 
 - **Trivial and same scope**: Fix in the current PR.
-- **Everything else**: Run `/github-workflow:report-issue` to create
+- **Everything else**: Run `/synergy:report-issue` to create
   a GitHub issue. Never silently skip problems.
 - **Blocks current story**: Fix it first on its own branch.
 
