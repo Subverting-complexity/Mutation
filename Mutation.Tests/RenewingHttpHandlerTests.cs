@@ -63,9 +63,48 @@ public class RenewingHttpHandlerTests
 	}
 
 	[Fact]
+	public async Task ARequestRunningDuringRenew_CompletesOnTheOldHandler()
+	{
+		var release = new TaskCompletionSource<HttpResponseMessage>();
+		var slow = new HeldHandler(release.Task);
+		var created = 0;
+		using var handler = new RenewingHttpHandler(
+			() => created++ == 0 ? slow : new CountingHandler(), Timeout.InfiniteTimeSpan, TimeProvider.System);
+		using var client = new HttpClient(handler);
+
+		Task<HttpResponseMessage> running = client.GetAsync("http://example.invalid/");
+		await slow.Started.Task.WaitAsync(TimeSpan.FromSeconds(10));
+		handler.Renew();
+		release.SetResult(new HttpResponseMessage(HttpStatusCode.Accepted));
+
+		HttpResponseMessage response = await running.WaitAsync(TimeSpan.FromSeconds(10));
+		Assert.Equal(HttpStatusCode.Accepted, response.StatusCode);
+		Assert.False(slow.Disposed);
+	}
+
+	private sealed class HeldHandler(Task<HttpResponseMessage> reply) : HttpMessageHandler
+	{
+		public readonly TaskCompletionSource Started = new(TaskCreationOptions.RunContinuationsAsynchronously);
+		public bool Disposed;
+
+		protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+		{
+			Started.TrySetResult();
+			return reply;
+		}
+
+		protected override void Dispose(bool disposing)
+		{
+			Disposed = true;
+			base.Dispose(disposing);
+		}
+	}
+
+	[Fact]
 	public async Task Renew_DisposesTheOldHandlerOnceTheRetireDelayHasPassed()
 	{
-		var (handler, inners) = Create(TimeSpan.Zero);
+		// Short but not zero, so the asynchronous retire path runs rather than an immediate one.
+		var (handler, inners) = Create(TimeSpan.FromMilliseconds(20));
 
 		handler.Renew();
 
@@ -93,6 +132,7 @@ public class RenewingHttpHandlerTests
 		Assert.NotNull(inner.ConnectCallback);
 		Assert.Equal(TimeSpan.FromMinutes(2), inner.PooledConnectionLifetime);
 		Assert.False(inner.UseCookies);
+		Assert.False(inner.AllowAutoRedirect);
 	}
 
 	[Fact]

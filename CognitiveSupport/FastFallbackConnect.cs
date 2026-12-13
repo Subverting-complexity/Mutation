@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Net;
 using System.Net.Sockets;
 using System.Runtime.ExceptionServices;
@@ -62,8 +63,8 @@ public static class FastFallbackConnect
 	/// <exception cref="SocketException">There were no addresses to try.</exception>
 	/// <exception cref="OperationCanceledException"><paramref name="cancellationToken"/> was cancelled first.</exception>
 	/// <remarks>
-	/// When every attempt fails, a single failure is rethrown as it is, and several are thrown
-	/// together as an <see cref="AggregateException"/>. When attempts hang rather than fail,
+	/// When every attempt fails, the first failure is rethrown as it is, so the exception the
+	/// caller sees is the same kind a plain connect would have given. When attempts hang rather than fail,
 	/// the race waits as long as the caller lets it: the caller's own deadline is the only
 	/// timeout, as it was before.
 	/// </remarks>
@@ -146,8 +147,7 @@ public static class FastFallbackConnect
 			}
 		}
 
-		if (failures.Count == 1)
-			ExceptionDispatchInfo.Capture(failures[0]).Throw();
-		throw new AggregateException("Could not connect to any address of the host.", failures);
+		ExceptionDispatchInfo.Capture(failures[0]).Throw();
+		throw new UnreachableException();
 	}
 }

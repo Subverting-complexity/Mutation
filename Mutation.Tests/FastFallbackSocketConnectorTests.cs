@@ -7,9 +7,11 @@ using CognitiveSupport;
 namespace Mutation.Tests;
 
 /// <summary>
-/// Issue #471, end to end on this machine only: a server that listens on IPv4 alone, reached
-/// by the name "localhost", which Windows resolves to IPv6 first. The IPv6 connect is refused,
-/// and the shared handler must go on to IPv4 and get the reply.
+/// Issue #471, end to end on this machine only: the shared handler's connect callback, DNS
+/// lookup and stream hand-off carry a real request. The server listens on IPv4 alone and is
+/// reached as "localhost", which usually resolves to IPv6 first, so the refused IPv6 connect
+/// is skipped. That is the fail-fast path only; a plain sequential connect would pass it too.
+/// The hang path that caused the bug is covered by <see cref="FastFallbackConnectTests"/>.
 /// </summary>
 public class FastFallbackSocketConnectorTests
 {

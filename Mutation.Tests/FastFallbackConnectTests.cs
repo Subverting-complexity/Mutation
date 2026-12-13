@@ -112,15 +112,15 @@ public class FastFallbackConnectTests
 	}
 
 	[Fact]
-	public async Task EveryAddressFails_ThrowsAllTheFailuresTogether()
+	public async Task EveryAddressFails_RethrowsTheFirstFailure()
 	{
-		var thrown = await Assert.ThrowsAsync<AggregateException>(() => Race(
+		var first = new SocketException((int)SocketError.NetworkUnreachable);
+		var thrown = await Assert.ThrowsAsync<SocketException>(() => Race(
 			new[] { V6A, V4A },
-			(_, _) => Task.FromException<string>(new SocketException((int)SocketError.HostUnreachable)),
+			(a, _) => Task.FromException<string>(a.Equals(V6A) ? first : new SocketException((int)SocketError.ConnectionRefused)),
 			OneHour));
 
-		Assert.Equal(2, thrown.InnerExceptions.Count);
-		Assert.All(thrown.InnerExceptions, e => Assert.IsType<SocketException>(e));
+		Assert.Same(first, thrown);
 	}
 
 	[Fact]

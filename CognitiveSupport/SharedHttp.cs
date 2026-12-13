@@ -14,7 +14,8 @@ namespace CognitiveSupport;
 /// <item>IPv6 and IPv4 are raced on every new connection (<see cref="FastFallbackSocketConnector"/>),
 /// so a stale IPv6 route left behind by a reconnect cannot stall a request.</item>
 /// <item>When Windows reports a network address change, every pooled connection is dropped
-/// by switching to a new inner handler (<see cref="RenewingHttpHandler"/>).</item>
+/// by switching to a new inner handler (<see cref="RenewingHttpHandler"/>), one second after
+/// the last change in a burst.</item>
 /// <item>No connection is reused for longer than two minutes, which covers a change Windows
 /// does not report.</item>
 /// </list>
@@ -23,6 +24,13 @@ public static class SharedHttp
 {
 	/// <summary>Longer than any one request the app makes, so a renewal never cuts one off.</summary>
 	private static readonly TimeSpan RetireAfter = TimeSpan.FromMinutes(10);
+
+	/// <summary>
+	/// A reconnect raises several address changes in a row. Renewing once, this long after
+	/// the last of them, opens new connections on the settled network rather than on one
+	/// that is still changing, and saves a handler and a TLS handshake per extra signal.
+	/// </summary>
+	private static readonly TimeSpan SettleDelay = TimeSpan.FromSeconds(1);
 
 	private static readonly Lazy<RenewingHttpHandler> Shared = new(CreateShared);
 
@@ -46,12 +54,18 @@ public static class SharedHttp
 		// The services are separate accounts on separate hosts; none of them uses cookies,
 		// and one shared handler must not carry one service's cookies into another's requests.
 		UseCookies = false,
+		// None of these APIs redirects. If one ever did, .NET would carry the API key header
+		// (x-api-key, Ocp-Apim-Subscription-Key) to the new address, because it only strips
+		// Authorization. Azure's own default transport turns redirects off for that reason.
+		AllowAutoRedirect = false,
 	};
 
 	private static RenewingHttpHandler CreateShared()
 	{
 		var handler = new RenewingHttpHandler(CreateSocketsHandler, RetireAfter, TimeProvider.System);
-		NetworkChange.NetworkAddressChanged += (_, _) => handler.Renew();
+		// Lives as long as the process, like the handler; each signal pushes the renewal back.
+		var settle = new Timer(_ => handler.Renew(), null, Timeout.Infinite, Timeout.Infinite);
+		NetworkChange.NetworkAddressChanged += (_, _) => settle.Change(SettleDelay, Timeout.InfiniteTimeSpan);
 		return handler;
 	}
 }
