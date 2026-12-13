@@ -1,6 +1,7 @@
 ﻿using CognitiveSupport.Extensions;
 using Azure;
 using Azure.AI.Vision.ImageAnalysis;
+using Azure.Core.Pipeline;
 using Polly;
 using Polly.Timeout;
 using System.Collections.Generic;
@@ -78,8 +79,14 @@ public class OcrService : IOcrService, IDisposable
 		return Read(ocrReadingOrder, imageStream, overallCancellationToken);
 	}
 
+	// The shared transport races IPv6 and IPv4 and drops stale connections after a network
+	// change (issue #471). Its client has no timeout of its own, as Azure's default one does
+	// not: Azure's pipeline and this service's per-attempt deadlines decide.
 	private static ImageAnalysisClient CreateImageAnalysisClient(string endpoint, string key) =>
-		 new(new Uri(endpoint), new AzureKeyCredential(key));
+		 new(new Uri(endpoint), new AzureKeyCredential(key), new ImageAnalysisClientOptions
+		 {
+			 Transport = new HttpClientTransport(SharedHttp.CreateClient()),
+		 });
 
 	/// <summary>
 	/// How long attempt <paramref name="attempt"/> waits: the configured timeout multiplied
