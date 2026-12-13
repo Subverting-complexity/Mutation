@@ -161,6 +161,9 @@ moves. It does this the way older Windows programs do, because that is what magn
 like ZoomText watch for, so your magnifier can follow the cursor as you type and use
 the arrow keys. You do not need to turn anything on.
 
+Mutation only does this while it is the app in front. If a text box in Mutation changes
+while you work in another app, your magnifier is not pulled back to Mutation.
+
 Password boxes, such as the ones for API keys, are the exception. They do not report
 where their cursor is.
 

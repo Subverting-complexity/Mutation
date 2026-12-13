@@ -29,10 +29,20 @@ namespace Mutation.Ui.Services;
 /// </summary>
 internal sealed class SystemCaretMirror : IDisposable
 {
+	/// <summary>
+	/// How often the caret is checked while a box has focus. No event reports the window
+	/// coming back to the front, or the box being moved by layout around it without being
+	/// resized; this check catches both. It is cheap, and it only moves the caret when the
+	/// place has changed.
+	/// </summary>
+	private static readonly TimeSpan RecheckInterval = TimeSpan.FromMilliseconds(250);
+
 	private readonly Win32SystemCaret _caret = new();
 	private readonly List<ScrollViewer> _scrollers = new();
 	private DispatcherQueue? _dispatcher;
+	private DispatcherQueueTimer? _recheck;
 	private TextBox? _box;
+	private ScrollViewer? _textArea;
 	private int _lastStart;
 	private int _lastEnd;
 	private bool _cursorAtStart;
@@ -46,6 +56,10 @@ internal sealed class SystemCaretMirror : IDisposable
 			return;
 		_started = true;
 		_dispatcher = DispatcherQueue.GetForCurrentThread();
+		_recheck = _dispatcher.CreateTimer();
+		_recheck.Interval = RecheckInterval;
+		_recheck.IsRepeating = true;
+		_recheck.Tick += (_, _) => QueueUpdate();
 		FocusManager.GotFocus += OnGotFocus;
 		FocusManager.LostFocus += OnLostFocus;
 	}
@@ -89,14 +103,16 @@ internal sealed class SystemCaretMirror : IDisposable
 		box.Unloaded += OnBoxUnloaded;
 
 		// The box's own scroller (its template part) and every scroller it sits in.
-		if (FindDescendantScrollViewer(box) is ScrollViewer inner)
-			Watch(inner);
+		_textArea = FindDescendantScrollViewer(box);
+		if (_textArea is not null)
+			Watch(_textArea);
 		for (DependencyObject? parent = VisualTreeHelper.GetParent(box); parent is not null; parent = VisualTreeHelper.GetParent(parent))
 		{
 			if (parent is ScrollViewer outer)
 				Watch(outer);
 		}
 
+		_recheck?.Start();
 		QueueUpdate();
 	}
 
@@ -108,6 +124,8 @@ internal sealed class SystemCaretMirror : IDisposable
 
 	private void Detach()
 	{
+		_recheck?.Stop();
+		_textArea = null;
 		if (_box is not null)
 		{
 			_box.SelectionChanged -= OnBoxChanged;
@@ -165,7 +183,7 @@ internal sealed class SystemCaretMirror : IDisposable
 		_lastStart = start;
 		_lastEnd = end;
 
-		Rect local = CursorRect(box, _cursorAtStart ? start : end);
+		Rect local = CursorRect(box, _textArea, _cursorAtStart ? start : end);
 		var (x, y, height) = CaretGeometry.ClampToBox(local.X, local.Y, local.Height, box.ActualWidth, box.ActualHeight);
 		Point inWindow = box.TransformToVisual(null).TransformPoint(new Point(x, y));
 		var (px, py, pheight) = CaretGeometry.ToPhysicalPixels(inWindow.X, inWindow.Y, height, root.RasterizationScale);
@@ -180,16 +198,17 @@ internal sealed class SystemCaretMirror : IDisposable
 	/// Where the cursor is drawn before character <paramref name="index"/>, in the box's own
 	/// coordinates. At the very end there is no character to stand before, so it is the
 	/// trailing edge of the last one, or the start of a new line when the text ends in one.
+	/// An empty box has no characters to measure, so the cursor is put at the start of the
+	/// text area, <paramref name="textArea"/>, which sits below any header the box has.
 	/// </summary>
-	private static Rect CursorRect(TextBox box, int index)
+	private static Rect CursorRect(TextBox box, ScrollViewer? textArea, int index)
 	{
 		string text = box.Text ?? string.Empty;
-		Thickness pad = box.Padding;
-		Thickness border = box.BorderThickness;
 		double lineHeight = box.FontSize * 1.33;
+		Point origin = TextOrigin(box, textArea);
 
 		if (text.Length == 0)
-			return new Rect(border.Left + pad.Left, border.Top + pad.Top, 0, lineHeight);
+			return new Rect(origin.X, origin.Y, 0, lineHeight);
 
 		if (index < text.Length)
 			return box.GetRectFromCharacterIndex(index, false);
@@ -198,10 +217,23 @@ internal sealed class SystemCaretMirror : IDisposable
 		if (last is '\r' or '\n')
 		{
 			Rect previous = box.GetRectFromCharacterIndex(text.Length - 1, false);
-			return new Rect(border.Left + pad.Left, previous.Y + previous.Height, 0, previous.Height);
+			return new Rect(origin.X, previous.Y + previous.Height, 0, previous.Height);
 		}
 
 		return box.GetRectFromCharacterIndex(text.Length - 1, true);
+	}
+
+	private static Point TextOrigin(TextBox box, ScrollViewer? textArea)
+	{
+		if (textArea is not null)
+		{
+			Point corner = textArea.TransformToVisual(box).TransformPoint(new Point(0, 0));
+			Thickness inner = textArea.Padding;
+			return new Point(corner.X + inner.Left, corner.Y + inner.Top);
+		}
+		Thickness pad = box.Padding;
+		Thickness border = box.BorderThickness;
+		return new Point(border.Left + pad.Left, border.Top + pad.Top);
 	}
 
 	private static ScrollViewer? FindDescendantScrollViewer(DependencyObject root)

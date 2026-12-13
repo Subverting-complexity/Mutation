@@ -501,6 +501,7 @@ public partial class App : Application
 		if (_isShuttingDown)
 			return;
 		_isShuttingDown = true;
+		_caretMirror.Dispose();
 		try
 		{
 			if (_host is not null)

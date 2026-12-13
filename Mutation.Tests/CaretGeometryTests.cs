@@ -38,6 +38,14 @@ public class CaretGeometryTests
 	public void BothEndsMoved_AsWithSelectAll_KeepsTheCursorWhereItWas()
 	{
 		Assert.False(CaretGeometry.CursorAtStart(3, 3, 0, 10, previousAtStart: false));
+		Assert.True(CaretGeometry.CursorAtStart(3, 3, 0, 10, previousAtStart: true));
+	}
+
+	[Fact]
+	public void ASelectionThatCollapses_PutsTheCursorBackAtTheSinglePlace()
+	{
+		// Shift+Left selected backwards, then a plain arrow key collapsed the selection.
+		Assert.False(CaretGeometry.CursorAtStart(4, 5, 5, 5, previousAtStart: true));
 	}
 
 	[Fact]

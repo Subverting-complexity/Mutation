@@ -69,6 +69,12 @@ internal sealed class Win32SystemCaret : IDisposable
 	private static extern IntPtr GetFocus();
 
 	[DllImport("user32.dll")]
+	private static extern IntPtr GetForegroundWindow();
+
+	[DllImport("user32.dll")]
+	private static extern uint GetWindowThreadProcessId(IntPtr hWnd, IntPtr processId);
+
+	[DllImport("user32.dll")]
 	private static extern bool ClientToScreen(IntPtr hWnd, ref POINT point);
 
 	[DllImport("user32.dll")]
@@ -89,18 +95,34 @@ internal sealed class Win32SystemCaret : IDisposable
 	private IntPtr _owner;
 	private IntPtr _bitmap;
 	private int _height;
+	private POINT _position;
 
 	/// <summary>
 	/// Puts the caret at (<paramref name="x"/>, <paramref name="y"/>), in physical pixels
 	/// from the top-left of <paramref name="topLevelWindow"/>'s client area, and
 	/// <paramref name="height"/> pixels tall. Makes the caret first if it is missing, belongs
 	/// to another window, or is the wrong height.
+	/// <para>
+	/// Only while one of this thread's windows is in front. Mutation's text boxes can change
+	/// while the user works in another app — a transcript arriving, say — and a caret moving
+	/// in a background window could pull the magnifier away from the app the user is in. So
+	/// when the app is not in front, the caret is removed instead.
+	/// </para>
+	/// <para>
+	/// Called again and again with the same place while a box has focus, so it only moves
+	/// the caret when the place has changed: every move raises an event a magnifier acts on.
+	/// </para>
 	/// </summary>
 	public void MoveTo(IntPtr topLevelWindow, int x, int y, int height)
 	{
 		IntPtr focus = GetFocus();
-		if (focus == IntPtr.Zero)
-			focus = topLevelWindow;
+		IntPtr foreground = GetForegroundWindow();
+		if (focus == IntPtr.Zero || foreground == IntPtr.Zero
+			|| GetWindowThreadProcessId(foreground, IntPtr.Zero) != GetCurrentThreadId())
+		{
+			Remove();
+			return;
+		}
 
 		var point = new POINT { X = x, Y = y };
 		ClientToScreen(topLevelWindow, ref point);
@@ -108,10 +130,20 @@ internal sealed class Win32SystemCaret : IDisposable
 
 		// Something else on the thread may have made or destroyed a caret since: Windows keeps
 		// one per thread, so check it is still ours rather than trust what was done last.
+		bool made = false;
 		if (focus != _owner || height != _height || !StillOurs())
+		{
 			Create(focus, height);
+			made = true;
+		}
+		if (_owner == IntPtr.Zero)
+			return;
 
-		SetCaretPos(point.X, point.Y);
+		if (made || point.X != _position.X || point.Y != _position.Y)
+		{
+			SetCaretPos(point.X, point.Y);
+			_position = point;
+		}
 	}
 
 	/// <summary>Removes the caret, if this object made the current one.</summary>
