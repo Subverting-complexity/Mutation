@@ -34,8 +34,9 @@ namespace CognitiveSupport;
 public static class OpenAiClientOptionsFactory
 {
 	/// <param name="transport">
-	/// Replaces the HTTP transport. Left null in production; a test supplies a fake so
-	/// the exact request the SDK puts on the wire can be asserted, the way
+	/// Replaces the HTTP transport. Left null in production, where the transport runs over
+	/// <see cref="SharedHttp"/> so it recovers from a network drop (issue #471); a test
+	/// supplies a fake so the exact request the SDK puts on the wire can be asserted, the way
 	/// <see cref="AnthropicLlmService"/>'s injected HttpClient already allows.
 	/// </param>
 	/// <param name="maxRetries">
@@ -56,8 +57,7 @@ public static class OpenAiClientOptionsFactory
 		};
 		if (endpoint is not null)
 			options.Endpoint = endpoint;
-		if (transport is not null)
-			options.Transport = transport;
+		options.Transport = transport ?? new HttpClientPipelineTransport(SharedHttp.CreateClient());
 		return options;
 	}
 }

@@ -228,6 +228,20 @@ twenty-minute one.</li>
 timeouts for live dictation and for transcribing a file, plus a per-attempt timeout
 on each speech service.</li>
 </ol>
+<h3 id="dictation-stopped-working-after-my-internet-dropped">Dictation stopped working after my internet dropped</h3>
+<p><strong>What's happening.</strong> When your internet drops and comes back, Windows sometimes keeps
+part of the old connection for a while. Your web browser copes with that, and so does
+Mutation: it drops its old connections as soon as Windows reports the change, and it
+tries both kinds of internet address at once, so a half-dead one cannot hold it up.
+You do not need to close Mutation or restart your computer.</p>
+<p>There is one exception. Deepgram manages its own connections, so Mutation cannot do this
+for it.</p>
+<p><strong>What to do.</strong></p>
+<ol>
+<li>Wait a few seconds after the internet is back, then try again.</li>
+<li>If you use Deepgram and it still times out, restart your computer, or switch to
+another speech service until you can.</li>
+</ol>
 <h3 id="a-long-recording-takes-several-rounds-to-come-back">A long recording takes several rounds to come back</h3>
 <p><strong>What's happening.</strong> Transcription services refuse a file over about 25 MB in one
 request. When a recording is bigger than <strong>Maximum upload size (MB)</strong> in <strong>Settings</strong>,

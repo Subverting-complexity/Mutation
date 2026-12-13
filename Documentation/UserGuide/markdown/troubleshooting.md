@@ -104,6 +104,23 @@ first. You hear one set of beeps, not four.
    timeouts for live dictation and for transcribing a file, plus a per-attempt timeout
    on each speech service.
 
+### Dictation stopped working after my internet dropped
+
+**What's happening.** When your internet drops and comes back, Windows sometimes keeps
+part of the old connection for a while. Your web browser copes with that, and so does
+Mutation: it drops its old connections as soon as Windows reports the change, and it
+tries both kinds of internet address at once, so a half-dead one cannot hold it up.
+You do not need to close Mutation or restart your computer.
+
+There is one exception. Deepgram manages its own connections, so Mutation cannot do this
+for it.
+
+**What to do.**
+
+1. Wait a few seconds after the internet is back, then try again.
+2. If you use Deepgram and it still times out, restart your computer, or switch to
+   another speech service until you can.
+
 ### A long recording takes several rounds to come back
 
 **What's happening.** Transcription services refuse a file over about 25 MB in one

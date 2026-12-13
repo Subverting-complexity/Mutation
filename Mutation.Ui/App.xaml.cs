@@ -24,8 +24,6 @@ public partial class App : Application
         private Window? _window;
         internal Window? MainAppWindow => _window;
 	private IHost? _host;
-	private const string OpenAiHttpClientName = "openai-http-client";
-	private const string AnthropicHttpClientName = "anthropic-http-client";
 	private bool _isShuttingDown = false;
 	// Upper bound on how long the app waits for MainWindow's close sequence (stopping a
 	// live recording) before tearing the process down anyway.
@@ -261,9 +259,7 @@ public partial class App : Application
 				AnthropicLlmService? anthropicService = null;
 				if (anthropicModels.Any() && !string.IsNullOrEmpty(anthropicKey) && anthropicKey != SettingsDefaults.PlaceholderValue)
 				{
-					var httpClientFactory = sp.GetRequiredService<IHttpClientFactory>();
-					var anthropicHttpClient = httpClientFactory.CreateClient(AnthropicHttpClientName);
-					anthropicService = new AnthropicLlmService(anthropicKey, anthropicModels, anthropicHttpClient, timeoutSeconds, retryCount);
+					anthropicService = new AnthropicLlmService(anthropicKey, anthropicModels, SharedHttp.CreateClient(), timeoutSeconds, retryCount);
 				}
 
 				var modelProviders = allModels
@@ -280,8 +276,6 @@ public partial class App : Application
 			builder.Services.AddSingleton<Mutation.Ui.Core.AudioSessionManager>();
                         builder.Services.AddSingleton<ITextToSpeechService, TextToSpeechService>();
                         builder.Services.AddSingleton<IWavFileSpeechExporter, WavFileSpeechExporter>();
-			builder.Services.AddHttpClient(OpenAiHttpClientName);
-			builder.Services.AddHttpClient(AnthropicHttpClientName);
 			AddSpeechToTextServices(builder, settings);
 			builder.Services.AddSingleton<MainWindow>();
 
@@ -620,9 +614,9 @@ public partial class App : Application
 
 	private static ISpeechToTextService CreateMicrosoftSpeechToTextService(SpeechToTextServiceSettings serviceSettings, string apiKey)
 	{
-		// The service gives each attempt its own deadline, growing with every retry, so the
-		// client's own timeout is switched off rather than left to cut the later attempts short.
-		var httpClient = new HttpClient { Timeout = System.Threading.Timeout.InfiniteTimeSpan };
+		// The shared client's own timeout is off: the service gives each attempt its own
+		// deadline, growing with every retry.
+		var httpClient = SharedHttp.CreateClient();
 
 		return new MicrosoftSpeechToTextService(
 				  serviceSettings.Name ?? string.Empty,
