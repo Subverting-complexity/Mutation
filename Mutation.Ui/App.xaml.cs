@@ -24,6 +24,7 @@ public partial class App : Application
         private Window? _window;
         internal Window? MainAppWindow => _window;
 	private IHost? _host;
+	private readonly SystemCaretMirror _caretMirror = new();
 	private bool _isShuttingDown = false;
 	// Upper bound on how long the app waits for MainWindow's close sequence (stopping a
 	// live recording) before tearing the process down anyway.
@@ -286,6 +287,9 @@ public partial class App : Application
 			ui.Restore(_window);
 
 			_window.Activate();
+
+			// Lets ZoomText follow the text cursor in every text box of every window (issue #472).
+			_caretMirror.Start();
 
 			var ocrMgr = _host.Services.GetRequiredService<OcrManager>();
 			ocrMgr.InitializeWindow(_window);

@@ -153,6 +153,17 @@ could not be registered and why, and you can pick different ones. See
 Every default shortcut in Mutation can be changed, so you can fit it around the
 shortcuts you already have in your fingers.
 
+### Magnifiers and the text cursor
+
+When you type in a text box in Mutation, such as a prompt or the key terms for a
+speech service, Mutation tells Windows where the flashing text cursor is each time it
+moves. It does this the way older Windows programs do, because that is what magnifiers
+like ZoomText watch for, so your magnifier can follow the cursor as you type and use
+the arrow keys. You do not need to turn anything on.
+
+Password boxes, such as the ones for API keys, are the exception. They do not report
+where their cursor is.
+
 ## Where to next
 
 - [Keyboard shortcuts](keyboard-shortcuts.md) — the full list, and how to change them.
