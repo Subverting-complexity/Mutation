@@ -30,6 +30,15 @@ internal static class CoreHotkeys
 		+ "runs. Clear the box to turn it off. A modifier key on its own, such as Right Ctrl, "
 		+ "cannot be used.";
 
+	public const string VoiceSettingsCommandLabel = "Voice settings command (main window only)";
+
+	public const string VoiceSettingsCommandHelp =
+		"Works only while the Mutation main window has focus. Hold the shortcut, say what to change "
+		+ "in your settings, and let go of every key. Mutation works out the change and shows it to you "
+		+ "before anything is changed. Other apps still get this shortcut. It cannot be the same as a "
+		+ "button's access key in the main window. Clear the box to turn it off. A modifier key on its "
+		+ "own, such as Right Ctrl, cannot be used.";
+
 	public static readonly HotkeySpec[] All = new[]
 	{
 		new HotkeySpec("Toggle microphone mute",
@@ -82,6 +91,14 @@ internal static class CoreHotkeys
 			(s, v) => (s.SpeechToTextSettings ??= new SpeechToTextSettings()).HoldToDictateWithLlmProcessingHotKey = v,
 			true, SettingsDefaults.Speech.HoldToDictateWithLlmProcessingHotKey,
 			HelpText: HoldToDictateWithLlmHelp),
+		// Main window only: never registered with Windows (issue #478). Registers stays true
+		// because it still claims its chord inside the main window; see HotkeySpec.
+		new HotkeySpec(VoiceSettingsCommandLabel,
+			s => s.SpeechToTextSettings?.VoiceSettingsCommandHotKey,
+			(s, v) => (s.SpeechToTextSettings ??= new SpeechToTextSettings()).VoiceSettingsCommandHotKey = v,
+			true, SettingsDefaults.Speech.VoiceSettingsCommandHotKey,
+			HelpText: VoiceSettingsCommandHelp,
+			MainWindowOnly: true),
 		new HotkeySpec("Send key after transcription (optional)",
 			s => s.SpeechToTextSettings?.SendHotkeyAfterTranscriptionOperation,
 			(s, v) => (s.SpeechToTextSettings ??= new SpeechToTextSettings()).SendHotkeyAfterTranscriptionOperation = v,

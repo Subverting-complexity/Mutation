@@ -18,4 +18,12 @@ public sealed class HotkeySettingAttribute : Attribute
 	/// the "To" side of a hotkey route.
 	/// </summary>
 	public bool CheckClashes { get; set; } = true;
+
+	/// <summary>
+	/// True for a shortcut that works only while Mutation's main window has focus, such as
+	/// the voice settings command (issue #478). It is never registered with Windows, but it
+	/// still claims its chord, so it is checked against the global shortcuts and against the
+	/// main window's access keys.
+	/// </summary>
+	public bool MainWindowOnly { get; set; }
 }

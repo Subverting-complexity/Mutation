@@ -12,6 +12,10 @@ namespace Mutation.Ui.Core.VoiceSettings;
 /// Settings dialog agree on what a clash is: a chord held twice where at least one holder
 /// claims it from Windows. Two sent keys never clash.
 /// </para>
+/// <para>
+/// A main-window-only shortcut, such as the voice settings command, is also checked against
+/// the main window's access keys (issue #478).
+/// </para>
 /// </summary>
 internal static class VoiceHotkeyClash
 {
@@ -25,6 +29,11 @@ internal static class VoiceHotkeyClash
 			return null;
 		if (target.CurrentValue is not string text || string.IsNullOrWhiteSpace(text))
 			return null;
+
+		// A main-window-only shortcut is pressed in the main window, where Alt and a letter
+		// also press a button's access key (issue #478).
+		if (mark.MainWindowOnly && MainWindowAccessKeys.HolderOf(text) is { } control)
+			return control;
 
 		var proposed = new HotkeyConflictFinder.ConfiguredHotkey(text, mark.Registers);
 

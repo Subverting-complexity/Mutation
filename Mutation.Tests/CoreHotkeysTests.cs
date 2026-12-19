@@ -78,13 +78,14 @@ public class CoreHotkeysTests
 	}
 
 	[Fact]
-	public void Only_the_send_key_and_hold_rows_may_be_left_blank()
+	public void Only_the_send_key_hold_and_voice_settings_rows_may_be_left_blank()
 	{
 		// A blank registered shortcut would leave an action with no way to reach it. The two
 		// "Send key after" rows are optional, and the two hold-to-talk rows are turned off by
-		// clearing them, because the toggle shortcuts still reach dictation (issue #467).
+		// clearing them, because the toggle shortcuts still reach dictation (issue #467). The
+		// voice settings command is turned off the same way (issue #478).
 		Assert.Equal(
-			new[] { SendKeyAfterOcr, CoreHotkeys.HoldToDictateLabel, CoreHotkeys.HoldToDictateWithLlmLabel, SendKeyAfterTranscription },
+			new[] { SendKeyAfterOcr, CoreHotkeys.HoldToDictateLabel, CoreHotkeys.HoldToDictateWithLlmLabel, CoreHotkeys.VoiceSettingsCommandLabel, SendKeyAfterTranscription },
 			CoreHotkeys.All.Where(s => s.AllowEmpty).Select(s => s.Label).ToArray());
 	}
 
@@ -98,5 +99,28 @@ public class CoreHotkeysTests
 		Assert.True(spec.Registers);
 		Assert.Equal(expectedDefault, spec.Default);
 		Assert.False(string.IsNullOrWhiteSpace(spec.HelpText));
+	}
+
+	[Fact]
+	public void The_voice_settings_row_is_main_window_only_claims_its_chord_and_explains_itself()
+	{
+		// Claims its chord so a global shortcut on Alt+A is flagged as a clash, but takes no
+		// SendKeys syntax: it is pressed, not typed out (issue #478).
+		var spec = SpecFor(CoreHotkeys.VoiceSettingsCommandLabel);
+
+		Assert.True(spec.MainWindowOnly);
+		Assert.True(spec.Registers);
+		Assert.False(spec.AllowsSendKeysSyntax);
+		Assert.Equal("ALT+A", spec.Default);
+		Assert.Equal("Voice settings command", spec.SpokenName);
+		Assert.Contains("main window", spec.HelpText);
+	}
+
+	[Fact]
+	public void Only_the_voice_settings_row_is_main_window_only()
+	{
+		Assert.Equal(
+			new[] { CoreHotkeys.VoiceSettingsCommandLabel },
+			CoreHotkeys.All.Where(s => s.MainWindowOnly).Select(s => s.Label).ToArray());
 	}
 }

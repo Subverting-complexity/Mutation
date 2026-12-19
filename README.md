@@ -69,6 +69,7 @@ Press one hotkey to start recording, press it again to stop and send the audio f
 | `HoldToDictateWithLlmProcessingHotKey` | Record only while held, then run the Auto-Run prompt (default `ALT+U`). Leave blank to turn it off. |
 | `HoldReleaseDelayMilliseconds` | How long a hold recording keeps going after the keys are released (default 300, 0 to 2000; 0 stops at once). |
 | `HoldMinimumMilliseconds` | A hold shorter than this is discarded as an accidental tap (default 500, 0 to 5000; 0 keeps every hold). |
+| `VoiceSettingsCommandHotKey` | Hold in the main window, say what to change in your settings, and let go (default `ALT+A`). Works only while the main window has focus, so it is not registered with Windows. It cannot be a main window access key. Leave blank to turn it off. See [Changing settings by voice](Documentation/UserGuide/markdown/voice-settings.md). |
 | `SendHotkeyAfterTranscriptionOperation` | Sends a specified hotkey after transcription completes. |
 
 **Additional Features:**
@@ -91,6 +92,7 @@ Process text through OpenAI, Anthropic, or any OpenAI-compatible endpoint. Defin
 - Mark one prompt as "AutoRun" for the default LLM action
 - Assign individual hotkeys to prompts for instant access
 - Set `ModelName` on a prompt to override the default model on a per-prompt basis (must match a `Name` from `LlmSettings.Models`)
+- Set `LlmSettings.SettingsCommandModelName` to choose the model the voice settings command uses (the **Settings command model** drop-down on the AI page). Leave it out, or name a model that is no longer in `LlmSettings.Models`, to use the default model
 
 **Model Configuration:**
 Each entry in `LlmSettings.Models` is an object with `Name`, `Provider` (`OpenAI` or `Anthropic`), and an optional `CustomTemperature` (leave `null` for models that only accept the API default — the request will then omit the temperature parameter), and `ReasoningLevels`, the reasoning levels ticked for the model. OpenAI models choose from `None`, `Minimal`, `Low`, `Medium`, `High` and `ExtraHigh`; Anthropic models from `Off`, `Low`, `Medium`, `High`, `ExtraHigh` and `Max`. An empty list means the model does not reason. Each prompt stores one `ReasoningLevel`, `Low` for a new prompt. When a settings file from before reasoning levels loads, every model gets its full list ticked and every prompt gets `Low`, once. A model added on the settings page also starts with its full list. Each request sends the prompt's level when the model has it ticked, otherwise the lightest ticked level other than `Off` or `None`, otherwise the ticked `Off` or `None`. On Anthropic models that cannot turn thinking off, `Off` sends the nearest setting: `thinking: between_tools` on `claude-sonnet-5-5`, and no `thinking` field with effort `low` on `claude-opus-5-5` and the `claude-fable-5` and `claude-mythos-5` models. On those three kinds of model, `Off` sends no temperature either. Provider API keys live in the top-level `ApiKeys` section: `OpenAiApiKey`, `AnthropicApiKey`, and `DeepgramApiKey`.
@@ -225,6 +227,7 @@ All hotkeys are global and fully customisable. Below is an example covering ever
     "HoldToDictateWithLlmProcessingHotKey": "ALT+U",
     "HoldReleaseDelayMilliseconds": 300,
     "HoldMinimumMilliseconds": 500,
+    "VoiceSettingsCommandHotKey": "ALT+A",
     "SendHotkeyAfterTranscriptionOperation": "Ctrl+Alt+V",
     "FileTranscriptionTimeoutSeconds": 300,
     "TempDirectory": null,
@@ -254,6 +257,7 @@ All hotkeys are global and fully customisable. Below is an example covering ever
   },
 
   "LlmSettings": {
+    "SettingsCommandModelName": "gpt-4.1",
     "Models": [
       { "Name": "gpt-4.1",           "Provider": "OpenAI",    "CustomTemperature": null,
         "ReasoningLevels": ["None", "Minimal", "Low", "Medium", "High", "ExtraHigh"] },

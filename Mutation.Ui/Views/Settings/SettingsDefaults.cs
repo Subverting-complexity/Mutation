@@ -60,6 +60,7 @@ internal static class SettingsDefaults
 		// Hold-to-talk: defaults and bounds mirror the domain, as the upload cap does.
 		public const string HoldToDictateHotKey = SpeechToTextSettings.DefaultHoldToDictateHotKey;
 		public const string HoldToDictateWithLlmProcessingHotKey = SpeechToTextSettings.DefaultHoldToDictateWithLlmProcessingHotKey;
+		public const string VoiceSettingsCommandHotKey = SpeechToTextSettings.DefaultVoiceSettingsCommandHotKey;
 		public const int HoldReleaseDelayMilliseconds = SpeechToTextSettings.DefaultHoldReleaseDelayMilliseconds;
 		public const int MinHoldReleaseDelayMilliseconds = SpeechToTextSettings.MinHoldReleaseDelayMilliseconds;
 		public const int MaxHoldReleaseDelayMilliseconds = SpeechToTextSettings.MaxHoldReleaseDelayMilliseconds;

@@ -180,8 +180,9 @@ for you to copy out yourself.
 
 ## Reading a batch of files at once
 
-The **OCR documents** button handles whole files rather than screenshots. Click it,
-pick one or more files, and Mutation reads them all.
+The **OCR documents** button handles whole files rather than screenshots. Click it, or
+press **Alt**, then **N** in the main window, pick one or more files, and Mutation reads
+them all.
 
 It accepts PDFs and image files: `.pdf`, `.png`, `.jpg`, `.jpeg`, `.bmp`, `.tif` and
 `.tiff`. You can select several at once.

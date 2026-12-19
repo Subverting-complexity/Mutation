@@ -32,7 +32,9 @@ namespace Mutation.Ui.Views;
 /// <para>
 /// Accept has focus when the window opens, so Enter accepts. Accept applies only the ticked
 /// rows; Reject, Escape and the window's close button apply nothing. With nothing to apply,
-/// the window shows only the instruction, the information rows and Close.
+/// the window shows only the instruction, the information rows and Close. Accept with every
+/// row unticked applies nothing either, and closes the window; <see cref="ShowAsync"/> says
+/// which of these happened, so the main window can say it out loud (issue #478).
 /// </para>
 /// </summary>
 public sealed partial class VoiceSettingsConfirmationWindow : Window
@@ -42,7 +44,7 @@ public sealed partial class VoiceSettingsConfirmationWindow : Window
 
 	private readonly VoiceChangeConfirmation _confirmation;
 	private readonly Func<VoiceChangeConfirmation, VoiceSettingsOutcome> _accept;
-	private readonly TaskCompletionSource<bool> _closed = new(TaskCreationOptions.RunContinuationsAsynchronously);
+	private readonly TaskCompletionSource<VoiceConfirmationResult> _closed = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
 	// Holds the main window disabled while this window is open. Null when no owner was given.
 	private OwnedModal? _modal;
@@ -95,13 +97,18 @@ public sealed partial class VoiceSettingsConfirmationWindow : Window
 	}
 
 	/// <summary>True once the ticked changes were applied.</summary>
-	public bool Applied { get; private set; }
+	public bool Applied => _result == VoiceConfirmationResult.Applied;
+
+	// How the window is closing. Rejected unless Accept says otherwise, so Escape and the
+	// close button need no code of their own.
+	private VoiceConfirmationResult _result = VoiceConfirmationResult.Rejected;
 
 	/// <summary>
-	/// Opens the window and completes when it closes: true when the ticked changes were
-	/// applied, false when nothing was.
+	/// Opens the window and completes when it closes, saying how: applied, rejected, accepted
+	/// with nothing ticked, or closed with nothing to apply. The caller announces each one,
+	/// so no way out is silent (issue #478).
 	/// </summary>
-	internal static Task<bool> ShowAsync(
+	internal static Task<VoiceConfirmationResult> ShowAsync(
 		VoiceChangeConfirmation confirmation,
 		Func<VoiceChangeConfirmation, VoiceSettingsOutcome> accept,
 		IntPtr ownerWindow)
@@ -293,19 +300,38 @@ public sealed partial class VoiceSettingsConfirmationWindow : Window
 			if (_confirmation.HasChangesToApply)
 				TryAccept();
 			else
-				Close();
+				CloseWithNothingToApply();
 		}
 	}
 
 	private void BtnAccept_Click(object sender, RoutedEventArgs e) => TryAccept();
 
-	private void BtnReject_Click(object sender, RoutedEventArgs e) => Close();
+	private void BtnReject_Click(object sender, RoutedEventArgs e)
+	{
+		if (!_confirmation.HasChangesToApply)
+		{
+			// The same handler serves Close, which is shown only when there is nothing to apply.
+			CloseWithNothingToApply();
+			return;
+		}
+
+		Close();
+	}
+
+	private void CloseWithNothingToApply()
+	{
+		_result = VoiceConfirmationResult.NothingToApply;
+		Close();
+	}
 
 	private void TryAccept()
 	{
 		if (_confirmation.Ticked().Count == 0)
 		{
-			// Everything unticked: accepting that applies nothing, the same as Reject.
+			// Everything unticked: nothing is applied. The window closes and the main window
+			// says "No changes were ticked, so nothing was changed." out loud, so pressing
+			// Accept is never answered with silence that sounds like success (issue #478).
+			_result = VoiceConfirmationResult.NothingTicked;
 			Close();
 			return;
 		}
@@ -323,7 +349,7 @@ public sealed partial class VoiceSettingsConfirmationWindow : Window
 
 		if (outcome.Succeeded)
 		{
-			Applied = true;
+			_result = VoiceConfirmationResult.Applied;
 			Close();
 			return;
 		}
@@ -340,6 +366,10 @@ public sealed partial class VoiceSettingsConfirmationWindow : Window
 		_modal?.Release();
 		if (Content is FrameworkElement content)
 			content.KeyDown -= Root_KeyDown;
-		_closed.TrySetResult(Applied);
+		// Escape or the close button on a window with nothing to apply is not a rejection:
+		// there was nothing to reject.
+		if (_result == VoiceConfirmationResult.Rejected && !_confirmation.HasChangesToApply)
+			_result = VoiceConfirmationResult.NothingToApply;
+		_closed.TrySetResult(_result);
 	}
 }

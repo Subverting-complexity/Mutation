@@ -188,7 +188,7 @@ public sealed partial class HotkeysSettingsPage : UserControl
 				_rows[i].DuplicateBadge,
 				onThisPage[0].Contains(i) ? DuplicateBadgeText
 					: everywhere[0].Contains(i) ? PromptClashBadge(_rows[i], prompts)
-					: null,
+					: AccessKeyClashBadge(_rows[i]),
 				AnnouncementAllowed);
 		}
 
@@ -222,6 +222,20 @@ public sealed partial class HotkeysSettingsPage : UserControl
 		return names.Count == 0
 			? "Also used by an LLM prompt"
 			: $"Also used by {string.Join(", ", names)}";
+	}
+
+	/// <summary>
+	/// For a main-window-only shortcut, such as the voice settings command, that is also a
+	/// main window button's access key: Alt and the same letter would press that button too
+	/// (issue #478). Null when the row has no such clash.
+	/// </summary>
+	private string? AccessKeyClashBadge(HotkeyRow row)
+	{
+		if (!row.Spec.MainWindowOnly)
+			return null;
+
+		string? control = MainWindowAccessKeys.HolderOf(row.Spec.Getter(_settings));
+		return control is null ? null : $"Also used by {control}";
 	}
 
 	/// <summary>

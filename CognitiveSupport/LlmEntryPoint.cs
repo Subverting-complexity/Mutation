@@ -15,4 +15,7 @@ public static class LlmEntryPoint
 
 	/// <summary>The prompt editor's test run.</summary>
 	public const string PromptEditorTest = "prompt editor test";
+
+	/// <summary>The voice settings command working out a settings change (issue #478).</summary>
+	public const string VoiceSettingsCommand = "voice settings command";
 }

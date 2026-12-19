@@ -200,6 +200,7 @@ The AI models Mutation can send your text to.
 |---|---|
 | Request timeout (seconds) | How long to wait for the model to answer before giving up. |
 | Retries | How many times to try again after a failed request. Retries help the very first request after a reboot succeed while the network warms up. Three by default. |
+| Settings command model | The AI model used when you change settings by voice with **Alt+A**. Starts on the default model. If the model you pick is later deleted or renamed, the default model is used. See [Changing settings by voice](voice-settings.md). |
 | Models | Your list of models. Each row has a name, a provider, an optional temperature, and a **Reasoning levels** button. Temperature controls how random the answers are. Leave it empty to use the provider's own setting. |
 
 Capital letters in a model name do not matter, so `GPT-4.1` and `gpt-4.1` are the same
@@ -319,6 +320,10 @@ change works as soon as you save.
 | Hold to dictate and run the AI prompt | The same, then runs your **Auto-Run** AI prompt on the text. **Alt+U** to start with. Clear it to turn it off. |
 | Release delay (milliseconds) | How long recording carries on after you let go, so your last word is not cut off. 300 to start with (a third of a second). Set 0 to stop the moment you let go. Pressing the shortcut again within this time carries on with the same recording. |
 | Minimum hold time (milliseconds) | A hold shorter than this is treated as an accidental tap: nothing is turned into text, and you hear the failure beep. 500 to start with (half a second). Set 0 to keep every hold. |
+
+The **Voice settings command (main window only)** row is also on this page. It is
+**Alt+A** to start with, and it works only while the main window is in front. See
+[Changing settings by voice](voice-settings.md).
 
 ### Timers
 
