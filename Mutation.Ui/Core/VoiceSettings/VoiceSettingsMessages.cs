@@ -1,0 +1,99 @@
+using System.Collections.Generic;
+using System.Globalization;
+
+namespace Mutation.Ui.Core.VoiceSettings;
+
+/// <summary>
+/// Every sentence the voice settings engine shows the user, in one place (issue #476). Each
+/// says what was not done and why, in plain words, because the user hears it read out and
+/// may not have the Settings dialog in front of them.
+/// </summary>
+internal static class VoiceSettingsMessages
+{
+	public const string UnresolvedFallback = "Part of your request could not be matched to a setting, so it was not changed.";
+
+	public const string NothingToApply = "There were no changes to make.";
+
+	public const string StaleReview =
+		"Your settings changed after the voice command was checked, so nothing was changed. Try the command again.";
+
+	public const string NothingToUndo = "There is no voice settings change to undo.";
+
+	public const string NoSettingsFile = "there is no settings file to back up yet";
+
+	public static string UnknownPath(string path) => $"There is no setting called {path}, so it was not changed.";
+
+	public static string WrongType(string name, string expected, string value) =>
+		$"The {name} needs {expected}, so {value} could not be used.";
+
+	public static string CannotBeEmpty(string name) => $"The {name} cannot be left empty.";
+
+	public static string OutOfRange(string name, double minimum, double maximum, string value) =>
+		$"The {name} must be between {Number(minimum)} and {Number(maximum)}, so {value} could not be used.";
+
+	public static string NotAnOption(string name, string value, IReadOnlyList<string> options) =>
+		options.Count == 0
+			? $"There are no options to choose from for the {name}, so {value} could not be used."
+			: $"{value} is not one of the options for the {name}. The options are: {string.Join(", ", options)}.";
+
+	public static string NoReasoningLevels(string name, string model) =>
+		$"The AI model \"{model}\" does not use reasoning levels, so the {name} was not changed.";
+
+	public static string HotkeyInvalid(string name, string value, string error) =>
+		$"{value} is not a shortcut Mutation can use for the {name}. {error}";
+
+	public static string HotkeyClash(string name, string value, string other) =>
+		$"The {name} cannot be {value}, because {other} already uses that shortcut.";
+
+	public static string SetNeedsValue(string name) =>
+		$"The {name} is a group of settings or a list, so it cannot be set to one value.";
+
+	public static string AddNeedsList(string name) =>
+		$"Items can only be added to a list, and the {name} is not a list.";
+
+	public static string RemoveNeedsItem(string name) =>
+		$"Only a list item can be removed, and the {name} is not one.";
+
+	public static string ChangedTwice(string name) =>
+		$"The {name} was changed more than once in one request, so only the first change was kept.";
+
+	public static string AddNeedsDetails(string itemKind) =>
+		$"A new {itemKind} needs its details as a set of named values, so it was not added.";
+
+	public static string AddUnknownField(string itemKind, string field) =>
+		$"A {itemKind} has no setting called {field}, so the new {itemKind} was not added.";
+
+	public static string AddRefused(string itemKind, string reason) =>
+		$"{reason} The new {itemKind} was not added.";
+
+	public static string AddNeedsName(string itemKind) =>
+		$"A new {itemKind} needs a name, so it was not added.";
+
+	public static string BrokenLink(string description) =>
+		$"None of the changes were made, because {description}.";
+
+	public static string ActiveServiceMissing(string name) =>
+		$"the active speech service \"{name}\" would no longer exist";
+
+	public const string NoSpeechServices = "there would be no speech service left";
+
+	public const string NoModels = "there would be no AI model left";
+
+	public static string PromptModelMissing(string prompt, string model) =>
+		$"the prompt \"{prompt}\" uses the AI model \"{model}\", which would no longer exist";
+
+	public static string DuplicateModelName(string name) => $"two AI models would both be called \"{name}\"";
+
+	public static string DuplicateServiceName(string name) => $"two speech services would both be called \"{name}\"";
+
+	public static string BackupFailed(string reason) =>
+		$"Nothing was changed, because the settings backup could not be written: {reason}.";
+
+	public static string SaveFailed(string reason) =>
+		$"Nothing was changed, because the settings could not be saved: {reason}";
+
+	public static string UndoFailed(string reason) =>
+		$"The last voice settings change could not be undone: {reason}";
+
+	public static string Number(double value) => value.ToString("0.###", CultureInfo.InvariantCulture);
+}

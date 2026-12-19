@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Drawing;
+using CognitiveSupport.VoiceSettings;
 
 namespace CognitiveSupport;
 
@@ -8,6 +9,7 @@ public class Settings
 	public AudioSettings? AudioSettings { get; set; }
 	public AzureComputerVisionSettings? AzureComputerVisionSettings { get; set; }
         public SpeechToTextSettings? SpeechToTextSettings { get; set; }
+	[VoiceDenied(VoiceDeniedAttribute.ApiKeyReason)]
 	public ApiKeys? ApiKeys { get; set; }
 	public LlmSettings? LlmSettings { get; set; }
 	public TextToSpeechSettings? TextToSpeechSettings { get; set; }
@@ -30,7 +32,9 @@ public class AudioSettings
 {
 	private CustomBeepSettingsData? customBeepSettings;
 
+	[VoiceChoices(VoiceChoiceSource.Microphones)]
 	public string? ActiveCaptureDeviceFullName { get; set; }
+	[HotkeySetting]
 	public string? MicrophoneToggleMuteHotKey { get; set; }
         // Allows users to disable microphone visualization to save CPU
         public bool EnableMicrophoneVisualization { get; set; } = true;
@@ -39,11 +43,13 @@ public class AudioSettings
         // Mutation re-asserts this level on record/dictate, mic selection, and app startup
         // so it stays consistent regardless of what other apps do. null means pinning is
         // disabled ("don't manage the level").
+        [SettingRange(0, 100)]
         public int? PinnedCaptureLevel { get; set; }
 
 	// Playback speed multiplier for the recorded-audio file player (1.0 = normal).
 	// Restored on launch and snapped to the nearest supported speed on load. Pitch
 	// is preserved at every speed. See PlaybackSpeedOptions for the allowed values.
+	[VoiceChoices(VoiceChoiceSource.PlaybackSpeeds)]
 	public double PlaybackSpeed { get; set; } = PlaybackSpeedOptions.Default;
 	public CustomBeepSettingsData? CustomBeepSettings { get => customBeepSettings; set => customBeepSettings = value; }
 
@@ -72,9 +78,13 @@ public class AudioSettings
 
 public class MainWindowUiSettings
 {
+        [VoiceDenied(VoiceDeniedAttribute.WindowReason)]
         public Point WindowLocation { get; set; }
+        [VoiceDenied(VoiceDeniedAttribute.WindowReason)]
         public Size WindowSize { get; set; }
+        [SettingRange(1, 100)]
         public int MaxTextBoxLineCount { get; set; } = 5;
+        [VoiceChoices(VoiceChoiceSource.DictationInsertOptions)]
         public string? DictationInsertPreference { get; set; } = "Paste";
 
         public MainWindowUiSettings()
@@ -93,13 +103,19 @@ public class MainWindowUiSettings
 public class AzureComputerVisionSettings
 {
 	public bool InvertScreenshot { get; set; }
+	[HotkeySetting]
 	public string? ScreenshotHotKey { get; set; }
+	[HotkeySetting]
 	public string? ScreenshotOcrHotKey { get; set; }
+	[HotkeySetting]
 	public string? ScreenshotLeftToRightTopToBottomOcrHotKey { get; set; }
+	[HotkeySetting]
 	public string? OcrHotKey { get; set; }
+	[HotkeySetting]
 	public string? OcrLeftToRightTopToBottomHotKey { get; set; }
 
 	// If this is not null, this hotkey will be sent to the system after an OCR operation completes.
+	[HotkeySetting(Registers = false)]
 	public string? SendHotkeyAfterOcrOperation { get; set; }
 
 	// Pastes the recognised text into whatever application had the keyboard, the way the
@@ -123,13 +139,16 @@ public class AzureComputerVisionSettings
 
 	// How long between one one-pixel move and the next, and how long each wiggle keeps going for.
 	// Both are clamped on load, to the ranges below.
+	[SettingRange(MinPointerNudgeIntervalMilliseconds, MaxPointerNudgeIntervalMilliseconds)]
 	public int PointerNudgeIntervalMilliseconds { get; set; } = DefaultPointerNudgeIntervalMilliseconds;
+	[SettingRange(MinPointerNudgeDurationMilliseconds, MaxPointerNudgeDurationMilliseconds)]
 	public int PointerNudgeDurationMilliseconds { get; set; } = DefaultPointerNudgeDurationMilliseconds;
 
 	// How far each move goes, out and back. One pixel is enough for a magnifier that watches the
 	// mouse through the input stream at all, and the movement is meant to be barely visible; the
 	// setting is here for one that filters small movements as jitter, so that costs a change of
 	// number rather than a new build.
+	[SettingRange(MinPointerNudgeDistancePixels, MaxPointerNudgeDistancePixels)]
 	public int PointerNudgeDistancePixels { get; set; } = DefaultPointerNudgeDistancePixels;
 
 	public const int DefaultPointerNudgeIntervalMilliseconds = 50;
@@ -146,6 +165,7 @@ public class AzureComputerVisionSettings
 	// so without this the pointer ends up in a text box the user was never pointing at. The watch
 	// stands down the instant real mouse input arrives, so it never argues with a hand on the
 	// mouse. Zero switches it off.
+	[SettingRange(MinPointerHoldMilliseconds, MaxPointerHoldMilliseconds)]
 	public int PointerHoldMilliseconds { get; set; } = DefaultPointerHoldMilliseconds;
 
 	public const int DefaultPointerHoldMilliseconds = 1500;
@@ -158,16 +178,23 @@ public class AzureComputerVisionSettings
 	public const int MinPointerNudgeDurationMilliseconds = 50;
 	public const int MaxPointerNudgeDurationMilliseconds = 5000;
 
+	[VoiceDenied(VoiceDeniedAttribute.ApiKeyReason)]
 	public string? ApiKey { get; set; }
+	[VoiceDenied(VoiceDeniedAttribute.AddressReason)]
 	public string? Endpoint { get; set; }
+	[SettingRange(1, 600)]
 	public int TimeoutSeconds { get; set; } = 10;
 	public bool UseFreeTier { get; set; } = true;
+	[SettingRange(1, 20)]
 	public int FreeTierPageLimit { get; set; } = 2;
+	[SettingRange(1, 20)]
 	public int MaxParallelDocuments { get; set; } = 2;
+	[SettingRange(1, 20)]
 	public int MaxParallelRequests { get; set; } = 4;
 
 	// Maximum size of a single file/page sent for OCR. Files larger than this are
 	// skipped before the upload. null or <= 0 means no limit. Default 10 MB.
+	[SettingRange(0, 500L * 1024 * 1024)]
 	public long? MaxDocumentBytes { get; set; } = 10L * 1024 * 1024;
 
 	public AzureComputerVisionSettings()
@@ -178,7 +205,9 @@ public class AzureComputerVisionSettings
 public class SpeechToTextSettings
 {
         public string? TempDirectory { get; set; }
+        [HotkeySetting]
         public string? SpeechToTextHotKey { get; set; }
+        [HotkeySetting]
         public string? SpeechToTextWithLlmProcessingHotKey { get; set; }
 
 	// Hold-to-talk shortcuts (issue #467): record only while the keys are held down. The
@@ -187,7 +216,9 @@ public class SpeechToTextSettings
 	public const string DefaultHoldToDictateHotKey = "ALT+E";
 	public const string DefaultHoldToDictateWithLlmProcessingHotKey = "ALT+U";
 
+	[HotkeySetting]
 	public string? HoldToDictateHotKey { get; set; } = DefaultHoldToDictateHotKey;
+	[HotkeySetting]
 	public string? HoldToDictateWithLlmProcessingHotKey { get; set; } = DefaultHoldToDictateWithLlmProcessingHotKey;
 
 	// How long a hold recording keeps going after the keys are let go, so the last word is
@@ -196,6 +227,7 @@ public class SpeechToTextSettings
 	public const int MinHoldReleaseDelayMilliseconds = 0;
 	public const int MaxHoldReleaseDelayMilliseconds = 2000;
 
+	[SettingRange(MinHoldReleaseDelayMilliseconds, MaxHoldReleaseDelayMilliseconds)]
 	public int HoldReleaseDelayMilliseconds { get; set; } = DefaultHoldReleaseDelayMilliseconds;
 
 	// A hold shorter than this, from press to release, is an accidental tap and is thrown
@@ -204,6 +236,7 @@ public class SpeechToTextSettings
 	public const int MinHoldMinimumMilliseconds = 0;
 	public const int MaxHoldMinimumMilliseconds = 5000;
 
+	[SettingRange(MinHoldMinimumMilliseconds, MaxHoldMinimumMilliseconds)]
 	public int HoldMinimumMilliseconds { get; set; } = DefaultHoldMinimumMilliseconds;
 
 	// Applied on load and again before use, so a hand-edited value cannot make the delay
@@ -215,11 +248,14 @@ public class SpeechToTextSettings
 		Math.Clamp(value, MinHoldMinimumMilliseconds, MaxHoldMinimumMilliseconds);
 
         // If this is not null, this hotkey will be sent to the system after a transcription operation completes.
+        [HotkeySetting(Registers = false)]
         public string? SendHotkeyAfterTranscriptionOperation { get; set; }
 
         public SpeechToTextServiceSettings[]? Services { get; set; }
+        [VoiceChoices(VoiceChoiceSource.SpeechServiceNames)]
         public string? ActiveSpeechToTextService { get; set; }
 
+        [SettingRange(10, 7200)]
         public int FileTranscriptionTimeoutSeconds { get; set; } = 300;
 
         // Number of past speech-to-text recording sessions kept on disk. Once the count
@@ -230,6 +266,7 @@ public class SpeechToTextSettings
         public const int MaxRetainedSessionsLimit = 500;
         public const int DefaultMaxRetainedSessions = 10;
 
+        [SettingRange(MinRetainedSessions, MaxRetainedSessionsLimit)]
         public int MaxRetainedSessions { get; set; } = DefaultMaxRetainedSessions;
 
         // Clamp a retained-session count into the supported range. Applied on load and at
@@ -240,18 +277,22 @@ public class SpeechToTextSettings
         // Per-attempt timeout for the live record→transcribe path. Kept generous so the
         // first call after a reboot or app update can absorb cold-start latency (cold
         // DNS/TLS/cert-chain and cold JIT) without timing out and triggering retries.
+        [SettingRange(10, 600)]
         public int LiveTranscriptionTimeoutSeconds { get; set; } = 60;
 
         // Strip silent gaps from recorded/imported audio before transcription.
         public bool EnableSilenceStripping { get; set; } = true;
 
         // RMS loudness floor (dBFS); audio at or below this counts as silence.
+        [SettingRange(-60, -20)]
         public double SilenceThresholdDbFs { get; set; } = -40.0;
 
         // Inter-speech gaps longer than this are trimmed down to this length (seconds).
+        [SettingRange(0, 5)]
         public double MinSilenceSeconds { get; set; } = 1.0;
 
         // Audio preserved on each side of speech to avoid clipping word edges (milliseconds).
+        [SettingRange(0, 500)]
         public double SilenceGuardMilliseconds { get; set; } = 200.0;
 
 	// Largest audio file sent in a single transcription request. Anything bigger is
@@ -264,6 +305,7 @@ public class SpeechToTextSettings
 	public const long MinTranscriptionUploadBytes = 1L * 1024 * 1024;
 	public const long MaxTranscriptionUploadBytesLimit = 1000L * 1024 * 1024;
 
+	[SettingRange(0, MaxTranscriptionUploadBytesLimit)]
 	public long MaxTranscriptionUploadBytes { get; set; } = DefaultMaxTranscriptionUploadBytes;
 
 	// Clamp an upload limit into the supported range. Applied on load and again before
@@ -275,12 +317,16 @@ public class SpeechToTextSettings
 
 public class SpeechToTextServiceSettings
 {
+	[VoiceItemName("speech service", Required = true)]
         public string? Name { get; set; }
 	public SpeechToTextProviders Provider { get; set; }
+	[VoiceDenied(VoiceDeniedAttribute.ApiKeyReason)]
 	public string? ApiKey { get; set; }
+	[VoiceDenied(VoiceDeniedAttribute.AddressReason)]
 	public string? BaseDomain { get; set; }
 	public string? ModelId { get; set; }
 	public string? SpeechToTextPrompt { get; set; }
+	[SettingRange(1, 600)]
 	public int TimeoutSeconds { get; set; } = 10;
 }
 
@@ -289,10 +335,14 @@ public class SpeechToTextServiceSettings
 // per-service ApiKey acts as an optional override that takes precedence when set.
 public class ApiKeys
 {
+	[VoiceDenied(VoiceDeniedAttribute.ApiKeyReason)]
 	public string? OpenAiApiKey { get; set; }
+	[VoiceDenied(VoiceDeniedAttribute.ApiKeyReason)]
 	public string? AnthropicApiKey { get; set; }
+	[VoiceDenied(VoiceDeniedAttribute.ApiKeyReason)]
 	public string? DeepgramApiKey { get; set; }
 	// Key of an Azure Speech (Foundry) resource, sent as Ocp-Apim-Subscription-Key.
+	[VoiceDenied(VoiceDeniedAttribute.ApiKeyReason)]
 	public string? MicrosoftApiKey { get; set; }
 
 	public ApiKeys()
@@ -308,7 +358,9 @@ public class LlmSettings
 
 	public List<LlmModelConfig> Models { get; set; }
 	public List<LlmPrompt> Prompts { get; set; } = new List<LlmPrompt>();
+	[SettingRange(5, 600)]
 	public int TimeoutSeconds { get; set; } = 60;
+	[SettingRange(0, 10)]
 	public int RetryCount { get; set; } = 3;
 
 
@@ -320,11 +372,15 @@ public class LlmSettings
 
 	public class LlmPrompt
 	{
+		[VoiceDenied(VoiceDeniedAttribute.ManagedReason)]
 		public int Id { get; set; }
+		[VoiceItemName("prompt")]
 		public string Name { get; set; } = "Untitled";
 		public string Content { get; set; } = "";
+		[HotkeySetting]
 		public string? Hotkey { get; set; }
 		public bool AutoRun { get; set; }
+		[VoiceChoices(VoiceChoiceSource.ModelNames)]
 		public string? ModelName { get; set; }
 
 		/// <summary>
@@ -339,6 +395,7 @@ public class LlmSettings
 		/// model does not have this level ticked, <see cref="ReasoningLevelResolver"/> picks
 		/// the level that is actually sent.
 		/// </summary>
+		[VoiceChoices(VoiceChoiceSource.PromptReasoningLevels)]
 		public ReasoningLevel ReasoningLevel { get; set; } = ReasoningLevel.Low;
 
 		public LlmPrompt() { }
@@ -347,6 +404,7 @@ public class LlmSettings
 
 public class TranscriptFormatRule
 {
+	[VoiceItemName("transcript formatting rule")]
 	public string? Find { get; set; }
 	public string? ReplaceWith { get; set; }
 	public bool CaseSensitive { get; set; }
@@ -374,19 +432,29 @@ public class TranscriptFormatRule
 
 public class TextToSpeechSettings
 {
+	[HotkeySetting]
 	public string? SpeakClipboard { get; set; }
+	[HotkeySetting]
 	public string? SpeakSelectionHotKey { get; set; }
+	[HotkeySetting]
 	public string? RestartFromBeginningHotKey { get; set; }
+	[HotkeySetting]
 	public string? SkipSentenceBackwardHotKey { get; set; }
+	[HotkeySetting]
 	public string? SkipSentenceForwardHotKey { get; set; }
+	[HotkeySetting]
 	public string? SpeakToFileHotKey { get; set; }
+	[HotkeySetting]
 	public string? SpeakPositionHotKey { get; set; }
 
 	// Toggles a true pause/resume of the current read, separate from Stop. Default
 	// Ctrl+Shift+Space. One press freezes playback in place; the next resumes it.
+	[HotkeySetting]
 	public string? PauseResumeHotKey { get; set; }
 
+	[SettingRange(-10, 10)]
 	public int Rate { get; set; } = 8;
+	[SettingRange(0, 100)]
 	public int Volume { get; set; } = 100;
 	public bool EnableSpeechPreprocessing { get; set; } = true;
 
@@ -401,6 +469,7 @@ public class TextToSpeechSettings
 	public bool PreprocessExpandAbbreviations { get; set; } = true;
 	public bool PreprocessNormaliseWhitespace { get; set; } = true;
 
+	[VoiceChoices(VoiceChoiceSource.Voices)]
 	public string? VoiceName { get; set; }
 
 	// How long (milliseconds) after a sentence starts that a "skip backward" press
@@ -408,17 +477,20 @@ public class TextToSpeechSettings
 	// After this window a back-press restarts the current sentence (media-player
 	// style). A larger value makes stepping back easier; a smaller value favours
 	// re-reading the current sentence.
+	[SettingRange(250, 5000)]
 	public int SkipSentenceGraceWindowMs { get; set; } = 1500;
 
 	// When resuming playback (pressing the speak hotkey again after a pause), rewind
 	// this many words before where playback stopped so the listener regains context
 	// of where they are. 0 resumes exactly where it stopped (no rewind).
+	[SettingRange(0, 20)]
 	public int ResumeRewindWordCount { get; set; } = 5;
 
 	// When resuming after a Pause, rewind for context (by ResumeRewindWordCount words)
 	// only if the pause lasted longer than this many seconds; a quicker pause resumes
 	// seamlessly from the exact word. 0 means always rewind on resume, however brief
 	// the pause.
+	[SettingRange(0, 120)]
 	public int ResumeRewindAfterPauseSeconds { get; set; } = 10;
 
 	// Master on/off for the startup "Reading approximately N minutes" announcement.
@@ -427,16 +499,19 @@ public class TextToSpeechSettings
 
 	// The startup announcement plays only when the estimated read time exceeds this
 	// many minutes. Replaces the old hardcoded 5000-character cutoff.
+	[SettingRange(0, 120)]
 	public int AnnounceReadingTimeMinimumMinutes { get; set; } = 1;
 
 	// Master on/off for the periodic progress announcements spoken while reading.
 	public bool AnnounceProgressEnabled { get; set; } = true;
 
 	// Announce progress at each multiple of this percentage (e.g. 25 -> 25/50/75%).
+	[SettingRange(5, 50)]
 	public int AnnounceProgressEveryPercent { get; set; } = 25;
 
 	// Periodic progress is announced only when the estimated total read time exceeds
 	// this many minutes; shorter reads stay silent.
+	[SettingRange(0, 120)]
 	public int AnnounceProgressMinimumMinutes { get; set; } = 2;
 
 	public TextToSpeechSettings()
@@ -464,7 +539,10 @@ public class HotKeyRouterSettings
 
 	public class HotKeyRouterMap
 	{
+		[HotkeySetting]
+		[VoiceItemName("hotkey route")]
 		public string? FromHotKey { get; set; }
+		[HotkeySetting(Registers = false, CheckClashes = false)]
 		public string? ToHotKey { get; set; }
 
 		// A half-finished mapping is a normal state, not a fault: the Hotkeys page
