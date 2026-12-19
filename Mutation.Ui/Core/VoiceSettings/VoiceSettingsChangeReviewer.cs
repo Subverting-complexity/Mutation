@@ -89,7 +89,7 @@ internal sealed class VoiceSettingsChangeReviewer
 			return new SettingsChangeReview(Array.Empty<AcceptedSettingChange>(), information, SettingsWorkingCopy.Clone(live));
 		}
 
-		var accepted = survivors.Select(c => new AcceptedSettingChange(c.Proposal, c.Summary)).ToList();
+		var accepted = survivors.Select(c => c.Row).ToList();
 		return new SettingsChangeReview(accepted, information, candidate);
 	}
 
@@ -147,8 +147,9 @@ internal sealed class VoiceSettingsChangeReviewer
 						information.Add(problem);
 						continue;
 					}
-					prepared.Add(new PreparedSet(change, target.Path, value,
-						$"Change the {name} from {SettingValueDisplay.Of(target.CurrentValue)} to {SettingValueDisplay.Of(value)}."));
+					string setSummary = $"Change the {name} from {SettingValueDisplay.Of(target.CurrentValue)} to {SettingValueDisplay.Of(value)}.";
+					prepared.Add(new PreparedSet(target.Path, value,
+						SettingChangeRowText.ForSet(change, setSummary, target, value)));
 					break;
 
 				case SettingOperation.Remove:
@@ -162,8 +163,8 @@ internal sealed class VoiceSettingsChangeReviewer
 						information.Add(VoiceSettingsMessages.ChangedTwice(name));
 						continue;
 					}
-					prepared.Add(new PreparedRemove(change, WithoutLastIndex(target.Path), target.Index!.Value,
-						$"Remove {name}."));
+					prepared.Add(new PreparedRemove(WithoutLastIndex(target.Path), target.Index!.Value,
+						SettingChangeRowText.ForRemove(change, $"Remove {name}.", target)));
 					break;
 
 				case SettingOperation.Add:
@@ -243,10 +244,12 @@ internal sealed class VoiceSettingsChangeReviewer
 			return null;
 		}
 
-		string summary = string.IsNullOrWhiteSpace(itemName) || !seen.Contains(nameField!.Name)
+		string? givenName = string.IsNullOrWhiteSpace(itemName) || !seen.Contains(nameField!.Name) ? null : itemName.Trim();
+		string summary = givenName is null
 			? $"Add a new {itemKind}."
-			: $"Add a new {itemKind} called \"{itemName.Trim()}\".";
-		return new PreparedAdd(change, list.Path, itemType, itemKind, fields, summary);
+			: $"Add a new {itemKind} called \"{givenName}\".";
+		var row = SettingChangeRowText.ForAdd(change, summary, list, itemKind, givenName, fields);
+		return new PreparedAdd(list.Path, itemType, itemKind, fields, row);
 	}
 
 	/// <summary>
@@ -519,21 +522,19 @@ internal sealed class VoiceSettingsChangeReviewer
 
 	private abstract class PreparedChange
 	{
-		protected PreparedChange(ProposedSettingChange proposal, string summary)
+		protected PreparedChange(AcceptedSettingChange row)
 		{
-			Proposal = proposal;
-			Summary = summary;
+			Row = row;
 		}
 
-		public ProposedSettingChange Proposal { get; }
-
-		public string Summary { get; }
+		/// <summary>The change as the confirmation window shows it, with the proposal it came from.</summary>
+		public AcceptedSettingChange Row { get; }
 	}
 
 	private sealed class PreparedSet : PreparedChange
 	{
-		public PreparedSet(ProposedSettingChange proposal, SettingPath path, object? value, string summary)
-			: base(proposal, summary)
+		public PreparedSet(SettingPath path, object? value, AcceptedSettingChange row)
+			: base(row)
 		{
 			Path = path;
 			Value = value;
@@ -546,8 +547,8 @@ internal sealed class VoiceSettingsChangeReviewer
 
 	private sealed class PreparedRemove : PreparedChange
 	{
-		public PreparedRemove(ProposedSettingChange proposal, SettingPath listPath, int index, string summary)
-			: base(proposal, summary)
+		public PreparedRemove(SettingPath listPath, int index, AcceptedSettingChange row)
+			: base(row)
 		{
 			ListPath = listPath;
 			Index = index;
@@ -561,13 +562,12 @@ internal sealed class VoiceSettingsChangeReviewer
 	private sealed class PreparedAdd : PreparedChange
 	{
 		public PreparedAdd(
-			ProposedSettingChange proposal,
 			SettingPath listPath,
 			Type itemType,
 			string itemKind,
 			IReadOnlyList<(SettingDescriptor Field, object? Value)> fields,
-			string summary)
-			: base(proposal, summary)
+			AcceptedSettingChange row)
+			: base(row)
 		{
 			ListPath = listPath;
 			ItemType = itemType;

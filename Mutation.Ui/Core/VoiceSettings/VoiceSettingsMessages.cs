@@ -19,6 +19,17 @@ internal static class VoiceSettingsMessages
 
 	public const string NothingToUndo = "There is no voice settings change to undo.";
 
+	public const string NothingTicked = "No changes were ticked, so nothing was changed.";
+
+	/// <summary>
+	/// Said when the rows left ticked in the confirmation window do not work without a row the
+	/// user unticked (issue #477). The reasons say which link would break.
+	/// </summary>
+	public static string TickedNeedUnticked(IReadOnlyList<string> reasons) =>
+		reasons.Count == 0
+			? "Nothing was changed, because the ticked changes do not work without the ones you unticked. Tick them again, or untick the changes that need them."
+			: $"Nothing was changed, because the ticked changes do not work without the ones you unticked. {string.Join(" ", reasons)} Tick them again, or untick the changes that need them.";
+
 	public const string NoSettingsFile = "there is no settings file to back up yet";
 
 	public static string UnknownPath(string path) => $"There is no setting called {path}, so it was not changed.";
