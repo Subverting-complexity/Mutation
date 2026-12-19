@@ -1,3 +1,5 @@
+using CognitiveSupport.VoiceSettings;
+
 namespace CognitiveSupport;
 
 public enum LlmProvider
@@ -8,12 +10,14 @@ public enum LlmProvider
 
 public class LlmModelConfig
 {
+	[VoiceItemName("AI model", Required = true)]
 	public string Name { get; set; } = "";
 	public LlmProvider Provider { get; set; } = LlmProvider.OpenAI;
 
 	// Per-model temperature. Leave null (omit from JSON) for models that
 	// only accept the API default — the request will be sent without a
 	// temperature parameter.
+	[SettingRange(0, 2)]
 	public decimal? CustomTemperature { get; set; }
 
 	/// <summary>

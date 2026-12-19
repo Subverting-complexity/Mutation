@@ -1,4 +1,5 @@
 using System;
+using CognitiveSupport.VoiceSettings;
 
 namespace CognitiveSupport;
 
@@ -23,12 +24,15 @@ public class IntervalTimerSettings
 	/// now at this position". The settings dialog commits lists index by index, so position
 	/// alone would carry one timer's countdown over to another after a reorder or a removal.
 	/// </summary>
+	[VoiceDenied(VoiceDeniedAttribute.ManagedReason)]
 	public string Id { get; set; } = Guid.NewGuid().ToString("N");
 
+	[VoiceItemName("timer")]
 	public string Name { get; set; } = string.Empty;
 
 	public bool Enabled { get; set; }
 
+	[SettingRange(MinIntervalMinutes, MaxIntervalMinutes)]
 	public int IntervalMinutes { get; set; } = DefaultIntervalMinutes;
 
 	public string? SoundFile { get; set; } = DefaultSoundFile;
@@ -37,6 +41,7 @@ public class IntervalTimerSettings
 	/// When the timer next plays, in UTC. Written by <see cref="IntervalTimerSchedule"/>, which
 	/// owns it; saved so the schedule carries on across a restart. Null while the timer is off.
 	/// </summary>
+	[VoiceDenied(VoiceDeniedAttribute.ManagedReason)]
 	public DateTime? NextDueUtc { get; set; }
 
 	public static int ClampInterval(int minutes) => Math.Clamp(minutes, MinIntervalMinutes, MaxIntervalMinutes);
