@@ -713,6 +713,21 @@ with "Close anything that has the settings file open, then change the setting ag
 Do that, then nudge the slider once more. Until you do, the setting works for now but
 goes back to its old value the next time you start Mutation.
 
+### Settings saved, but a service still works the old way
+
+**What's happening.** Mutation could not use something you changed for the AI
+services, the dictation (speech-to-text) services or OCR. A web address that is
+not a real web address is the usual cause, for example in a dictation service's
+**Base domain** box. Your settings are saved, but Mutation keeps that service
+working the way it did before. The main window tells you which service it is,
+with a message that starts "Your settings were saved, but". Put it right before
+you close Mutation: if the wrong value is still saved, Mutation shows an error
+the next time it starts and does not open.
+
+**What to do.** Open **Settings** with **Ctrl+Comma** and check what you changed
+for that service. Fix it and press **Save** again. Mutation tries again every time
+you save.
+
 ### The temp directory box won't accept what I typed
 
 **What's happening.** The **Temp directory** on the **Speech to Text** page is the
@@ -776,7 +791,7 @@ MAI-Transcribe is only offered in some Azure regions. The list is in
 endpoint from the same page. Paste the key into **Microsoft (Azure Speech) API key** on
 the **API keys** page of **Settings** (**Ctrl+Comma**). Paste the endpoint, such as
 `https://myresource.cognitiveservices.azure.com`, into the service's **Base domain** box
-under **Speech to Text**. Save, then restart Mutation. If your resource is in a region
+under **Speech to Text**. Press **Save**, and the change applies straight away. If your resource is in a region
 that is not on the list, create a new one in a listed region and use its key and
 endpoint instead. [Setting up Microsoft dictation](dictation.md#setting-up-microsoft-dictation) walks
 you through every step.

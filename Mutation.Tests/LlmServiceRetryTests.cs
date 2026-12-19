@@ -127,7 +127,7 @@ public class LlmServiceRetryTests : IDisposable
 	{
 		// The number issue #318 is about. Our four attempts used to wrap the SDK's own three
 		// retries, so a rate-limited account was answered by asking sixteen more times. This
-		// service is built exactly as App.xaml.cs builds it — no test-only cap — so the count
+		// service is built exactly as LlmServiceFactory builds it — no test-only cap — so the count
 		// is production's count.
 		var handler = new FakeHttpMessageHandler()
 			.Respond(HttpStatusCode.TooManyRequests, ErrorBody("slow down"));

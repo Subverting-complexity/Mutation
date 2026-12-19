@@ -267,9 +267,8 @@ Each service needs an API key — a long password that lets Mutation talk to the
 service on your behalf. See [Getting started](getting-started.md) for where those go.
 
 > Switching which service is *active* takes effect straight away — just pick a
-> different one from the dropdown. But if you **add**, **remove**, or **edit** a
-> service definition in Settings, you need to restart Mutation before the change
-> takes hold.
+> different one from the dropdown. If you **add**, **remove**, or **edit** a
+> service definition in Settings, the change applies as soon as you press **Save**.
 
 ## Setting up Microsoft dictation
 
@@ -336,8 +335,7 @@ the portal, some labels may be slightly different.
 8. Make sure **API key override (optional)** is empty, and clear it if it holds another
    key. It is only for giving this one service a different key from the one on the
    **API keys** page.
-9. Press **Save**. Then restart Mutation, because a new or changed service only appears
-   after a restart.
+9. Press **Save**. Your new service is in the main window's list straight away.
 10. On the main window, in the **Speech to Text** card, pick your new service from the
     dropdown at the top. Dictate as usual with **Shift+Alt+U**.
 

@@ -17,7 +17,7 @@
 				<TextBlock Text="Service definitions" VerticalAlignment="Center" Style="{StaticResource BodyStrongTextBlockStyle}" />
 				<controls:InfoHint Text="{StaticResource Help.Speech.Services}" VerticalAlignment="Center" />
 			</StackPanel>
-			<TextBlock Text="Changes to a service definition take effect after you restart the app; the per-service prompt applies immediately. Choose which service is active from the main window."
+			<TextBlock Text="Changes to the service definitions apply as soon as you press Save. Choose which service is active from the main window."
 					   Style="{StaticResource CaptionTextBlockStyle}"
 					   TextWrapping="Wrap"
 					   Foreground="{ThemeResource TextFillColorTertiaryBrush}" />

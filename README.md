@@ -338,7 +338,7 @@ All hotkeys are global and fully customisable. Below is an example covering ever
 1. Sign in to the [Azure Portal](https://portal.azure.com).
 2. **Create a resource** → search for **Computer Vision**.
 3. Choose your subscription, resource group, region, name, and pricing tier.
-4. After deployment, copy the **Key** and **Endpoint** into `AzureComputerVisionSettings` and restart Mutation.
+4. After deployment, copy the **Key** and **Endpoint** into **Settings** → **Screen capture & OCR** (stored as `AzureComputerVisionSettings`) and press **Save**. The change applies straight away.
 
 ### Provisioning Speech-to-Text Providers
 
