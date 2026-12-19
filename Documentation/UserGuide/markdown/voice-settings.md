@@ -68,7 +68,9 @@ The voice command uses an AI model to work out what you meant. It starts on Muta
 
 ## When it does not work
 
-If the recording cannot be turned into text, or the AI model cannot be reached, you hear the failure beep and Mutation tells you what went wrong. The window of changes does not open, and nothing is changed. Try again in a moment. More help is in [Troubleshooting](troubleshooting.md#changing-settings-by-voice-does-nothing).
+If the recording cannot be turned into text, or the AI model cannot be reached, you hear the failure beep and Mutation tells you what went wrong. The window of changes does not open, and nothing is changed. Try again in a moment.
+
+If you open the Settings window, or another Mutation dialog, while Mutation is still working out the change, you also hear the failure beep and nothing is changed. Close the dialog, then hold **Alt+A** and say it again. More help is in [Troubleshooting](troubleshooting.md#changing-settings-by-voice-does-nothing).
 
 ## Where to next
 

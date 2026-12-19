@@ -129,6 +129,9 @@ internal static class VoiceSettingsMessages
 	public const string Busy =
 		"Mutation is still busy with a recording or with the last voice settings command, so this one did not start.";
 
+	public const string DialogOpen =
+		"A Mutation dialog, such as Settings, was opened while the change was worked out, so nothing was changed. Close the dialog, then give the voice settings command again.";
+
 	public const string Applied =
 		"Your settings were changed. To put them back, open the menu and choose Undo last voice settings change.";
 

@@ -167,6 +167,15 @@ public sealed partial class MainWindow
 				return;
 			}
 
+			// The Settings dialog may have been opened while the model was working. It holds its
+			// own copy of every setting and saves the whole copy when it closes, so a change
+			// accepted now would be overwritten by that save, after the user was told it was made.
+			if (_dialogQueue.IsBusy)
+			{
+				ReportVoiceSettingsFailure(VoiceSettingsMessages.DialogOpen);
+				return;
+			}
+
 			var acceptance = new VoiceChangeAcceptance(_settings, VoiceSettingsReviewer, VoiceSettingsApplier);
 			VoiceConfirmationResult closed = await VoiceSettingsConfirmationWindow.ShowAsync(
 				result.Confirmation,
