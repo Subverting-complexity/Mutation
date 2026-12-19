@@ -914,14 +914,20 @@ public sealed partial class MainWindow : Window, IDisposable
 		}
 	}
 
-	// Follows a saved microphone choice after a settings save: when it names a microphone
-	// other than the one in use and that one is plugged in, select it. Selected without the
-	// suppression flag, so the normal switch runs, the same as a pick in the list. A saved
-	// microphone that is not plugged in changes nothing (issue #475).
 	// The saved microphone name as of the last settings save, so only a save that changed it
 	// moves the selection. Seeded from the settings the window was built with.
 	private string? _lastSyncedMicrophoneName;
 
+	// "a", "a and b", "a, b and c": reads naturally when one, two or three services fail.
+	private static string JoinWithAnd(IReadOnlyList<string> items) =>
+		items.Count <= 1
+			? string.Join("", items)
+			: string.Join(", ", items.Take(items.Count - 1)) + " and " + items[^1];
+
+	// Follows a saved microphone choice after a settings save: when it names a microphone
+	// other than the one in use and that one is plugged in, select it. Selected without the
+	// suppression flag, so the normal switch runs, the same as a pick in the list. A saved
+	// microphone that is not plugged in changes nothing (issue #475).
 	private void ResyncMicrophoneFromSettings()
 	{
 		if (_isClosing)
@@ -3981,7 +3987,7 @@ public sealed partial class MainWindow : Window, IDisposable
 			// getting the old behaviour with no idea why.
 			ShowStatus(
 				"Settings",
-				$"Your settings were saved, but the {string.Join(" and ", servicesNotUpdated)} could not use them, " +
+				$"Your settings were saved, but the {JoinWithAnd(servicesNotUpdated)} could not use them, " +
 					"so Mutation is still using the previous settings there. Check what you changed, then save again.",
 				InfoBarSeverity.Warning);
 		}

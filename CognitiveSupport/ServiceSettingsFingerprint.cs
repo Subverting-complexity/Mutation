@@ -16,6 +16,8 @@ namespace CognitiveSupport;
 /// that happens to contain the separator cannot make two different settings look the same.
 /// The LLM model list is written whole, so a field added to <see cref="LlmModelConfig"/>
 /// later is covered without anyone remembering to add it here.
+/// The speech-to-text part is the exception: it names each field so it can leave the prompt
+/// out, so a field added to <see cref="SpeechToTextServiceSettings"/> must be added there too.
 /// </para>
 /// </summary>
 public static class ServiceSettingsFingerprint
