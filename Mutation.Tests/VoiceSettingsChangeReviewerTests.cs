@@ -282,6 +282,18 @@ public class VoiceSettingsChangeReviewerTests
 		Assert.Equal(@"%USERPROFILE%\Mutation", review.Candidate.SpeechToTextSettings!.TempDirectory);
 	}
 
+	[Theory]
+	[InlineData(@"  %USERPROFILE%\Recordings  ", @"%USERPROFILE%\Recordings")]
+	[InlineData(@"C:\Recordings\..\Voice", @"C:\Voice")]
+	public void AGoodTempDirectory_IsStoredAsTheSettingsDialogStoresIt(string folder, string stored)
+	{
+		var review = Review(Set("SpeechToTextSettings.TempDirectory", folder));
+
+		Assert.Empty(review.Information);
+		Assert.Single(review.Accepted);
+		Assert.Equal(stored, review.Candidate.SpeechToTextSettings!.TempDirectory);
+	}
+
 	[Fact]
 	public void AddingAnItemThatNeedsAName_WithoutOne_IsRefused()
 	{
