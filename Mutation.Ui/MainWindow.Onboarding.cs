@@ -83,7 +83,7 @@ public sealed partial class MainWindow
 			"One or more speech-to-text services are missing their API key and were disabled:\n\n" +
 			list +
 			"\n\nThe Settings window will now open on the API keys tab so you can add the missing key. " +
-			"Restart Mutation after saving for the service to become available.";
+			"The service becomes available as soon as you save.";
 
 		await ShowNoticeAsync(title, message, "Continue", NoticeSeverity.Warning);
 

@@ -729,6 +729,17 @@ fails you get the failure beep and a message titled &quot;Settings not saved&quo
 with &quot;Close anything that has the settings file open, then change the setting again.&quot;
 Do that, then nudge the slider once more. Until you do, the setting works for now but
 goes back to its old value the next time you start Mutation.</p>
+<h3 id="settings-saved-but-a-service-still-works-the-old-way">Settings saved, but a service still works the old way</h3>
+<p><strong>What's happening.</strong> Mutation could not use something you changed for the AI
+services, the dictation (speech-to-text) services or OCR. A web address that is
+not a real web address is the usual cause, for example in a dictation service's
+<strong>Base domain</strong> box. Your settings are saved, but Mutation keeps that service
+working the way it did before, so nothing stops working. The main window tells
+you which service it is, with a message that starts &quot;Your settings were saved,
+but&quot;.</p>
+<p><strong>What to do.</strong> Open <strong>Settings</strong> with <strong>Ctrl+Comma</strong> and check what you changed
+for that service. Fix it and press <strong>Save</strong> again. Mutation tries again every time
+you save.</p>
 <h3 id="the-temp-directory-box-wont-accept-what-i-typed">The temp directory box won't accept what I typed</h3>
 <p><strong>What's happening.</strong> The <strong>Temp directory</strong> on the <strong>Speech to Text</strong> page is the
 folder your recordings are written to. It has to be a full path that starts with a
@@ -782,7 +793,7 @@ address in the <strong>Base domain</strong> box is incomplete. It must start wit
 endpoint from the same page. Paste the key into <strong>Microsoft (Azure Speech) API key</strong> on
 the <strong>API keys</strong> page of <strong>Settings</strong> (<strong>Ctrl+Comma</strong>). Paste the endpoint, such as
 <code>https://myresource.cognitiveservices.azure.com</code>, into the service's <strong>Base domain</strong> box
-under <strong>Speech to Text</strong>. Save, then restart Mutation. If your resource is in a region
+under <strong>Speech to Text</strong>. Press <strong>Save</strong>, and the change applies straight away. If your resource is in a region
 that is not on the list, create a new one in a listed region and use its key and
 endpoint instead. <a href="dictation.html#setting-up-microsoft-dictation">Setting up Microsoft dictation</a> walks
 you through every step.</p>

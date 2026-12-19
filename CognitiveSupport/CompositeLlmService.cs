@@ -25,7 +25,7 @@ public class CompositeLlmService : ILlmService
 		if (!_modelProviders.TryGetValue(llmModelName, out var provider))
 			throw new InvalidOperationException(
 				$"Model '{llmModelName}' is not configured in LlmSettings.Models. " +
-				$"Add it (with an explicit Provider) to Mutation.json and restart.");
+				"Add it, with its provider, under AI assistance in Settings, then press Save.");
 
 		switch (provider)
 		{
@@ -33,14 +33,14 @@ public class CompositeLlmService : ILlmService
 				if (_anthropicService == null)
 					throw new InvalidOperationException(
 						$"Model '{llmModelName}' is an Anthropic model but no Anthropic API key is configured. " +
-						"Please set AnthropicApiKey in the ApiKeys section of Mutation.json and restart.");
+						"Add the Anthropic API key (AnthropicApiKey) under API keys in Settings, then press Save.");
 				return _anthropicService.CreateChatCompletion(messages, llmModelName, options, cancellationToken);
 
 			case LlmProvider.OpenAI:
 				if (_openAiService == null)
 					throw new InvalidOperationException(
 						$"Model '{llmModelName}' is an OpenAI model but no OpenAI API key is configured. " +
-						"Please set OpenAiApiKey in the ApiKeys section of Mutation.json and restart.");
+						"Add the OpenAI API key (OpenAiApiKey) under API keys in Settings, then press Save.");
 				return _openAiService.CreateChatCompletion(messages, llmModelName, options, cancellationToken);
 
 			default:

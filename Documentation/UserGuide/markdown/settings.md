@@ -14,7 +14,8 @@ the arrow keys; the heading above the right-hand side always tells you which one
 you are in.
 
 At the bottom are **Save** and **Cancel**. Nothing you change takes effect until
-you press **Save**. **Cancel** throws away everything you changed in that visit.
+you press **Save**. Then it all applies straight away, so you never need to restart
+Mutation. **Cancel** throws away everything you changed in that visit.
 **Escape** closes the window too.
 
 ## The search box
@@ -103,8 +104,8 @@ Where your dictation gets turned into text.
 | Strip silent gaps from audio | Removes long silences before the audio is sent, so pauses while you think do not bloat the recording. |
 | Maximum upload size (MB) | The biggest audio file Mutation sends in one go. Anything larger is broken into pieces and sent one after the other. 24 by default. |
 
-> Adding, removing, or editing a service definition takes effect after you restart
-> Mutation. The per-service prompt and your choice of active service apply straight
+> Adding, removing, or editing a service definition applies as soon as you press
+> **Save**. The per-service prompt and your choice of active service apply straight
 > away. You choose which service is active from the main window.
 
 If the service you are using is Deepgram or Microsoft, the prompt is simply a list of

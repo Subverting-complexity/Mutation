@@ -38,7 +38,11 @@ public sealed partial class MainWindow : Window, IDisposable
 	private readonly ISettingsManager _settingsManager;
 	private readonly AudioDeviceManager _audioDeviceManager;
 	private readonly OcrManager _ocrManager;
-	private readonly ISpeechToTextService[] _speechServices;
+	// Builds the AI, OCR and speech-to-text services from the settings, and rebuilds them
+	// when a save changes what they are built from (issue #475).
+	private readonly LiveServiceRefresher _liveServices;
+	// The services the speech-service list is showing. Replaced when a save rebuilds them.
+	private IReadOnlyList<ISpeechToTextService> _speechServices = Array.Empty<ISpeechToTextService>();
 	private readonly Mutation.Ui.Core.AudioSessionManager _audioSessionManager;
 	private readonly Mutation.Ui.Services.FallbackNoticeTracker _fallbackNotices;
 	// Runs the mute toggle's COM writes, read-back verification, and any device
@@ -62,6 +66,10 @@ public sealed partial class MainWindow : Window, IDisposable
 	private bool _suppressAutoActions = false;
 
 	private ISpeechToTextService? _activeSpeechService;
+	// Set while the speech-service list is pointed at a new set of services or re-selected
+	// from the settings, so the selection handler does not save what the window is only
+	// showing. A fallback to the first service must never overwrite the saved choice.
+	private bool _suppressSpeechServiceSelection;
 	private CancellationTokenSource _formatDebounceCts = new();
 	private CancellationTokenSource _promptDebounceCts = new();
 	// Slider settings persistence is coalesced to this quiet period after the last
@@ -192,7 +200,7 @@ public sealed partial class MainWindow : Window, IDisposable
 		UiStateManager uiStateManager,
 		AudioDeviceManager audioDeviceManager,
 		OcrManager ocrManager,
-		ISpeechToTextService[] speechServices,
+		LiveServiceRefresher liveServices,
 		ITextToSpeechService textToSpeech,
 		IWavFileSpeechExporter wavFileSpeechExporter,
 		TranscriptFormatter transcriptFormatter,
@@ -209,7 +217,7 @@ public sealed partial class MainWindow : Window, IDisposable
 		_settingsManager = settingsManager;
 		_audioDeviceManager = audioDeviceManager;
 		_ocrManager = ocrManager;
-		_speechServices = speechServices;
+		_liveServices = liveServices;
 		_textToSpeech = textToSpeech;
 		_wavFileSpeechExporter = wavFileSpeechExporter;
 		_transcriptFormatter = transcriptFormatter;
@@ -295,11 +303,9 @@ public sealed partial class MainWindow : Window, IDisposable
 
 		_audioDeviceManager.CaptureDeviceListChanged += AudioDeviceManager_CaptureDeviceListChanged;
 
-		CmbSpeechService.ItemsSource = _speechServices;
 		CmbSpeechService.DisplayMemberPath = nameof(ISpeechToTextService.ServiceName);
 
-		RestorePersistedSpeechServiceSelection();
-		UpdateRecordingActionAvailability();
+		ResyncSpeechServices();
 
 		// TxtFormatPrompt.Text = _settings.LlmSettings?.FormatTranscriptPrompt ?? string.Empty;
 
@@ -602,27 +608,70 @@ public sealed partial class MainWindow : Window, IDisposable
 			failures.Add(failure);
 	}
 
-	private void RestorePersistedSpeechServiceSelection()
+	// Points the speech-service list at the services built from the current settings and
+	// selects the saved active one, or the first when it is not there. Runs at startup and
+	// after every Settings save, so an added, removed or renamed service and a new active
+	// choice show at once (issue #475).
+	//
+	// Nothing here is saved. The saved name is left alone when the window falls back to
+	// the first service, because the saved service may only be missing its key: once the
+	// key is saved, the next resync finds it and it becomes the active one again. Only a
+	// pick the user makes in the list is saved, by the selection handler.
+	private void ResyncSpeechServices()
 	{
-		string? savedServiceName = _settings.SpeechToTextSettings?.ActiveSpeechToTextService;
-		if (!string.IsNullOrWhiteSpace(savedServiceName))
+		var services = _liveServices.SpeechServices;
+		string? savedName = _settings.SpeechToTextSettings?.ActiveSpeechToTextService;
+		var selection = SpeechServiceSelectionPlanner.Plan(
+			services.Select(s => s.ServiceName).ToList(),
+			savedName);
+
+		bool wasSuppressed = _suppressSpeechServiceSelection;
+		_suppressSpeechServiceSelection = true;
+		try
 		{
-			var match = _speechServices.FirstOrDefault(s => s.ServiceName == savedServiceName);
-			if (match != null)
+			// Only swapped when the services were rebuilt. Re-pointing the list at the same
+			// services would make a screen reader announce the list again after a save
+			// that did not touch it.
+			if (!ReferenceEquals(_speechServices, services))
 			{
-				CmbSpeechService.SelectedItem = match;
-				_activeSpeechService = match;
+				_speechServices = services;
+				CmbSpeechService.ItemsSource = services;
 			}
-			else if (_speechServices.Length > 0)
-			{
-				CmbSpeechService.SelectedIndex = 0;
-				_activeSpeechService = _speechServices[0];
-			}
+
+			// Assigned before the selection, so a SelectionChanged that WinUI raises late,
+			// after the flag is cleared, finds this service already active and saves nothing.
+			_activeSpeechService = selection.Index is int index ? services[index] : null;
+			CmbSpeechService.SelectedItem = _activeSpeechService;
 		}
-		else if (_speechServices.Length > 0)
+		finally
 		{
-			CmbSpeechService.SelectedIndex = 0;
-			_activeSpeechService = _speechServices[0];
+			_suppressSpeechServiceSelection = wasSuppressed;
+		}
+
+		if (selection.FellBack && !string.IsNullOrWhiteSpace(savedName) && _activeSpeechService is not null)
+			ErrorLogger.LogInfo("Speech services",
+				$"The saved speech service '{savedName}' is not available; showing '{_activeSpeechService.ServiceName}' until it is.");
+
+		LoadSpeechPromptForActiveService();
+		UpdateRecordingActionAvailability();
+	}
+
+	// Shows the active service's prompt in the prompt box without the edit being taken as
+	// the user typing, which would save it straight back.
+	private void LoadSpeechPromptForActiveService()
+	{
+		var serviceSettings = _activeSpeechService is null
+			? null
+			: _settings.SpeechToTextSettings?.Services?.FirstOrDefault(s => s.Name == _activeSpeechService.ServiceName);
+
+		TxtSpeechToTextPrompt.TextChanged -= TxtSpeechToTextPrompt_TextChanged;
+		try
+		{
+			TxtSpeechToTextPrompt.Text = serviceSettings?.SpeechToTextPrompt ?? string.Empty;
+		}
+		finally
+		{
+			TxtSpeechToTextPrompt.TextChanged += TxtSpeechToTextPrompt_TextChanged;
 		}
 	}
 
@@ -864,6 +913,27 @@ public sealed partial class MainWindow : Window, IDisposable
 		}
 	}
 
+	// Follows a saved microphone choice after a settings save: when it names a microphone
+	// other than the one in use and that one is plugged in, select it. Selected without the
+	// suppression flag, so the normal switch runs, the same as a pick in the list. A saved
+	// microphone that is not plugged in changes nothing (issue #475).
+	private void ResyncMicrophoneFromSettings()
+	{
+		if (_isClosing)
+			return;
+
+		// Read from the combo's own items, so the device selected below is always one it lists.
+		var devices = CmbMicrophone.Items.OfType<Mutation.Ui.Core.CaptureDeviceInfo>().ToList();
+		string? selectedId = (CmbMicrophone.SelectedItem as Mutation.Ui.Core.CaptureDeviceInfo)?.Id
+			?? RequestedOrSelectedMicrophoneId();
+		var target = MicrophoneSettingsSyncPlanner.Plan(
+			devices,
+			_settings.AudioSettings?.ActiveCaptureDeviceFullName,
+			selectedId);
+		if (target is not null)
+			CmbMicrophone.SelectedItem = target;
+	}
+
 	private void InitializeHotkeyVisuals()
 	{
 		ConfigureButtonHotkey(BtnToggleMic, null, _settings.AudioSettings?.MicrophoneToggleMuteHotKey, "Toggle microphone mute state");
@@ -933,9 +1003,11 @@ public sealed partial class MainWindow : Window, IDisposable
 			ErrorLogger.LogError("Window close: saving UI state failed", ex);
 		}
 
+		// The active service is not written here. A pick in the list is saved the moment it
+		// is made, and writing the window's choice again on close used to undo a change saved
+		// from Settings, or save a fallback over a service that was only missing its key.
 		if (_activeSpeechService != null)
 		{
-			_settings.SpeechToTextSettings!.ActiveSpeechToTextService = _activeSpeechService.ServiceName;
 			var serviceSettings = _settings.SpeechToTextSettings?.Services?.FirstOrDefault(s => s.Name == _activeSpeechService.ServiceName);
 			if (serviceSettings != null)
 			{
@@ -3417,7 +3489,11 @@ public sealed partial class MainWindow : Window, IDisposable
 
 	private void CmbSpeechService_SelectionChanged(object sender, SelectionChangedEventArgs e)
 	{
-		if (CmbSpeechService.SelectedItem is ISpeechToTextService svc)
+		// ResyncSpeechServices sets the active service and the prompt itself.
+		if (_suppressSpeechServiceSelection)
+			return;
+
+		if (CmbSpeechService.SelectedItem is ISpeechToTextService svc && !ReferenceEquals(svc, _activeSpeechService))
 		{
 			_activeSpeechService = svc;
 
@@ -3429,14 +3505,7 @@ public sealed partial class MainWindow : Window, IDisposable
 				_settingsManager.SaveSettingsToFile(_settings);
 			}
 
-			var serviceSettings = _settings.SpeechToTextSettings?.Services?.FirstOrDefault(s => s.Name == svc.ServiceName);
-			if (serviceSettings != null)
-			{
-				// Temporarily unsubscribe to avoid triggering the save logic
-				TxtSpeechToTextPrompt.TextChanged -= TxtSpeechToTextPrompt_TextChanged;
-				TxtSpeechToTextPrompt.Text = serviceSettings.SpeechToTextPrompt ?? string.Empty;
-				TxtSpeechToTextPrompt.TextChanged += TxtSpeechToTextPrompt_TextChanged;
-			}
+			LoadSpeechPromptForActiveService();
 		}
 		UpdateRecordingActionAvailability();
 	}
@@ -3870,6 +3939,48 @@ public sealed partial class MainWindow : Window, IDisposable
 
 	internal void ApplyLiveSettings()
 	{
+		// First, so everything below already sees the rebuilt services. A service whose
+		// settings did not change keeps its instance, and a request already running
+		// finishes on the service it started with (issue #475).
+		IReadOnlyList<string> servicesNotUpdated = Array.Empty<string>();
+		try
+		{
+			servicesNotUpdated = _liveServices.RefreshAll();
+		}
+		catch (Exception ex)
+		{
+			ErrorLogger.LogError("ApplyLiveSettings (services)", ex);
+		}
+
+		try
+		{
+			ResyncSpeechServices();
+		}
+		catch (Exception ex)
+		{
+			System.Diagnostics.Debug.WriteLine($"ApplyLiveSettings (speech services) failed: {ex.Message}");
+		}
+
+		try
+		{
+			ResyncMicrophoneFromSettings();
+		}
+		catch (Exception ex)
+		{
+			System.Diagnostics.Debug.WriteLine($"ApplyLiveSettings (microphone) failed: {ex.Message}");
+		}
+
+		if (servicesNotUpdated.Count > 0)
+		{
+			// Said out loud, because otherwise the user believes the change took and keeps
+			// getting the old behaviour with no idea why.
+			ShowStatus(
+				"Settings",
+				$"Your settings were saved, but the {string.Join(" and ", servicesNotUpdated)} could not use them, " +
+					"so Mutation is still using the previous settings there. Check what you changed, then save again.",
+				InfoBarSeverity.Warning);
+		}
+
 		try
 		{
 			_microphoneVisualization?.ApplyEnabledStateFromSettings();
