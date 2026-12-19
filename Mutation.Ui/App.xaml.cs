@@ -1,15 +1,11 @@
 ﻿using CognitiveSupport;
 using CoreAudio;
-using Deepgram;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Mutation.Ui.Services;
 using Mutation.Ui.Views.SettingsUi;
-using OpenAI;
-using OpenAI.Audio;
-using System.ClientModel;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -227,11 +223,16 @@ public partial class App : Application
 						pinService.ApplyLevel,
 						pinService.ReadLevelState);
 				});
+			// The AI, OCR and speech-to-text services are built from the settings, and rebuilt
+			// when a save changes what they are built from, so no setting needs a restart
+			// (issue #475). Everything else holds one of the Live* stand-ins below for its
+			// whole life; each request reads the current service once and finishes on it.
+			builder.Services.AddSingleton(sp => new LiveServiceRefresher(sp.GetRequiredService<Settings>()));
 			builder.Services.AddSingleton<IOcrService>(sp =>
-	 new OcrService(
-		  settings.AzureComputerVisionSettings?.ApiKey,
-		  settings.AzureComputerVisionSettings?.Endpoint,
-		  settings.AzureComputerVisionSettings?.TimeoutSeconds ?? 10));
+			{
+				var refresher = sp.GetRequiredService<LiveServiceRefresher>();
+				return new LiveOcrService(() => refresher.CurrentOcrService);
+			});
 			builder.Services.AddSingleton<OcrManager>(sp =>
 					  new OcrManager(settings,
 									  sp.GetRequiredService<IOcrService>(),
@@ -240,34 +241,8 @@ public partial class App : Application
 					  new HotkeyManager(sp.GetRequiredService<MainWindow>(), sp.GetRequiredService<Settings>()));
 			builder.Services.AddSingleton<ILlmService>(sp =>
 			{
-				var llmSettings = settings.LlmSettings;
-				string openAiKey = settings.ApiKeys?.OpenAiApiKey ?? string.Empty;
-				string anthropicKey = settings.ApiKeys?.AnthropicApiKey ?? string.Empty;
-				int timeoutSeconds = llmSettings?.TimeoutSeconds > 0 ? llmSettings.TimeoutSeconds : 60;
-				int retryCount = llmSettings?.RetryCount ?? SettingsDefaults.Llm.RetryCount;
-				if (retryCount < 0) retryCount = SettingsDefaults.Llm.RetryCount;
-				var allModels = llmSettings?.Models ?? new List<LlmModelConfig>();
-
-				var openAiModels = allModels.Where(m => m.Provider == LlmProvider.OpenAI).ToList();
-				var anthropicModels = allModels.Where(m => m.Provider == LlmProvider.Anthropic).ToList();
-
-				LlmService? openAiService = null;
-				if (openAiModels.Any() && !string.IsNullOrEmpty(openAiKey) && openAiKey != SettingsDefaults.PlaceholderValue)
-				{
-					openAiService = new LlmService(openAiKey, openAiModels, timeoutSeconds, retryCount);
-				}
-
-				AnthropicLlmService? anthropicService = null;
-				if (anthropicModels.Any() && !string.IsNullOrEmpty(anthropicKey) && anthropicKey != SettingsDefaults.PlaceholderValue)
-				{
-					anthropicService = new AnthropicLlmService(anthropicKey, anthropicModels, SharedHttp.CreateClient(), timeoutSeconds, retryCount);
-				}
-
-				var modelProviders = allModels
-					.GroupBy(m => m.Name, StringComparer.OrdinalIgnoreCase)
-					.ToDictionary(g => g.Key, g => g.First().Provider, StringComparer.OrdinalIgnoreCase);
-
-				return new CompositeLlmService(openAiService, anthropicService, modelProviders);
+				var refresher = sp.GetRequiredService<LiveServiceRefresher>();
+				return new LiveLlmService(() => refresher.CurrentLlmService);
 			});
 			// One instance per app session: that is exactly the scope over which a Fast
 			// mode notice is suppressed after the user has heard it once.
@@ -277,7 +252,6 @@ public partial class App : Application
 			builder.Services.AddSingleton<Mutation.Ui.Core.AudioSessionManager>();
                         builder.Services.AddSingleton<ITextToSpeechService, TextToSpeechService>();
                         builder.Services.AddSingleton<IWavFileSpeechExporter, WavFileSpeechExporter>();
-			AddSpeechToTextServices(builder, settings);
 			builder.Services.AddSingleton<MainWindow>();
 
 			_host = builder.Build();
@@ -528,107 +502,5 @@ public partial class App : Application
 			try { Exit(); } catch { }
 			Environment.Exit(0);
 		}
-	}
-
-	private static void AddSpeechToTextServices(HostApplicationBuilder builder, Settings settings)
-	{
-		builder.Services.AddSingleton<ISpeechToTextService[]>(sp =>
-		{
-			List<ISpeechToTextService> services = new();
-			var sttSettings = settings.SpeechToTextSettings?.Services ?? Array.Empty<SpeechToTextServiceSettings>();
-			foreach (var serviceSettings in sttSettings)
-			{
-				switch (serviceSettings.Provider)
-				{
-					case SpeechToTextProviders.OpenAi:
-					{
-						// A missing key would make the OpenAI client constructor throw and crash
-						// startup. Skip the service instead; the user is warned and steered to the
-						// API keys tab (see SpeechServiceApiKeys.ServicesMissingKey / OnLaunched).
-						string apiKey = SpeechServiceApiKeys.Resolve(settings.ApiKeys?.OpenAiApiKey, serviceSettings.ApiKey);
-						if (string.IsNullOrEmpty(apiKey))
-							break;
-						services.Add(CreateWhisperSpeechToTextService(builder, serviceSettings, apiKey, sp));
-						break;
-					}
-					case SpeechToTextProviders.Deepgram:
-					{
-						// Same rationale as OpenAI above: ClientFactory.CreateListenRESTClient throws
-						// on an empty key, which previously surfaced as a fatal startup error dialog.
-						string apiKey = SpeechServiceApiKeys.Resolve(settings.ApiKeys?.DeepgramApiKey, serviceSettings.ApiKey);
-						if (string.IsNullOrEmpty(apiKey))
-							break;
-						services.Add(CreateDeepgramSpeechToTextService(builder, serviceSettings, apiKey));
-						break;
-					}
-					case SpeechToTextProviders.Microsoft:
-					{
-						// Same rationale again: a service with no key is skipped and named in the
-						// missing-key warning rather than failing every transcription with a 401.
-						string apiKey = SpeechServiceApiKeys.Resolve(settings.ApiKeys?.MicrosoftApiKey, serviceSettings.ApiKey);
-						if (string.IsNullOrEmpty(apiKey))
-							break;
-						services.Add(CreateMicrosoftSpeechToTextService(serviceSettings, apiKey));
-						break;
-					}
-					default:
-						throw new NotSupportedException($"The SpeechToText service '{serviceSettings.Provider}' is not supported.");
-				}
-			}
-			return services.ToArray();
-		});
-	}
-
-	private static ISpeechToTextService CreateWhisperSpeechToTextService(HostApplicationBuilder builder, SpeechToTextServiceSettings serviceSettings, string apiKey, IServiceProvider sp)
-	{
-		string baseDomain = serviceSettings.BaseDomain?.Trim() ?? string.Empty;
-		string modelId = serviceSettings.ModelId ?? string.Empty;
-
-		AudioClient audioClient;
-		if (!string.IsNullOrEmpty(baseDomain))
-		{
-			if (!baseDomain.EndsWith("/v1") && !baseDomain.EndsWith("/v1/"))
-			{
-				baseDomain = baseDomain.TrimEnd('/') + "/v1/";
-			}
-			var options = OpenAiClientOptionsFactory.Create(new Uri(baseDomain));
-			var client = new OpenAIClient(new ApiKeyCredential(apiKey), options);
-			audioClient = client.GetAudioClient(modelId);
-		}
-		else
-		{
-			audioClient = new AudioClient(modelId, new ApiKeyCredential(apiKey), OpenAiClientOptionsFactory.Create());
-		}
-
-		return new OpenAiSpeechToTextService(
-				  serviceSettings.Name ?? string.Empty,
-				  audioClient,
-				  serviceSettings.TimeoutSeconds > 0 ? serviceSettings.TimeoutSeconds : 10);
-	}
-
-	private static ISpeechToTextService CreateDeepgramSpeechToTextService(HostApplicationBuilder builder, SpeechToTextServiceSettings serviceSettings, string apiKey)
-	{
-		Deepgram.Clients.Interfaces.v1.IListenRESTClient deepgramClient = ClientFactory.CreateListenRESTClient(apiKey);
-
-		return new DeepgramSpeechToTextService(
-				  serviceSettings.Name ?? string.Empty,
-				  deepgramClient,
-				  serviceSettings.ModelId ?? string.Empty,
-				  serviceSettings.TimeoutSeconds > 0 ? serviceSettings.TimeoutSeconds : 10);
-	}
-
-	private static ISpeechToTextService CreateMicrosoftSpeechToTextService(SpeechToTextServiceSettings serviceSettings, string apiKey)
-	{
-		// The shared client's own timeout is off: the service gives each attempt its own
-		// deadline, growing with every retry.
-		var httpClient = SharedHttp.CreateClient();
-
-		return new MicrosoftSpeechToTextService(
-				  serviceSettings.Name ?? string.Empty,
-				  httpClient,
-				  serviceSettings.BaseDomain,
-				  apiKey,
-				  serviceSettings.ModelId,
-				  serviceSettings.TimeoutSeconds > 0 ? serviceSettings.TimeoutSeconds : 10);
 	}
 }
