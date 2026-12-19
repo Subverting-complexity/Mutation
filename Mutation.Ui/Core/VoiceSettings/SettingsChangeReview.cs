@@ -4,11 +4,27 @@ using CognitiveSupport;
 namespace Mutation.Ui.Core.VoiceSettings;
 
 /// <summary>
-/// One change that passed every check, described for the confirmation window (issue #476).
+/// One change that passed every check, described for the confirmation window (issues #476
+/// and #477).
 /// </summary>
 /// <param name="Proposal">The change as the AI model proposed it. Applying checks it again.</param>
 /// <param name="Summary">One sentence, for example "Change the rate from 8 to 5."</param>
-internal sealed record AcceptedSettingChange(ProposedSettingChange Proposal, string Summary);
+/// <param name="Label">A short name for the row, for example "Rate" or "New prompt "Shorten"".</param>
+/// <param name="Path">The setting path, for example <c>TextToSpeechSettings.Rate</c>.</param>
+/// <param name="CurrentValue">
+/// The value now, as the left value box shows it. "New item" for an added list item.
+/// </param>
+/// <param name="NewValue">
+/// The value after the change, as the right value box shows it. "Item removed" for a removed
+/// list item.
+/// </param>
+internal sealed record AcceptedSettingChange(
+	ProposedSettingChange Proposal,
+	string Summary,
+	string Label,
+	string Path,
+	string CurrentValue,
+	string NewValue);
 
 /// <summary>
 /// The result of checking a set of proposed changes (issue #476): the changes that may be

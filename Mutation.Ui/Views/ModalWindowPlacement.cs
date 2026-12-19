@@ -30,4 +30,30 @@ internal static class ModalWindowPlacement
 		int y = workY + (Math.Max(0, workHeight) - height) / 2;
 		return (x, y, width, height);
 	}
+
+	/// <summary>
+	/// A window <paramref name="fraction"/> of the work area's width and height, centred on
+	/// the owner window rather than on the screen, and moved back inside the work area where
+	/// centring would push it off an edge. The voice settings confirmation window opens this
+	/// way at three quarters of the screen (issue #477), so it sits over the window the user
+	/// was working in even when that window is small or near a corner.
+	/// </summary>
+	/// <param name="fraction">The share of the work area's width and height, from 0 to 1.</param>
+	public static (int X, int Y, int Width, int Height) CentredOn(
+		int workX, int workY, int workWidth, int workHeight,
+		int ownerX, int ownerY, int ownerWidth, int ownerHeight,
+		double fraction)
+	{
+		double share = Math.Clamp(fraction, 0, 1);
+		int areaWidth = Math.Max(0, workWidth);
+		int areaHeight = Math.Max(0, workHeight);
+		int width = (int)(areaWidth * share);
+		int height = (int)(areaHeight * share);
+
+		int centreX = ownerX + Math.Max(0, ownerWidth) / 2;
+		int centreY = ownerY + Math.Max(0, ownerHeight) / 2;
+		int x = Math.Clamp(centreX - width / 2, workX, workX + areaWidth - width);
+		int y = Math.Clamp(centreY - height / 2, workY, workY + areaHeight - height);
+		return (x, y, width, height);
+	}
 }

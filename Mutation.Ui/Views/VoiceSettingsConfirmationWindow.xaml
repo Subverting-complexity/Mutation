@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Window
+	x:Class="Mutation.Ui.Views.VoiceSettingsConfirmationWindow"
+	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+	xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+	xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+	xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+	mc:Ignorable="d"
+	Title="Voice settings changes">
+
+	<!-- Every label is set from VoiceConfirmationText in the code-behind, so the words the
+	     window shows and the names a screen reader reads come from one place. The rows are
+	     built in code too, one group per proposed change (issue #477). -->
+	<Grid Padding="24" RowSpacing="16" Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
+		<Grid.RowDefinitions>
+			<RowDefinition Height="*" />
+			<RowDefinition Height="Auto" />
+			<RowDefinition Height="Auto" />
+		</Grid.RowDefinitions>
+
+		<!-- Everything but the problem line and the buttons scrolls, so the buttons stay in
+		     view however many rows there are and however small the window is made. -->
+		<ScrollViewer Grid.Row="0"
+		              HorizontalScrollBarVisibility="Disabled"
+		              VerticalScrollBarVisibility="Auto">
+			<StackPanel Spacing="16" Padding="0,0,16,0">
+				<TextBlock x:Name="TxtHeading"
+				           Style="{StaticResource SubtitleTextBlockStyle}"
+				           TextWrapping="Wrap"
+				           AutomationProperties.HeadingLevel="Level1" />
+
+				<TextBox x:Name="TxtInstruction"
+				         IsReadOnly="True"
+				         TextWrapping="Wrap"
+				         AcceptsReturn="True" />
+
+				<StackPanel x:Name="RowsPanel" Spacing="16" />
+			</StackPanel>
+		</ScrollViewer>
+
+		<!-- Why Accept changed nothing, for example a ticked change that needs one the user
+		     unticked. The window stays open so the user can tick it again or reject. -->
+		<TextBlock x:Name="TxtProblem"
+		           Grid.Row="1"
+		           TextWrapping="Wrap"
+		           Visibility="Collapsed"
+		           Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+		           AutomationProperties.LiveSetting="Assertive" />
+
+		<StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="12" HorizontalAlignment="Right">
+			<Button x:Name="BtnAccept"
+			        Style="{StaticResource AccentButtonStyle}"
+			        Click="BtnAccept_Click" />
+			<Button x:Name="BtnReject"
+			        Click="BtnReject_Click" />
+			<Button x:Name="BtnClose"
+			        Visibility="Collapsed"
+			        Click="BtnReject_Click" />
+		</StackPanel>
+	</Grid>
+</Window>
