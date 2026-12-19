@@ -13,21 +13,35 @@ namespace Mutation.Ui.Core;
 /// it. When it is not plugged in, nothing changes: dropping the working microphone for one
 /// that is not there would leave the user dictating into nothing.
 /// </para>
+/// <para>
+/// Only a save that changed the saved microphone moves the selection. Otherwise a save that
+/// only changed, say, a beep would pull the window back onto the saved microphone whenever the
+/// two already disagreed, for example after the saved headset was plugged in late, and restart
+/// capture, possibly in the middle of a recording.
+/// </para>
 /// </summary>
 public static class MicrophoneSettingsSyncPlanner
 {
 	/// <param name="devices">The microphones now listed.</param>
 	/// <param name="savedFriendlyName">The saved microphone name.</param>
 	/// <param name="selectedId">The endpoint ID of the microphone in use, or <c>null</c>.</param>
+	/// <param name="previousSavedFriendlyName">
+	/// The saved microphone name as it was before this save. When it equals
+	/// <paramref name="savedFriendlyName"/>, the save did not change the microphone.
+	/// </param>
 	/// <returns>The microphone to select, or <c>null</c> to leave the selection alone.</returns>
 	public static CaptureDeviceInfo? Plan(
 		IReadOnlyList<CaptureDeviceInfo> devices,
 		string? savedFriendlyName,
-		string? selectedId)
+		string? selectedId,
+		string? previousSavedFriendlyName)
 	{
 		ArgumentNullException.ThrowIfNull(devices);
 
 		if (string.IsNullOrWhiteSpace(savedFriendlyName))
+			return null;
+
+		if (savedFriendlyName == previousSavedFriendlyName)
 			return null;
 
 		// Already on a microphone with that name. Checked first so two devices sharing one

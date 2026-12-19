@@ -719,9 +719,10 @@ goes back to its old value the next time you start Mutation.
 services, the dictation (speech-to-text) services or OCR. A web address that is
 not a real web address is the usual cause, for example in a dictation service's
 **Base domain** box. Your settings are saved, but Mutation keeps that service
-working the way it did before, so nothing stops working. The main window tells
-you which service it is, with a message that starts "Your settings were saved,
-but".
+working the way it did before. The main window tells you which service it is,
+with a message that starts "Your settings were saved, but". Put it right before
+you close Mutation: if the wrong value is still saved, Mutation shows an error
+the next time it starts and does not open.
 
 **What to do.** Open **Settings** with **Ctrl+Comma** and check what you changed
 for that service. Fix it and press **Save** again. Mutation tries again every time

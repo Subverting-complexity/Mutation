@@ -222,6 +222,7 @@ public sealed partial class MainWindow : Window, IDisposable
 		_wavFileSpeechExporter = wavFileSpeechExporter;
 		_transcriptFormatter = transcriptFormatter;
 		_settings = settings;
+		_lastSyncedMicrophoneName = settings.AudioSettings?.ActiveCaptureDeviceFullName;
 		_ocrDocumentsRun = new OcrDocumentsRunController(_shutdownCts.Token);
 
         _settingsSaveDebouncer = new Debouncer(
@@ -917,6 +918,10 @@ public sealed partial class MainWindow : Window, IDisposable
 	// other than the one in use and that one is plugged in, select it. Selected without the
 	// suppression flag, so the normal switch runs, the same as a pick in the list. A saved
 	// microphone that is not plugged in changes nothing (issue #475).
+	// The saved microphone name as of the last settings save, so only a save that changed it
+	// moves the selection. Seeded from the settings the window was built with.
+	private string? _lastSyncedMicrophoneName;
+
 	private void ResyncMicrophoneFromSettings()
 	{
 		if (_isClosing)
@@ -926,10 +931,10 @@ public sealed partial class MainWindow : Window, IDisposable
 		var devices = CmbMicrophone.Items.OfType<Mutation.Ui.Core.CaptureDeviceInfo>().ToList();
 		string? selectedId = (CmbMicrophone.SelectedItem as Mutation.Ui.Core.CaptureDeviceInfo)?.Id
 			?? RequestedOrSelectedMicrophoneId();
-		var target = MicrophoneSettingsSyncPlanner.Plan(
-			devices,
-			_settings.AudioSettings?.ActiveCaptureDeviceFullName,
-			selectedId);
+		string? saved = _settings.AudioSettings?.ActiveCaptureDeviceFullName;
+		string? previous = _lastSyncedMicrophoneName;
+		_lastSyncedMicrophoneName = saved;
+		var target = MicrophoneSettingsSyncPlanner.Plan(devices, saved, selectedId, previous);
 		if (target is not null)
 			CmbMicrophone.SelectedItem = target;
 	}
