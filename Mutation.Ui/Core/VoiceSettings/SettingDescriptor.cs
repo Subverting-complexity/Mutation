@@ -26,6 +26,7 @@ internal sealed class SettingDescriptor
 		ValueType = underlying ?? declared;
 
 		Denied = property.GetCustomAttribute<VoiceDeniedAttribute>();
+		AddOnly = property.GetCustomAttribute<VoiceAddOnlyAttribute>();
 		Range = property.GetCustomAttribute<SettingRangeAttribute>();
 		Hotkey = property.GetCustomAttribute<HotkeySettingAttribute>();
 		ItemName = property.GetCustomAttribute<VoiceItemNameAttribute>();
@@ -57,6 +58,9 @@ internal sealed class SettingDescriptor
 	public VoiceDeniedAttribute? Denied { get; }
 
 	public bool IsDenied => Denied is not null;
+
+	/// <summary>Set when the setting may be filled in on a new list item but not changed on an existing one.</summary>
+	public VoiceAddOnlyAttribute? AddOnly { get; }
 
 	public SettingRangeAttribute? Range { get; }
 

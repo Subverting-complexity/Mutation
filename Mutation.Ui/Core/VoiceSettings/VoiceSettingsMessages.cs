@@ -95,5 +95,8 @@ internal static class VoiceSettingsMessages
 	public static string UndoFailed(string reason) =>
 		$"The last voice settings change could not be undone: {reason}";
 
+	public static string TempDirectoryRefused(string problem) =>
+		$"{problem} The temp directory was not changed.";
+
 	public static string Number(double value) => value.ToString("0.###", CultureInfo.InvariantCulture);
 }

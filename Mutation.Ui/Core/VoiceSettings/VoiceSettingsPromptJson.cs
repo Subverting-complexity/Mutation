@@ -122,6 +122,10 @@ internal static class VoiceSettingsPromptJson
 		if (target.EnclosingList is not null)
 			AddName(entry, "item", SettingDisplayName.ItemName(target.EnclosingList, target.EnclosingItem));
 
+		// Shown so the model can tell the user, rather than propose a change that is refused.
+		if (target.Descriptor.AddOnly is not null)
+			entry["onlyWhenAdding"] = true;
+
 		AddRules(entry, target, settings, live);
 		return entry;
 	}

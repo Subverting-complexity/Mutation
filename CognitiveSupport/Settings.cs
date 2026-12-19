@@ -319,6 +319,7 @@ public class SpeechToTextServiceSettings
 {
 	[VoiceItemName("speech service", Required = true)]
         public string? Name { get; set; }
+	[VoiceAddOnly(VoiceAddOnlyAttribute.SpeechProviderReason)]
 	public SpeechToTextProviders Provider { get; set; }
 	[VoiceDenied(VoiceDeniedAttribute.ApiKeyReason)]
 	public string? ApiKey { get; set; }

@@ -131,6 +131,11 @@ internal sealed class VoiceSettingsChangeReviewer
 						information.Add(VoiceSettingsMessages.SetNeedsValue(name));
 						continue;
 					}
+					if (target.Descriptor.AddOnly is { } addOnly)
+					{
+						information.Add(addOnly.Reason);
+						continue;
+					}
 					if (!setPaths.Add(target.Path.ToString()))
 					{
 						information.Add(VoiceSettingsMessages.ChangedTwice(name));
@@ -257,6 +262,18 @@ internal sealed class VoiceSettingsChangeReviewer
 			return conversion.Problem;
 
 		string shown = SettingValueConverter.Show(token);
+
+		if (IsTempDirectory(descriptor))
+		{
+			// The Settings dialog runs this check before every save. Without it a blank or
+			// relative folder would be stored and used at once, and recordings would land
+			// beside the program, or fail, until the next start repaired it (issue #230).
+			var folder = TempDirectorySetting.Normalize(value as string);
+			if (folder.WasRepaired)
+				return VoiceSettingsMessages.TempDirectoryRefused(folder.Problem!);
+			value = folder.Path;
+			return null;
+		}
 
 		if (descriptor.Kind == SettingKind.Hotkey)
 		{
@@ -477,6 +494,10 @@ internal sealed class VoiceSettingsChangeReviewer
 		}
 		return value;
 	}
+
+	private static bool IsTempDirectory(SettingDescriptor descriptor) =>
+		descriptor.Property.DeclaringType == typeof(SpeechToTextSettings)
+		&& descriptor.Name == nameof(SpeechToTextSettings.TempDirectory);
 
 	private static string? MatchOption(IReadOnlyList<string> options, string value)
 	{

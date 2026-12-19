@@ -247,6 +247,42 @@ public class VoiceSettingsChangeReviewerTests
 	}
 
 	[Fact]
+	public void ChangingTheProviderOfAnExistingSpeechService_IsRefused_AndTheRestOfTheSetStillApplies()
+	{
+		// The Deepgram service has its own key. As an OpenAI service, that key would go to OpenAI.
+		var review = Review(
+			Set("SpeechToTextSettings.Services[1].Provider", "OpenAi"),
+			Set("TextToSpeechSettings.Volume", 80));
+
+		Assert.Equal(VoiceAddOnlyAttribute.SpeechProviderReason, Assert.Single(review.Information));
+		Assert.Single(review.Accepted);
+		Assert.Equal(SpeechToTextProviders.Deepgram, review.Candidate.SpeechToTextSettings!.Services![1].Provider);
+	}
+
+	[Fact]
+	public void TheCurrentValues_MarkASpeechServiceProviderAsOnlySetWhenAdding()
+	{
+		var values = VoiceSettingsPromptJson.CurrentValues(
+			_settings, new[] { "SpeechToTextSettings.Services[1].Provider" }, _live);
+
+		var entry = Assert.Single((JArray)values["settings"]!);
+		Assert.True(entry.Value<bool>("onlyWhenAdding"));
+	}
+
+	[Theory]
+	[InlineData("")]
+	[InlineData((string?)null)]
+	[InlineData("Recordings")]
+	public void ABlankOrRelativeTempDirectory_IsRefused_AsTheSettingsDialogWould(string? folder)
+	{
+		var review = Review(Set("SpeechToTextSettings.TempDirectory", folder));
+
+		Assert.Empty(review.Accepted);
+		Assert.True(Assert.Single(review.Information).EndsWith(" The temp directory was not changed.", StringComparison.Ordinal));
+		Assert.Equal(@"%USERPROFILE%\Mutation", review.Candidate.SpeechToTextSettings!.TempDirectory);
+	}
+
+	[Fact]
 	public void AddingAnItemThatNeedsAName_WithoutOne_IsRefused()
 	{
 		var review = Review(Add("LlmSettings.Models", new JObject { ["Provider"] = "Anthropic" }));
