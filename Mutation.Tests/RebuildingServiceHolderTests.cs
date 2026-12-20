@@ -122,6 +122,74 @@ public class RebuildingServiceHolderTests
 		Assert.Empty(source.Failures);
 	}
 
+	[Fact]
+	public void Constructor_FirstBuildThrows_WithAFallback_UsesTheFallback_AndKeepsTheFailure()
+	{
+		// Issue #480: a saved value the service cannot be built from must not stop startup.
+		var failure = new UriFormatException("bad base domain");
+		var source = new Source("a") { FailNextBuild = failure };
+		Exception? givenToFallback = null;
+
+		var holder = source.CreateHolderWithFallback(ex => { givenToFallback = ex; return new Built(-1); });
+
+		Assert.Equal(-1, holder.Current.Generation);
+		Assert.Same(failure, givenToFallback);
+		Assert.Same(failure, holder.StartupFailure);
+		Assert.Empty(source.Failures);
+	}
+
+	[Fact]
+	public void Constructor_FirstBuildWorks_DoesNotUseTheFallback()
+	{
+		var source = new Source("a");
+		bool fallbackUsed = false;
+
+		var holder = source.CreateHolderWithFallback(_ => { fallbackUsed = true; return new Built(-1); });
+
+		Assert.False(fallbackUsed);
+		Assert.Null(holder.StartupFailure);
+		Assert.Equal(1, holder.Current.Generation);
+	}
+
+	[Fact]
+	public void Constructor_FirstBuildReturnsNull_WithAFallback_UsesTheFallback()
+	{
+		var source = new Source("a") { ReturnNullNextBuild = true };
+
+		var holder = source.CreateHolderWithFallback(_ => new Built(-1));
+
+		Assert.Equal(-1, holder.Current.Generation);
+		Assert.IsType<InvalidOperationException>(holder.StartupFailure);
+	}
+
+	[Fact]
+	public void AfterAStartupFallback_AnUnrelatedSave_DoesNotRetryTheBrokenBuild()
+	{
+		// Nothing the service is built from changed, so building again would only fail again
+		// and warn about a problem the startup notice already named.
+		var source = new Source("a") { FailNextBuild = new InvalidOperationException("startup") };
+		var holder = source.CreateHolderWithFallback(_ => new Built(-1));
+
+		var outcome = holder.Refresh();
+
+		Assert.Equal(ServiceRefreshOutcome.Unchanged, outcome);
+		Assert.Equal(-1, holder.Current.Generation);
+		Assert.Equal(1, source.BuildCount);
+	}
+
+	[Fact]
+	public void AfterAStartupFallback_ASaveThatChangesTheSettings_BuildsTheRealService()
+	{
+		var source = new Source("a") { FailNextBuild = new InvalidOperationException("startup") };
+		var holder = source.CreateHolderWithFallback(_ => new Built(-1));
+
+		source.Fingerprint = "b";
+		var outcome = holder.Refresh();
+
+		Assert.Equal(ServiceRefreshOutcome.Rebuilt, outcome);
+		Assert.Equal(2, holder.Current.Generation);
+	}
+
 	private sealed record Built(int Generation);
 
 	private sealed class Source
@@ -136,6 +204,9 @@ public class RebuildingServiceHolderTests
 
 		public RebuildingServiceHolder<Built> CreateHolder() =>
 			new(() => Fingerprint, Build, Failures.Add);
+
+		public RebuildingServiceHolder<Built> CreateHolderWithFallback(Func<Exception, Built> fallback) =>
+			new(() => Fingerprint, Build, Failures.Add, fallback);
 
 		private Built Build()
 		{
