@@ -18,6 +18,13 @@ namespace Mutation.Ui.Core;
 /// What the row's help button and screen reader say about it, for a shortcut whose label
 /// alone does not explain how it behaves. Null shows no help.
 /// </param>
+/// <param name="MainWindowOnly">
+/// True for a shortcut that works only while the main window has focus, such as the voice
+/// settings command (issue #478). It is not registered with Windows, but it still claims its
+/// chord, so <see cref="Registers"/> stays true for the clash checks: a global shortcut on the
+/// same chord would take the key press before the main window saw it. It is also checked
+/// against the main window's access keys, in <see cref="MainWindowAccessKeys"/>.
+/// </param>
 internal sealed record HotkeySpec(
 	string Label,
 	Func<Settings, string?> Getter,
@@ -25,7 +32,8 @@ internal sealed record HotkeySpec(
 	bool AllowEmpty,
 	string? Default = null,
 	bool Registers = true,
-	string? HelpText = null)
+	string? HelpText = null,
+	bool MainWindowOnly = false)
 {
 	/// <summary>
 	/// Whether this row's box also accepts SendKeys syntax, the way the same two values

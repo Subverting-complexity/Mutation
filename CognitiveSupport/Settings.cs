@@ -221,6 +221,15 @@ public class SpeechToTextSettings
 	[HotkeySetting]
 	public string? HoldToDictateWithLlmProcessingHotKey { get; set; } = DefaultHoldToDictateWithLlmProcessingHotKey;
 
+	// The voice settings command (issue #478): hold it in the main window, say what to change,
+	// and let go. It works only while the main window has focus, so it is not registered with
+	// Windows. Like the hold shortcuts, a settings file without the key gets the default, and
+	// a key the user cleared is saved as null, which turns the command off.
+	public const string DefaultVoiceSettingsCommandHotKey = "ALT+A";
+
+	[HotkeySetting(MainWindowOnly = true)]
+	public string? VoiceSettingsCommandHotKey { get; set; } = DefaultVoiceSettingsCommandHotKey;
+
 	// How long a hold recording keeps going after the keys are let go, so the last word is
 	// not cut off. 0 stops at the release.
 	public const int DefaultHoldReleaseDelayMilliseconds = 300;
@@ -363,6 +372,13 @@ public class LlmSettings
 	public int TimeoutSeconds { get; set; } = 60;
 	[SettingRange(0, 10)]
 	public int RetryCount { get; set; } = 3;
+
+	/// <summary>
+	/// The AI model the voice settings command uses to work out a change (issue #478). Null,
+	/// blank or a name no longer in <see cref="Models"/> means <see cref="DefaultModel"/>.
+	/// </summary>
+	[VoiceChoices(VoiceChoiceSource.ModelNames)]
+	public string? SettingsCommandModelName { get; set; }
 
 
 	public LlmSettings()

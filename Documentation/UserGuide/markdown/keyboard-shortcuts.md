@@ -12,8 +12,9 @@ call, and the shortcut still fires. Mutation's own window does not need to be
 open, in front, or even visible. It just sits quietly in the background and
 listens.
 
-There is one exception, and it is noted in the tables below: **Ctrl+Comma** opens
-Settings, and that one only works when Mutation's own window is in front.
+There are a few exceptions, and they are noted in the tables below: **Ctrl+Comma**
+opens Settings, and **Alt+A** changes settings by voice. Those only work when
+Mutation's own window is in front.
 
 Every default shortcut listed here can be changed. Nothing is fixed.
 
@@ -22,7 +23,7 @@ nothing extra — you will not start a second recording, or flip the mute back a
 forth, just because your fingers lingered. Let go and press again when you want it
 to happen a second time.
 
-The two **hold to dictate** shortcuts are different. They act both when you press
+The two **hold to dictate** shortcuts, and **Alt+A** for changing settings by voice, are different. They act both when you press
 them and when you let go: recording starts on the press and stops on the release.
 See [Holding a shortcut instead of pressing twice](dictation.md#holding-a-shortcut-instead-of-pressing-twice).
 
@@ -43,6 +44,18 @@ See [Holding a shortcut instead of pressing twice](dictation.md#holding-a-shortc
 | Record only while you hold the keys down, then turn it into text | **Alt+E** | [Dictation](dictation.md#holding-a-shortcut-instead-of-pressing-twice) |
 | Same, then send the text through your Auto-Run AI prompt | **Alt+U** | [Dictation](dictation.md#holding-a-shortcut-instead-of-pressing-twice) |
 | Send a key to the app you are in, after the text is delivered | None — set your own | [Dictation](dictation.md) |
+
+### Changing settings by voice
+
+| What it does | Default shortcut | More about it |
+|---|---|---|
+| Hold, say what to change in your settings, and let go (only when Mutation's window is in front) | **Alt+A** | [Changing settings by voice](voice-settings.md) |
+
+On the Hotkeys page this row is called **Voice settings command (main window only)**.
+Because it only works in Mutation's own window, other apps still get **Alt+A**. It
+cannot be the same as a button's access key in the main window (the letter you press
+with **Alt** to press that button, such as **Alt**, **R** for **Record**). If it is, a
+note under the row names the button. Clear the box to turn the command off.
 
 ### Screenshots and OCR
 
@@ -180,6 +193,9 @@ readers announce it straight away.
   **Ctrl+Shift+A** and the other as **Shift+Ctrl+A** is still caught. The check covers
   the whole page at once, so a shortcut at the top and a router mapping's "From" box at
   the bottom claiming the same keys are both flagged.
+- **The voice settings shortcut on a button's access key** — a note appears under
+  the row naming the button, for example **Also used by the main window's Record
+  button**. Pressing it would press that button too, so pick another letter.
 - **The same combination as one of your prompt shortcuts** — a note appears under
   the row naming the prompt, for example **Also used by the LLM prompt "Summarize"**.
   Prompt shortcuts are set in the prompt window rather than on this page, so there is

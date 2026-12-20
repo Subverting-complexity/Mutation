@@ -1,0 +1,80 @@
+# Changing settings by voice
+
+Instead of opening Settings and hunting for the right page, you can just say what you want. For example, "change my speech service to Deepgram and make the reading rate faster". Mutation works out which settings that means, shows you the changes, and changes nothing until you say yes.
+
+## How to use it
+
+1. Click anywhere in Mutation's main window, so it is the window in front.
+2. Hold down **Alt+A**.
+3. You hear the start beep. Say what you want to change.
+4. Let go of the keys. You hear the stop beep.
+
+The status line says "Working out the settings change you asked for..." while Mutation thinks it over. Then a window opens with the changes. Nothing has been changed yet.
+
+**Alt+A** works only while the main window is in front. It does nothing in other apps, and nothing while the Settings window, the prompt editor or another Mutation dialog is open. You can change the shortcut, or turn it off, on the **Hotkeys** page in Settings. See [Keyboard shortcuts](keyboard-shortcuts.md).
+
+It records like the hold to dictate shortcuts: the same beeps, the same speech service, and the same **Release delay** and **Minimum hold time**. A press that is too short records nothing. The recording is kept in your list of past recordings like any other, but its words are never pasted anywhere or put in the transcript box.
+
+One instruction can do several things at once. For example, "read aloud a bit louder, add a prompt called Shorten, and remove my Groq speech service".
+
+## Checking the changes
+
+The window lists each change on its own row. Each row has:
+
+- A tick box with the name of the setting. Every box starts ticked.
+- Where the setting lives, for example `TextToSpeechSettings.Rate`.
+- The **Current value** and the **New value**, side by side.
+
+The value boxes are read-only text boxes, so you can read long text line by line with your screen reader, and ZoomText follows the text cursor. When you move to a row, your screen reader reads the setting, both values and whether it is ticked.
+
+Untick any change you do not want. Then:
+
+- Press **Accept** (or **Enter**) to make the ticked changes. They take effect at once, with no restart. **Accept** has focus when the window opens.
+- Press **Reject** (or **Escape**) to change nothing.
+
+If you press **Accept** with every box unticked, nothing is changed, and Mutation tells you so: "No changes were ticked, so nothing was changed."
+
+Some changes need each other. For example, a new AI model and a prompt moved onto it. If you untick one and keep the other, Mutation changes nothing and tells you which one needs the other. Tick it again, or untick both.
+
+Anything Mutation could not do is listed as a **Not changed** row, with the reason, and has no tick box. If nothing at all can be changed, the window shows only those reasons and a **Close** button.
+
+## What can never be changed by voice
+
+Some settings are never sent to the AI model and can never be changed this way:
+
+- **API keys** (the long passwords that let Mutation use online services).
+- **Service addresses**, such as a speech service's web address or the OCR endpoint. A wrong address could send your key to a different company.
+- **The provider of a speech service you already have.** You can still add a new speech service by voice and choose its provider then.
+- **The size and position of the main window.**
+- **Values Mutation keeps for itself**, such as the number behind each prompt.
+
+If you ask for one of these, the window shows it as **Not changed** and says why.
+
+## Undoing a voice change
+
+Before it makes a voice change, Mutation saves a copy of all your settings. To go back:
+
+1. Open the menu with **Alt**, then **H**.
+2. Choose **Undo last voice settings change**.
+3. Read the question and choose **Undo**.
+
+This puts back *all* of your settings exactly as they were just before your last voice change. Anything you changed after it is undone too. That includes changes you made in the Settings window, and changes to your API keys. Mutation asks first and says this, so press **Cancel** if you want to keep your later changes.
+
+You can undo again to go back one more voice change. Mutation keeps the last 10. The menu item is greyed out when there is nothing to undo.
+
+## Choosing the AI model
+
+The voice command uses an AI model to work out what you meant. It starts on Mutation's default model. To pick another, open **Settings**, go to **AI assistance**, and choose one in **Settings command model**. If you later delete or rename that model, Mutation goes back to the default model.
+
+## When it does not work
+
+If the recording cannot be turned into text, or the AI model cannot be reached, you hear the failure beep and Mutation tells you what went wrong. The window of changes does not open, and nothing is changed. Try again in a moment.
+
+If you open the Settings window, or another Mutation dialog, while Mutation is still working out the change, you also hear the failure beep and nothing is changed. Close the dialog, then hold **Alt+A** and say it again. More help is in [Troubleshooting](troubleshooting.md#changing-settings-by-voice-does-nothing).
+
+## Where to next
+
+- [Keyboard shortcuts](keyboard-shortcuts.md) — change or turn off **Alt+A**.
+- [The Settings window](settings.md) — every setting you can also change by hand.
+- [Using AI prompts on your text](ai-prompts.md) — the AI models Mutation uses.
+- [Troubleshooting](troubleshooting.md) — when something does not work.

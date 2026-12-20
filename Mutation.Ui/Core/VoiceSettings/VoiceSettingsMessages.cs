@@ -109,5 +109,55 @@ internal static class VoiceSettingsMessages
 	public static string TempDirectoryRefused(string problem) =>
 		$"{problem} The temp directory was not changed.";
 
+	// The voice settings command itself (issue #478).
+
+	/// <summary>The title of every status line the voice settings command shows.</summary>
+	public const string StatusTitle = "Voice settings";
+
+	public const string WorkingOut = "Working out the settings change you asked for...";
+
+	public const string NoInstruction = "Nothing was heard in the recording, so nothing was changed.";
+
+	public const string NothingMatched = "Nothing in your request matched a setting Mutation can change by voice, so nothing was changed.";
+
+	public const string ReplyNotJson =
+		"The AI model did not answer in a form Mutation could read, even when asked again, so nothing was changed. Try the command again.";
+
+	public static string ModelFailed(string failure) =>
+		$"The AI model could not work out the change: {failure}. Nothing was changed.";
+
+	public const string Busy =
+		"Mutation is still busy with a recording or with the last voice settings command, so this one did not start.";
+
+	public const string DialogOpen =
+		"A Mutation dialog, such as Settings, was opened while the change was worked out, so nothing was changed. Close the dialog, then give the voice settings command again.";
+
+	public const string Applied =
+		"Your settings were changed. To put them back, open the menu and choose Undo last voice settings change.";
+
+	public const string Rejected = "You rejected the changes, so nothing was changed.";
+
+	public const string ClosedWithNothingToApply = "Nothing was changed.";
+
+	public const string UndoTitle = "Undo last voice settings change";
+
+	/// <summary>
+	/// The question asked before an undo. The backup is the whole settings file, so an undo
+	/// also takes back every change made since, in the Settings window or by voice, keys
+	/// included. The user must know that before they agree.
+	/// </summary>
+	public const string UndoQuestion =
+		"This puts all of your settings back to how they were just before your last voice settings change. "
+		+ "Any change you made after it is also undone, including changes made in the Settings window "
+		+ "and changes to your API keys. Do you want to undo it?";
+
+	public const string UndoConfirm = "Undo";
+
+	public const string UndoCancel = "Cancel";
+
+	public const string Undone = "Your settings are back to how they were before your last voice settings change.";
+
+	public const string UndoCancelled = "Nothing was undone.";
+
 	public static string Number(double value) => value.ToString("0.###", CultureInfo.InvariantCulture);
 }

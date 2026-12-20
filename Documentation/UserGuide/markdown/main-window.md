@@ -19,6 +19,7 @@ Top left is a single **Menu** button (the three-line "hamburger" icon). Press **
 | Item | What it does |
 |---|---|
 | **Settings** | Opens the Settings window. Same as pressing **Ctrl+Comma** from anywhere in Mutation. |
+| **Undo last voice settings change** | Puts all of your settings back to how they were just before your last change made by voice. It asks first, because anything you changed after that is undone too. Greyed out when there is nothing to undo. See [Changing settings by voice](voice-settings.md). |
 | **Debug** | A submenu with three "Simulate ... Crash" items, which exist so the developer can test error handling, and two items that open Mutation's log files: **Open Delivery and Hotkey Log** and **Open Error Log**. You only need these when you are reporting a problem. |
 
 See [The Settings window](settings.md) for what is inside Settings.
@@ -141,7 +142,7 @@ Each button in this card shows its current keyboard shortcut in small print unde
 | **OCR clipboard (L→R)** | The same, but reading strictly left to right and top to bottom. Use this when the normal order jumbles columns or tables. |
 | **Screenshot & OCR** | Grab part of the screen and read its text, in one step. |
 | **Screenshot & OCR (L→R)** | The same, in strict left-to-right, top-to-bottom order. |
-| **OCR documents** | Pick several PDFs or images and read them all into one result. A progress bar appears while it works, with a **Cancel OCR** button below it. |
+| **OCR documents** | Pick several PDFs or images and read them all into one result. Press **Alt**, then **N** to reach it from the keyboard. A progress bar appears while it works, with a **Cancel OCR** button below it. |
 | **OCR result** (text box) | Where the extracted text appears. |
 | **Download OCR result** | Saves that text to a document. Stays greyed out until there is something to save. |
 

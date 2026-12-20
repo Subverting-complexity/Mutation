@@ -61,6 +61,21 @@
 			</StackPanel>
 		</StackPanel>
 
+		<!-- The model the voice settings command uses (issue #478). The list is refilled when
+		     the box gets focus, so a model added or renamed below shows up in it. -->
+		<StackPanel Spacing="4">
+			<StackPanel Orientation="Horizontal" Spacing="6">
+				<TextBlock Text="Settings command model" VerticalAlignment="Center" Style="{StaticResource BodyStrongTextBlockStyle}" />
+				<controls:InfoHint Text="{StaticResource Help.Llm.SettingsCommandModel}" VerticalAlignment="Center" />
+			</StackPanel>
+			<ComboBox x:Name="CmbSettingsCommandModel"
+					  AutomationProperties.Name="Settings command model"
+					  AutomationProperties.HelpText="{StaticResource Help.Llm.SettingsCommandModel}"
+					  MinWidth="260"
+					  GotFocus="CmbSettingsCommandModel_GotFocus"
+					  SelectionChanged="CmbSettingsCommandModel_SelectionChanged" />
+		</StackPanel>
+
 		<StackPanel Spacing="8">
 			<TextBlock Text="Models" Style="{StaticResource BodyStrongTextBlockStyle}" />
 

@@ -58,6 +58,7 @@ After that, dip into whichever chapter covers the job you want to do.
 | [Using AI prompts on your text](ai-prompts.md) | Saving your own instructions like "fix the grammar" or "turn this into an email", giving each one a shortcut, and choosing which AI model runs it. |
 | [Automatic find-and-replace rules](transcript-formatting.md) | Teaching Mutation to fix the words it always gets wrong, and to strip out filler, automatically. |
 | [Timers](timers.md) | Reminders that play a sound every so often, such as every 45 minutes, and how to switch them on and off from the main window. |
+| [Changing settings by voice](voice-settings.md) | Holding **Alt+A** in the main window and saying what to change, checking the changes before they are made, undoing them, and what can never be changed this way. |
 
 ### Settings and reference
 

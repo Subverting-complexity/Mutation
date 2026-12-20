@@ -46,7 +46,7 @@
                 AutomationProperties.Name="Menu"
                 ToolTipService.ToolTip="Menu (Alt, H)">
                 <Button.Flyout>
-                    <MenuFlyout Placement="BottomEdgeAlignedLeft">
+                    <MenuFlyout Placement="BottomEdgeAlignedLeft" Opening="HamburgerMenu_Opening">
                         <MenuFlyoutItem
                             x:Name="SettingsMenuItem"
                             Text="Settings"
@@ -54,6 +54,19 @@
                             Click="SettingsMenuItem_Click">
                             <MenuFlyoutItem.Icon>
                                 <FontIcon Glyph="&#xE713;"/>
+                            </MenuFlyoutItem.Icon>
+                        </MenuFlyoutItem>
+                        <!-- Enabled only while there is a voice settings backup to restore;
+                             set each time the menu opens (issue #478). -->
+                        <MenuFlyoutItem
+                            x:Name="UndoVoiceSettingsMenuItem"
+                            Text="Undo last voice settings change"
+                            IsEnabled="False"
+                            Click="UndoVoiceSettingsMenuItem_Click"
+                            AutomationProperties.HelpText="Puts all of your settings back to how they were just before your last voice settings change. Changes you made after it are undone too."
+                            ToolTipService.ToolTip="Puts all of your settings back to how they were just before your last voice settings change">
+                            <MenuFlyoutItem.Icon>
+                                <FontIcon Glyph="&#xE7A7;"/>
                             </MenuFlyoutItem.Icon>
                         </MenuFlyoutItem>
                         <MenuFlyoutSeparator />
@@ -869,9 +882,9 @@
                                     HorizontalAlignment="Stretch"
                                     HorizontalContentAlignment="Stretch"
                                     Click="BtnOcrDocuments_Click"
-                                    AccessKey="R"
+                                    AccessKey="N"
                                     AutomationProperties.Name="OCR documents"
-                                    ToolTipService.ToolTip="Select documents and extract their text in a single batch">
+                                    ToolTipService.ToolTip="Select documents and extract their text in a single batch (Alt, N)">
                                     <Grid ColumnSpacing="12" VerticalAlignment="Stretch">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="32" />

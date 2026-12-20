@@ -55,6 +55,8 @@ public sealed partial class MainWindow : Window, IDisposable
 	// re-assert on the same COM endpoint.
 	private readonly Mutation.Ui.Core.MicrophoneLevelWriteCoordinator _micLevelWriteCoordinator;
 	private readonly TranscriptFormatter _transcriptFormatter;
+	// The voice settings command asks the model directly (issue #478).
+	private readonly ILlmService _llmService;
 	private readonly ITextToSpeechService _textToSpeech;
 	private readonly IWavFileSpeechExporter _wavFileSpeechExporter;
 	private readonly Settings _settings;
@@ -209,9 +211,11 @@ public sealed partial class MainWindow : Window, IDisposable
 		Settings settings,
 		Mutation.Ui.Core.AudioSessionManager audioSessionManager,
 		Mutation.Ui.Core.MicrophoneLevelWriteCoordinator micLevelWriteCoordinator,
-		Mutation.Ui.Services.FallbackNoticeTracker fallbackNotices)
+		Mutation.Ui.Services.FallbackNoticeTracker fallbackNotices,
+		ILlmService llmService)
 	{
 		_fallbackNotices = fallbackNotices;
+		_llmService = llmService;
 		_clipboard = clipboard;
 		_uiStateManager = uiStateManager;
 		_settingsManager = settingsManager;
@@ -235,6 +239,7 @@ public sealed partial class MainWindow : Window, IDisposable
         _muteToggleCoordinator = new Mutation.Ui.Core.MicrophoneMuteToggleCoordinator(_audioDeviceManager.ToggleMute);
         _audioSessionManager.StateChanged += AudioSessionManager_StateChanged;
         _audioSessionManager.TranscriptReady += AudioSessionManager_TranscriptReady;
+        _audioSessionManager.VoiceCommandTranscriptReady += AudioSessionManager_VoiceCommandTranscriptReady;
         _audioSessionManager.ErrorOccurred += AudioSessionManager_ErrorOccurred;
         _audioSessionManager.StatusMessage += AudioSessionManager_StatusMessage;
         _audioSessionManager.SelectedSessionChanged += AudioSessionManager_SelectedSessionChanged;
@@ -247,6 +252,9 @@ public sealed partial class MainWindow : Window, IDisposable
         if (Content is UIElement rootForKeys)
         {
             rootForKeys.KeyDown += RootContent_KeyDown;
+            // Preview, so the voice settings shortcut is seen before a focused control can
+            // take it (issue #478).
+            rootForKeys.PreviewKeyDown += RootContent_PreviewKeyDown;
         }
 
         _microphoneVisualization = new MicrophoneVisualizationController(
@@ -989,6 +997,7 @@ public sealed partial class MainWindow : Window, IDisposable
 		// No more polling of the hold-to-talk keys: a tick after this would act on a window
 		// that is going away. The close sequence stops any recording a hold left running.
 		DisposeHoldToTalk();
+		DisposeVoiceSettingsHold();
 
 		// The sequence persists everything before its first await; stopping a live
 		// recording only happens afterwards. See ApplicationCloseSequence for why the
@@ -1531,6 +1540,15 @@ public sealed partial class MainWindow : Window, IDisposable
 			// other. While the hold is still waiting for the microphone, its start goes ahead
 			// as a toggle recording instead, and this press has nothing more to do.
 			if (_holdToTalk is not null && await _holdToTalk.YieldToToggleAsync())
+			{
+				ShowStatus("Speech to Text", MicrophoneStillWaitingMessage, InfoBarSeverity.Informational);
+				return;
+			}
+
+			// The same for a voice settings command being held (issue #478). Its recording
+			// keeps its purpose, so if this press stops it, the transcript still goes to the
+			// voice command and is never pasted.
+			if (_voiceSettingsHold is not null && await _voiceSettingsHold.YieldToToggleAsync())
 			{
 				ShowStatus("Speech to Text", MicrophoneStillWaitingMessage, InfoBarSeverity.Informational);
 				return;
@@ -4234,6 +4252,7 @@ public sealed partial class MainWindow : Window, IDisposable
 		// is what lets an in-flight prompt run unwind rather than be abandoned.
 		_promptLlmOperation.Dispose();
 		DisposeHoldToTalk();
+		DisposeVoiceSettingsHold();
 		_shutdownCts.Dispose();
 		_statusDismissTimer?.Stop();
 	}

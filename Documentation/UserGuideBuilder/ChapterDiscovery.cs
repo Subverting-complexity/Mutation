@@ -28,6 +28,7 @@ public static class ChapterDiscovery
 		"ai-prompts",
 		"transcript-formatting",
 		"timers",
+		"voice-settings",
 		"keyboard-shortcuts",
 		"settings",
 		"accessibility",

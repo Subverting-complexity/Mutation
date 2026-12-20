@@ -72,6 +72,26 @@ example, **Alt+E** no longer opens the Edit menu.
 **Hold to dictate and run the AI prompt** a different combination, or press **Clear**
 to turn it off. Then press **Save**.
 
+### Changing settings by voice does nothing
+
+**What's happening.** **Alt+A** only works while Mutation's main window is in front, and
+not while the Settings window, the prompt editor or another Mutation dialog is open. It
+also does nothing while another recording is running, or while Mutation is still busy
+with your last voice change; you then hear the failure beep and a message saying it is
+busy.
+
+**What to do.** Click in the main window and try again. If it still does nothing, open
+**Settings**, go to **Hotkeys**, and check that **Voice settings command (main window
+only)** is not empty. See [Changing settings by voice](voice-settings.md).
+
+### Changing settings by voice says the AI model could not work it out
+
+**What's happening.** The AI model could not be reached, or it answered in a form
+Mutation could not read, even after being asked a second time. Nothing was changed.
+
+**What to do.** Try again in a moment. If it keeps happening, choose a different model in
+**Settings command model** on the **AI assistance** page in **Settings**.
+
 ### Dictation is slow, or fails with a timeout
 
 **What's happening.** Transcription happens over the internet, so a slow connection or

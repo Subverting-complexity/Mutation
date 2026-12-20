@@ -1,8 +1,11 @@
+using System;
 using System.Collections.ObjectModel;
+using System.Linq;
 using CognitiveSupport;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
+using Mutation.Ui.Core.VoiceSettings;
 using Mutation.Ui.Views.SettingsUi.Controls;
 
 namespace Mutation.Ui.Views.SettingsUi.Pages;
@@ -35,6 +38,47 @@ public sealed partial class LlmSettingsPage : UserControl
 				ModelEntries.Add(new LlmModelEntry(model));
 		}
 		finally { _suppressEvents = false; }
+
+		FillSettingsCommandModels();
+	}
+
+	/// <summary>
+	/// Fills the <b>Settings command model</b> box with the configured models and selects the
+	/// one the voice settings command will use (issue #478). A saved name that is no longer
+	/// configured shows the default model, because that is what the command falls back to.
+	/// The saved value is not changed here; only a choice the user makes changes it.
+	/// </summary>
+	private void FillSettingsCommandModels()
+	{
+		_suppressEvents = true;
+		try
+		{
+			var llm = _settings.LlmSettings ??= new LlmSettings();
+			var options = VoiceSettingsModelChoice.Options(llm);
+			string inUse = VoiceSettingsModelChoice.Resolve(llm);
+
+			CmbSettingsCommandModel.ItemsSource = options;
+			CmbSettingsCommandModel.SelectedItem = options.FirstOrDefault(o => string.Equals(o, inUse, StringComparison.Ordinal))
+				?? options.FirstOrDefault();
+		}
+		finally { _suppressEvents = false; }
+	}
+
+	private void CmbSettingsCommandModel_GotFocus(object sender, RoutedEventArgs e)
+	{
+		// Only when the names changed, so a screen reader is not sent a new list each time
+		// focus returns from the open drop-down.
+		var current = CmbSettingsCommandModel.ItemsSource as System.Collections.Generic.IReadOnlyList<string>;
+		var fresh = VoiceSettingsModelChoice.Options(_settings.LlmSettings);
+		if (current is null || !current.SequenceEqual(fresh, StringComparer.Ordinal))
+			FillSettingsCommandModels();
+	}
+
+	private void CmbSettingsCommandModel_SelectionChanged(object sender, SelectionChangedEventArgs e)
+	{
+		if (_suppressEvents) return;
+		if (CmbSettingsCommandModel.SelectedItem is not string name) return;
+		(_settings.LlmSettings ??= new LlmSettings()).SettingsCommandModelName = name;
 	}
 
 	private void BtnAddModel_Click(object sender, RoutedEventArgs e)

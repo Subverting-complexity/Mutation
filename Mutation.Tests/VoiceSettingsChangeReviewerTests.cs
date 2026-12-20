@@ -160,6 +160,36 @@ public class VoiceSettingsChangeReviewerTests
 	}
 
 	[Fact]
+	public void TheVoiceSettingsShortcut_CannotBeAMainWindowAccessKey()
+	{
+		// Alt+R presses the Record button in the main window, where this shortcut is pressed
+		// (issue #478).
+		var review = Review(Set("SpeechToTextSettings.VoiceSettingsCommandHotKey", "ALT+R"));
+
+		Assert.Empty(review.Accepted);
+		Assert.Equal(
+			"The shortcut for Voice settings command cannot be \"ALT+R\", because the main window's Record button already uses that shortcut.",
+			Assert.Single(review.Information));
+	}
+
+	[Fact]
+	public void TheVoiceSettingsShortcut_CanMoveToAFreeChord()
+	{
+		var review = Review(Set("SpeechToTextSettings.VoiceSettingsCommandHotKey", "ALT+W"));
+
+		Assert.Single(review.Accepted);
+		Assert.Equal("ALT+W", review.Candidate.SpeechToTextSettings!.VoiceSettingsCommandHotKey);
+	}
+
+	[Fact]
+	public void AGlobalShortcut_CannotTakeTheVoiceSettingsChord()
+	{
+		var review = Review(Set("TextToSpeechSettings.SpeakSelectionHotKey", "ALT+A"));
+
+		Assert.Contains("\"Voice settings command\" already uses that shortcut", Assert.Single(review.Information));
+	}
+
+	[Fact]
 	public void SwappingTwoShortcuts_InOneSet_IsAccepted()
 	{
 		string selection = _settings.TextToSpeechSettings!.SpeakSelectionHotKey!;

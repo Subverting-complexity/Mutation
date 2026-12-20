@@ -70,6 +70,7 @@ public class AudioSessionManager : IDisposable
     private SpeechSession? _playingSession;
     private SpeechSession? _selectedSession;
     private bool _currentRecordingUsesLlmProcessing;
+    private RecordingPurpose _currentRecordingPurpose = RecordingPurpose.Dictation;
 
     public ObservableCollection<SpeechSession> SessionHistory { get; } = new();
 
@@ -167,6 +168,13 @@ public class AudioSessionManager : IDisposable
     public event EventHandler<RecordingActivity>? StateChanged;
 
     public event EventHandler<TranscriptResult>? TranscriptReady;
+
+    /// <summary>
+    /// The transcript of a recording made for the voice settings command (issue #478). Raised
+    /// instead of <see cref="TranscriptReady"/>, so the instruction is never formatted, pasted
+    /// or shown as a transcript. The recording stays in the history like any other.
+    /// </summary>
+    public event EventHandler<string>? VoiceCommandTranscriptReady;
     public event EventHandler<string>? ErrorOccurred;
     public event EventHandler<string>? StatusMessage;
 
@@ -247,7 +255,13 @@ public class AudioSessionManager : IDisposable
         await PlaySelectedSessionAsync();
     }
 
-    public async Task StartStopRecordingAsync(ISpeechToTextService activeService, bool useLlmProcessing, string prompt, LlmSettings.LlmPrompt? llmPrompt = null, CancellationToken cancellationToken = default)
+    /// <param name="purpose">
+    /// What a recording this press starts is for. It is kept with the recording, so whichever
+    /// press stops it — the hold shortcut being let go, the toggle shortcut or the Record
+    /// button — its transcript goes where the start meant it to (issue #478). Ignored on a
+    /// press that stops or cancels.
+    /// </param>
+    public async Task StartStopRecordingAsync(ISpeechToTextService activeService, bool useLlmProcessing, string prompt, LlmSettings.LlmPrompt? llmPrompt = null, CancellationToken cancellationToken = default, RecordingPurpose purpose = RecordingPurpose.Dictation)
     {
         try
         {
@@ -300,6 +314,7 @@ public class AudioSessionManager : IDisposable
             if (press == DictationPressAction.StartRecording)
             {
                 _currentRecordingUsesLlmProcessing = useLlmProcessing;
+                _currentRecordingPurpose = purpose;
                 StopPlayback();
 
                 // Re-assert the pinned capture level right before recording so a level
@@ -339,6 +354,11 @@ public class AudioSessionManager : IDisposable
                 StateChanged?.Invoke(this, RecordingActivity.Transcribing);
 
                 bool cancelled = false;
+                // Read before the await, so a new recording started meanwhile cannot change
+                // where this one's transcript goes.
+                RecordingPurpose stoppingPurpose = _currentRecordingPurpose;
+                _currentRecordingPurpose = RecordingPurpose.Dictation;
+                bool nothingDelivered = false;
                 try
                 {
                     // The end beep is raised from inside the stop, not from here: it has to
@@ -350,7 +370,17 @@ public class AudioSessionManager : IDisposable
                         prompt,
                         cancellationToken,
                         onRecordingStopped: () => BeepPlayer.Play(BeepType.End));
-                    await ProcessTranscriptAsync(text, llmPrompt, cancellationToken);
+                    if (stoppingPurpose == RecordingPurpose.VoiceSettingsCommand)
+                    {
+                        // Nothing goes into the transcript box, so the "Transcribing..."
+                        // placeholder is cleared below, as a cancel clears it.
+                        nothingDelivered = true;
+                        VoiceCommandTranscriptReady?.Invoke(this, text);
+                    }
+                    else
+                    {
+                        await ProcessTranscriptAsync(text, llmPrompt, cancellationToken);
+                    }
                 }
                 catch (OperationCanceledException)
                 {
@@ -368,7 +398,7 @@ public class AudioSessionManager : IDisposable
                     // "Transcribing..." placeholder is cleared instead of left standing
                     // (issue #295). Still raised from the finally, and still exactly one
                     // state change, so the ordering guarantees above are untouched.
-                    StateChanged?.Invoke(this, cancelled ? RecordingActivity.Cancelled : RecordingActivity.Idle);
+                    StateChanged?.Invoke(this, cancelled || nothingDelivered ? RecordingActivity.Cancelled : RecordingActivity.Idle);
                 }
             }
         }
