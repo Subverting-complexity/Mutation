@@ -11,7 +11,21 @@ public static class RecordingUiPlanner
 	public const string TranscribingPlaceholder = "Transcribing...";
 	public const string ProcessingWithLlmPlaceholder = "Processing with LLM...";
 
-	public static RecordingUiPlan For(RecordingActivity activity) => activity switch
+	/// <param name="purpose">
+	/// What the recording is for. A voice settings command never writes to the transcript box
+	/// (issue #487): its transcript goes to the command, so the box keeps the user's last
+	/// dictation, edits included, and stays theirs to edit. The button and the status line
+	/// still say what is running, so a screen-reader user hears the same progress as before.
+	/// </param>
+	public static RecordingUiPlan For(RecordingActivity activity, RecordingPurpose purpose = RecordingPurpose.Dictation)
+	{
+		RecordingUiPlan plan = ForDictation(activity);
+		return purpose == RecordingPurpose.VoiceSettingsCommand
+			? plan with { TranscriptReadOnly = false, TranscriptText = null }
+			: plan;
+	}
+
+	private static RecordingUiPlan ForDictation(RecordingActivity activity) => activity switch
 	{
 		RecordingActivity.Recording => new RecordingUiPlan(
 			ButtonLabel: "Stop",

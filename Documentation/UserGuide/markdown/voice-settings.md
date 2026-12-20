@@ -13,7 +13,7 @@ The status line says "Working out the settings change you asked for..." while Mu
 
 **Alt+A** works only while the main window is in front. It does nothing in other apps, and nothing while the Settings window, the prompt editor or another Mutation dialog is open. You can change the shortcut, or turn it off, on the **Hotkeys** page in Settings. See [Keyboard shortcuts](keyboard-shortcuts.md).
 
-It records like the hold to dictate shortcuts: the same beeps, the same speech service, and the same **Release delay** and **Minimum hold time**. A press that is too short records nothing. The recording is kept in your list of past recordings like any other, but its words are never pasted anywhere or put in the transcript box.
+It records like the hold to dictate shortcuts: the same beeps, the same speech service, and the same **Release delay** and **Minimum hold time**. A press that is too short records nothing. The recording is kept in your list of past recordings like any other, but its words are never pasted anywhere or put in the transcript box. The transcript box keeps whatever was in it, including anything you typed. The **Record** button and the status line still tell you when Mutation is recording and transcribing.
 
 One instruction can do several things at once. For example, "read aloud a bit louder, add a prompt called Shorten, and remove my Groq speech service".
 

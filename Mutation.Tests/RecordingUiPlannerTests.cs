@@ -187,4 +187,65 @@ public class RecordingUiPlannerTests
 		// cleared box — so they count once between them.
 		Assert.Equal(labels.Count - 1, labels.Distinct().Count());
 	}
+
+	// ----- The voice settings command, added for issue #487.
+	//
+	// A voice command recording raised the same activities as a dictation, so the box was
+	// filled with "Recording..." and "Transcribing..." and then cleared when the command's
+	// transcript arrived. The user's last dictation, edits included, was gone.
+
+	[Theory]
+	[MemberData(nameof(AllActivities))]
+	public void VoiceCommand_NeverWritesToTheTranscriptBox(RecordingActivity activity)
+	{
+		var plan = RecordingUiPlanner.For(activity, RecordingPurpose.VoiceSettingsCommand);
+
+		Assert.Null(plan.TranscriptText);
+	}
+
+	[Theory]
+	[MemberData(nameof(AllActivities))]
+	public void VoiceCommand_LeavesTheTranscriptBoxEditable(RecordingActivity activity)
+	{
+		Assert.False(RecordingUiPlanner.For(activity, RecordingPurpose.VoiceSettingsCommand).TranscriptReadOnly);
+	}
+
+	// The screen reader still hears the progress, from the button rather than the box.
+	[Theory]
+	[MemberData(nameof(AllActivities))]
+	public void VoiceCommand_AnnouncesProgressOnTheButtonLikeADictation(RecordingActivity activity)
+	{
+		var dictation = RecordingUiPlanner.For(activity);
+		var voiceCommand = RecordingUiPlanner.For(activity, RecordingPurpose.VoiceSettingsCommand);
+
+		Assert.Equal(dictation.ButtonLabel, voiceCommand.ButtonLabel);
+		Assert.Equal(dictation.ButtonDescription, voiceCommand.ButtonDescription);
+		Assert.Equal(dictation.ButtonEnabled, voiceCommand.ButtonEnabled);
+		Assert.Equal(dictation.PlayStartBeep, voiceCommand.PlayStartBeep);
+	}
+
+	[Fact]
+	public void VoiceCommand_TranscribingStillSaysSoOnTheButton()
+	{
+		var plan = RecordingUiPlanner.For(RecordingActivity.Transcribing, RecordingPurpose.VoiceSettingsCommand);
+
+		Assert.Equal(RecordingUiPlanner.TranscribingPlaceholder, plan.ButtonLabel);
+		Assert.False(string.IsNullOrWhiteSpace(plan.ButtonDescription));
+	}
+
+	[Fact]
+	public void Dictation_IsTheDefaultPurpose()
+	{
+		Assert.Equal(
+			RecordingUiPlanner.For(RecordingActivity.Recording, RecordingPurpose.Dictation),
+			RecordingUiPlanner.For(RecordingActivity.Recording));
+	}
+
+	public static TheoryData<RecordingActivity> AllActivities()
+	{
+		var data = new TheoryData<RecordingActivity>();
+		foreach (var activity in Enum.GetValues<RecordingActivity>())
+			data.Add(activity);
+		return data;
+	}
 }
