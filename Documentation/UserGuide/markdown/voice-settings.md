@@ -13,7 +13,7 @@ The status line says "Working out the settings change you asked for..." while Mu
 
 **Alt+A** works only while the main window is in front. It does nothing in other apps, and nothing while the Settings window, the prompt editor or another Mutation dialog is open. You can change the shortcut, or turn it off, on the **Hotkeys** page in Settings. See [Keyboard shortcuts](keyboard-shortcuts.md).
 
-It records like the hold to dictate shortcuts: the same beeps, the same speech service, and the same **Release delay** and **Minimum hold time**. A press that is too short records nothing. The recording is kept in your list of past recordings like any other, but its words are never pasted anywhere or put in the transcript box.
+It records like the hold to dictate shortcuts: the same beeps, the same speech service, and the same **Release delay** and **Minimum hold time**. A press that is too short records nothing. The recording is kept in your list of past recordings like any other, but its words are never pasted anywhere or put in the transcript box. The transcript box keeps whatever was in it, including anything you typed. The **Record** button and the status line still tell you when Mutation is recording and transcribing.
 
 One instruction can do several things at once. For example, "read aloud a bit louder, add a prompt called Shorten, and remove my Groq speech service".
 
@@ -50,6 +50,10 @@ Some settings are never sent to the AI model and can never be changed this way:
 
 If you ask for one of these, the window shows it as **Not changed** and says why.
 
+Mutation also refuses a value the service could not use. For example, the temperature of an AI model (how much its answers vary) can go up to 2 for an OpenAI model, but only up to 1 for an Anthropic model. If you ask for 1.5 on an Anthropic model, or move a model with a temperature of 1.5 to Anthropic, the window shows it as **Not changed**.
+
+If you add a speech service by voice and do not say which provider it uses, Mutation starts it as OpenAI, just as adding one in Settings does. The window shows the provider on the new service's row, so you can untick it if that is not what you wanted.
+
 ## Undoing a voice change
 
 Before it makes a voice change, Mutation saves a copy of all your settings. To go back:
@@ -69,6 +73,8 @@ The voice command uses an AI model to work out what you meant. It starts on Muta
 ## When it does not work
 
 If the recording cannot be turned into text, or the AI model cannot be reached, you hear the failure beep and Mutation tells you what went wrong. The window of changes does not open, and nothing is changed. Try again in a moment.
+
+You can also try the same recording again. Pick it in your list of past recordings and press **Retry transcription**. Mutation turns it into text again and works out the change from it, just like the first time, and the window of changes opens. Its words are still never pasted or put in the transcript box. The status line says "Transcribing the voice settings command again from the selected recording. Its words are not pasted."
 
 If you open the Settings window, or another Mutation dialog, while Mutation is still working out the change, you also hear the failure beep and nothing is changed. Close the dialog, then hold **Alt+A** and say it again. More help is in [Troubleshooting](troubleshooting.md#changing-settings-by-voice-does-nothing).
 

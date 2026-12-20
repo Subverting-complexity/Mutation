@@ -164,8 +164,13 @@ public class AudioSessionManager : IDisposable
     /// event rather than read back off <see cref="IsRecording"/> by the handler: the
     /// handler runs on the UI thread via the dispatcher, so by then the recorder's flags
     /// may not have caught up, and a stop could be announced as a start (issue #271).
+    /// The recording's purpose travels with it for the same reason, so a voice settings
+    /// command recording leaves the transcript box alone (issue #487).
     /// </summary>
-    public event EventHandler<RecordingActivity>? StateChanged;
+    public event EventHandler<RecordingStateChange>? StateChanged;
+
+    private void RaiseStateChanged(RecordingActivity activity, RecordingPurpose purpose = RecordingPurpose.Dictation) =>
+        StateChanged?.Invoke(this, new RecordingStateChange(activity, purpose));
 
     public event EventHandler<TranscriptResult>? TranscriptReady;
 
@@ -263,6 +268,10 @@ public class AudioSessionManager : IDisposable
     /// </param>
     public async Task StartStopRecordingAsync(ISpeechToTextService activeService, bool useLlmProcessing, string prompt, LlmSettings.LlmPrompt? llmPrompt = null, CancellationToken cancellationToken = default, RecordingPurpose purpose = RecordingPurpose.Dictation)
     {
+        // The purpose of the recording this press starts or stops, for the state changes it
+        // raises, including the one from the failure path below. Dictation until the press
+        // is known to start or stop a recording.
+        RecordingPurpose statePurpose = RecordingPurpose.Dictation;
         try
         {
             // What this press means is decided in one place, by DictationPressPlanner, so
@@ -315,6 +324,7 @@ public class AudioSessionManager : IDisposable
             {
                 _currentRecordingUsesLlmProcessing = useLlmProcessing;
                 _currentRecordingPurpose = purpose;
+                statePurpose = purpose;
                 StopPlayback();
 
                 // Re-assert the pinned capture level right before recording so a level
@@ -336,28 +346,31 @@ public class AudioSessionManager : IDisposable
                 // started; announcing earlier would tell a screen-reader user
                 // the microphone is live while a lingering transcription still
                 // holds the recorder lock and audio is being lost.
-                var session = await _speechManager.StartRecordingAsync(_audioDeviceManager.MicrophoneDeviceIndex);
+                // The purpose goes into the recording's file name, so a Retry on it from the
+                // history, even after a restart, still knows it was a voice command (issue #486).
+                var session = await _speechManager.StartRecordingAsync(_audioDeviceManager.MicrophoneDeviceIndex, purpose: purpose);
                 StatusMessage?.Invoke(this, levelResult.Failed
                     ? "Listening — but the pinned microphone level could not be applied; recording at the current level."
                     : "Listening for audio...");
                 RefreshSessions(session);
-                StateChanged?.Invoke(this, RecordingActivity.Recording);
+                RaiseStateChanged(RecordingActivity.Recording, purpose);
             }
             else
             {
                 _currentRecordingUsesLlmProcessing = useLlmProcessing;
+                // Read before the await, so a new recording started meanwhile cannot change
+                // where this one's transcript goes.
+                RecordingPurpose stoppingPurpose = _currentRecordingPurpose;
+                _currentRecordingPurpose = RecordingPurpose.Dictation;
+                statePurpose = stoppingPurpose;
                 StopPlayback();
                 StatusMessage?.Invoke(this, "Transcribing your recording...");
                 // Transcribing, stated outright. The recorder has not been asked to stop
                 // yet, so a handler reading IsRecording here would see a live recording
                 // and greet a stop with the start beep and "Recording..." (issue #271).
-                StateChanged?.Invoke(this, RecordingActivity.Transcribing);
+                RaiseStateChanged(RecordingActivity.Transcribing, stoppingPurpose);
 
                 bool cancelled = false;
-                // Read before the await, so a new recording started meanwhile cannot change
-                // where this one's transcript goes.
-                RecordingPurpose stoppingPurpose = _currentRecordingPurpose;
-                _currentRecordingPurpose = RecordingPurpose.Dictation;
                 bool nothingDelivered = false;
                 try
                 {
@@ -372,8 +385,9 @@ public class AudioSessionManager : IDisposable
                         onRecordingStopped: () => BeepPlayer.Play(BeepType.End));
                     if (stoppingPurpose == RecordingPurpose.VoiceSettingsCommand)
                     {
-                        // Nothing goes into the transcript box, so the "Transcribing..."
-                        // placeholder is cleared below, as a cancel clears it.
+                        // Nothing goes into the transcript box. The state change below
+                        // carries the purpose, so the box keeps the user's own text rather
+                        // than being cleared as a cancel clears a placeholder (issue #487).
                         nothingDelivered = true;
                         VoiceCommandTranscriptReady?.Invoke(this, text);
                     }
@@ -398,7 +412,7 @@ public class AudioSessionManager : IDisposable
                     // "Transcribing..." placeholder is cleared instead of left standing
                     // (issue #295). Still raised from the finally, and still exactly one
                     // state change, so the ordering guarantees above are untouched.
-                    StateChanged?.Invoke(this, cancelled || nothingDelivered ? RecordingActivity.Cancelled : RecordingActivity.Idle);
+                    RaiseStateChanged(cancelled || nothingDelivered ? RecordingActivity.Cancelled : RecordingActivity.Idle, stoppingPurpose);
                 }
             }
         }
@@ -417,7 +431,7 @@ public class AudioSessionManager : IDisposable
             // there is no competing raise to race with and the recorder's own flags are
             // the best account of where the failure left things.
             ErrorOccurred?.Invoke(this, ex.Message);
-            StateChanged?.Invoke(this, CurrentActivity);
+            RaiseStateChanged(CurrentActivity, statePurpose);
         }
     }
 
@@ -447,24 +461,45 @@ public class AudioSessionManager : IDisposable
             return;
         }
 
-        if (SelectedSession == null)
+        // Captured once, so the recording transcribed and the purpose that decides where its
+        // transcript goes cannot come from two different selections.
+        SpeechSession? session = SelectedSession;
+        if (session == null)
         {
             StatusMessage?.Invoke(this, "No session available to retry.");
             return;
         }
 
+        // A recording made for the voice settings command is retried as that command, never
+        // as a dictation: its words are an instruction, and pasting them is the one thing the
+        // command promises not to do (issue #486).
+        RetryTranscriptionPlan plan = RetryTranscriptionPlanner.For(session);
         bool cancelled = false;
+        bool nothingDelivered = false;
         try
         {
             StopPlayback();
-            StatusMessage?.Invoke(this, "Transcribing your recording...");
-            StateChanged?.Invoke(this, RecordingActivity.Transcribing);
+            StatusMessage?.Invoke(this, plan.StartStatus);
+            RaiseStateChanged(RecordingActivity.Transcribing, plan.Purpose);
 
-            string text = await _speechManager.TranscribeExistingRecordingAsync(activeService, SelectedSession, prompt, cancellationToken);
-            // Retry doesn't apply LLM processing — pass raw text only so
-            // FinalizeTranscript applies rules-based formatting as usual.
-            TranscriptReady?.Invoke(this, new TranscriptResult(text));
-            StatusMessage?.Invoke(this, "Transcript refreshed from the selected session.");
+            string text = await _speechManager.TranscribeExistingRecordingAsync(activeService, session, prompt, cancellationToken);
+            if (plan.Purpose == RecordingPurpose.VoiceSettingsCommand)
+            {
+                // The same path as the first attempt: the command works out the change, checks
+                // it and asks in its confirmation window. It shows its own status from here,
+                // so nothing more is said on this side to talk over it.
+                nothingDelivered = true;
+                VoiceCommandTranscriptReady?.Invoke(this, text);
+            }
+            else
+            {
+                // Retry doesn't apply LLM processing — pass raw text only so
+                // FinalizeTranscript applies rules-based formatting as usual.
+                TranscriptReady?.Invoke(this, new TranscriptResult(text));
+            }
+
+            if (plan.FinishedStatus is string finished)
+                StatusMessage?.Invoke(this, finished);
         }
         catch (OperationCanceledException)
         {
@@ -477,7 +512,7 @@ public class AudioSessionManager : IDisposable
         }
         finally
         {
-            StateChanged?.Invoke(this, cancelled ? RecordingActivity.Cancelled : RecordingActivity.Idle);
+            RaiseStateChanged(cancelled || nothingDelivered ? RecordingActivity.Cancelled : RecordingActivity.Idle, plan.Purpose);
         }
     }
 
@@ -495,7 +530,7 @@ public class AudioSessionManager : IDisposable
         {
             StopPlayback();
             StatusMessage?.Invoke(this, $"Transcribing {file.Name}...");
-            StateChanged?.Invoke(this, RecordingActivity.Transcribing);
+            RaiseStateChanged(RecordingActivity.Transcribing);
 
             var session = await _speechManager.ImportUploadedAudioAsync(file.Path, cancellationToken);
             RefreshSessions(session);
@@ -515,7 +550,7 @@ public class AudioSessionManager : IDisposable
         }
         finally
         {
-            StateChanged?.Invoke(this, cancelled ? RecordingActivity.Cancelled : RecordingActivity.Idle);
+            RaiseStateChanged(cancelled ? RecordingActivity.Cancelled : RecordingActivity.Idle);
         }
     }
 
@@ -564,7 +599,7 @@ public class AudioSessionManager : IDisposable
                 // what to enable, and it has to be true by the time that question is put.
                 // Corrected by the finally in StartStopRecordingAsync, still the only place
                 // a terminal state comes from.
-                StateChanged?.Invoke(this, RecordingActivity.ProcessingWithLlm);
+                RaiseStateChanged(RecordingActivity.ProcessingWithLlm);
                 // Pass the rules-formatted text to the LLM
                 llmProcessedText = await _transcriptFormatter.ProcessWithLlmAsync(rulesFormattedText, llmPrompt.Content, modelName, requestOptions, run.Token);
             }
@@ -782,6 +817,11 @@ public class AudioSessionManager : IDisposable
         if (!IsRecording)
             return;
 
+        // The voice settings command's hold shortcut discards a short tap too, so the
+        // purpose decides whether there is a placeholder in the box to take back out.
+        RecordingPurpose discardedPurpose = _currentRecordingPurpose;
+        _currentRecordingPurpose = RecordingPurpose.Dictation;
+
         try
         {
             await _speechManager.DiscardRecordingAsync();
@@ -794,7 +834,8 @@ public class AudioSessionManager : IDisposable
         RefreshSessions();
         // Cancelled, not Idle, so the "Recording..." placeholder is taken back out of the
         // transcript box rather than left telling a screen reader the microphone is live.
-        StateChanged?.Invoke(this, RecordingActivity.Cancelled);
+        // A voice command put no placeholder there, so its box is left alone (issue #487).
+        RaiseStateChanged(RecordingActivity.Cancelled, discardedPurpose);
     }
 
     public async Task EnsureStoppedAsync()

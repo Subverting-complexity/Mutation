@@ -15,9 +15,19 @@ public class SpeechToTextManager : IDisposable
 {
 	private const string SessionFilePrefix = "session_";
 	private const string SessionTimestampFormat = "yyyy-MM-dd_HH-mm-ss";
+
+	/// <summary>
+	/// Added to the name of a recording made for the voice settings command. The purpose has
+	/// to outlive the app, because the recording stays in the history after a restart, and a
+	/// Retry that cannot tell it was a command would paste the instruction as a dictation
+	/// (issue #486). In the name rather than in a file beside it, so it is created, kept and
+	/// deleted with the recording and can never be left behind or point at the wrong one.
+	/// </summary>
+	internal const string VoiceCommandMarker = "_voice-command";
+
 	private static readonly TimeSpan SessionRetryDelay = TimeSpan.FromSeconds(1);
 	private static readonly Regex SessionFilePattern = new(
-			  "^session_(\\d{4}-\\d{2}-\\d{2}_\\d{2}-\\d{2}-\\d{2})\\.[A-Za-z0-9]+$",
+			  "^session_(\\d{4}-\\d{2}-\\d{2}_\\d{2}-\\d{2}-\\d{2})(" + VoiceCommandMarker + ")?\\.[A-Za-z0-9]+$",
 			  RegexOptions.Compiled | RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
 
 	private readonly Settings _settings;
@@ -188,11 +198,15 @@ public class SpeechToTextManager : IDisposable
 	/// Bounded wait for the recorder lock when starting a recording. A previous
 	/// transcription can hold the lock across its whole network call, so an
 	/// unbounded wait would leave the app claiming to listen while capturing
-	/// nothing. Tests inject a shorter value via <see cref="StartRecordingAsync(int, TimeSpan?)"/>.
+	/// nothing. Tests inject a shorter value via <see cref="StartRecordingAsync(int, TimeSpan?, RecordingPurpose)"/>.
 	/// </summary>
 	private static readonly TimeSpan DefaultStartRecordingLockTimeout = TimeSpan.FromSeconds(5);
 
-	public async Task<SpeechSession> StartRecordingAsync(int microphoneDeviceIndex, TimeSpan? lockTimeout = null)
+	/// <param name="purpose">
+	/// What the recording is for. Kept in its file name, so it is still known when the
+	/// recording is picked from the history after a restart (issue #486).
+	/// </param>
+	public async Task<SpeechSession> StartRecordingAsync(int microphoneDeviceIndex, TimeSpan? lockTimeout = null, RecordingPurpose purpose = RecordingPurpose.Dictation)
 	{
 		bool acquired = await _state.AudioRecorderLock
 			.WaitAsync(lockTimeout ?? DefaultStartRecordingLockTimeout)
@@ -212,7 +226,7 @@ public class SpeechToTextManager : IDisposable
 			// Create the session file only after winning the lock so a busy
 			// timeout leaves no orphaned empty session in the history.
 			EnsureSessionsDirectory();
-			string path = await CreateSessionFileAsync(".ogg").ConfigureAwait(false);
+			string path = await CreateSessionFileAsync(".ogg", purpose).ConfigureAwait(false);
 			if (!TryCreateSession(path, out var session))
 				throw new InvalidOperationException($"Generated session path '{Path.GetFileName(path)}' could not be parsed.");
 
@@ -509,7 +523,7 @@ public class SpeechToTextManager : IDisposable
 
 		await Task.Delay(SessionRetryDelay, token).ConfigureAwait(false);
 
-		string destinationPath = await CreateSessionFileAsync(sourceSession.Extension).ConfigureAwait(false);
+		string destinationPath = await CreateSessionFileAsync(sourceSession.Extension, sourceSession.Purpose).ConfigureAwait(false);
 		await CopyFileAsync(sourceSession.FilePath, destinationPath, token).ConfigureAwait(false);
 
 		if (!TryCreateSession(destinationPath, out var session))
@@ -603,17 +617,18 @@ public class SpeechToTextManager : IDisposable
 		Directory.CreateDirectory(SessionsDirectory);
 	}
 
-	private async Task<string> CreateSessionFileAsync(string extension)
+	private async Task<string> CreateSessionFileAsync(string extension, RecordingPurpose purpose = RecordingPurpose.Dictation)
 	{
 		if (string.IsNullOrWhiteSpace(extension))
 			throw new ArgumentException("Extension cannot be empty.", nameof(extension));
 
 		extension = NormalizeExtension(extension);
+		string marker = purpose == RecordingPurpose.VoiceSettingsCommand ? VoiceCommandMarker : string.Empty;
 
 		for (int attempt = 0; attempt < 3; attempt++)
 		{
 			string timestamp = DateTime.Now.ToString(SessionTimestampFormat, CultureInfo.InvariantCulture);
-			string fileName = $"{SessionFilePrefix}{timestamp}{extension}";
+			string fileName = $"{SessionFilePrefix}{timestamp}{marker}{extension}";
 			string path = Path.Combine(SessionsDirectory, fileName);
 
 			try
@@ -689,7 +704,13 @@ public class SpeechToTextManager : IDisposable
 		if (!DateTime.TryParseExact(timestampText, SessionTimestampFormat, CultureInfo.InvariantCulture, DateTimeStyles.None, out var timestamp))
 			return false;
 
-		session = new SpeechSession(filePath, timestamp);
+		// Only a name that carries the marker is a voice command. Every other recording,
+		// including one made before the marker existed, is a dictation.
+		RecordingPurpose purpose = match.Groups[2].Success
+			? RecordingPurpose.VoiceSettingsCommand
+			: RecordingPurpose.Dictation;
+
+		session = new SpeechSession(filePath, timestamp, purpose);
 		return true;
 	}
 

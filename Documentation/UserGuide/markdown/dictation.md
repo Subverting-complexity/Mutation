@@ -387,7 +387,9 @@ Mutation keeps your recent recordings so you can go back to them.
   turns into a chipmunk.
 - **Retry transcription** sends the selected recording off to be transcribed again.
   This is the useful one: if a transcript came back wrong, pick a different service
-  or add some terms to the Prompt box, then press Retry.
+  or add some terms to the Prompt box, then press Retry. A recording you made to
+  [change settings by voice](voice-settings.md) is not pasted when you retry it:
+  Mutation works out the settings change from it again instead.
 
 By default Mutation keeps the last **10** recordings, and quietly deletes the
 oldest ones beyond that. You can set this anywhere from 1 to 500 in **Settings**,

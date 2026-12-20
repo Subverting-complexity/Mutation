@@ -24,7 +24,29 @@ public static class SpeechToTextServiceFactory
 	private const int DefaultTimeoutSeconds = 10;
 
 	/// <exception cref="NotSupportedException">A service names a provider Mutation does not support.</exception>
-	public static IReadOnlyList<ISpeechToTextService> Create(Settings settings)
+	/// <exception cref="UriFormatException">A service's base domain is not a web address.</exception>
+	public static IReadOnlyList<ISpeechToTextService> Create(Settings settings) =>
+		Build(settings, onServiceFailed: null);
+
+	/// <summary>
+	/// Builds every service that can be built, and leaves out each one that throws instead of
+	/// failing the whole list (issue #480). Used at startup only, when there is no earlier list
+	/// to keep: one service with a broken saved value must not take the others down with it,
+	/// or stop Mutation from starting. A save still uses <see cref="Create"/>, so a broken
+	/// value there keeps the list that works and is reported.
+	/// </summary>
+	/// <param name="onServiceFailed">Told about each service that was left out, and why.</param>
+	public static IReadOnlyList<ISpeechToTextService> CreateSkippingFailures(
+		Settings settings,
+		Action<SpeechToTextServiceSettings, Exception> onServiceFailed)
+	{
+		ArgumentNullException.ThrowIfNull(onServiceFailed);
+		return Build(settings, onServiceFailed);
+	}
+
+	private static IReadOnlyList<ISpeechToTextService> Build(
+		Settings settings,
+		Action<SpeechToTextServiceSettings, Exception>? onServiceFailed)
 	{
 		ArgumentNullException.ThrowIfNull(settings);
 
@@ -32,41 +54,56 @@ public static class SpeechToTextServiceFactory
 		var sttSettings = settings.SpeechToTextSettings?.Services ?? Array.Empty<SpeechToTextServiceSettings>();
 		foreach (var serviceSettings in sttSettings)
 		{
-			switch (serviceSettings.Provider)
+			ISpeechToTextService? service;
+			try
 			{
-				case SpeechToTextProviders.OpenAi:
-				{
-					string apiKey = SpeechServiceApiKeys.Resolve(settings.ApiKeys?.OpenAiApiKey, serviceSettings.ApiKey);
-					if (string.IsNullOrEmpty(apiKey))
-						break;
-					services.Add(CreateWhisperSpeechToTextService(serviceSettings, apiKey));
-					break;
-				}
-				case SpeechToTextProviders.Deepgram:
-				{
-					// ClientFactory.CreateListenRESTClient throws on an empty key.
-					string apiKey = SpeechServiceApiKeys.Resolve(settings.ApiKeys?.DeepgramApiKey, serviceSettings.ApiKey);
-					if (string.IsNullOrEmpty(apiKey))
-						break;
-					services.Add(CreateDeepgramSpeechToTextService(serviceSettings, apiKey));
-					break;
-				}
-				case SpeechToTextProviders.Microsoft:
-				{
-					// Skipped for the same reason, rather than failing every transcription with a 401.
-					string apiKey = SpeechServiceApiKeys.Resolve(settings.ApiKeys?.MicrosoftApiKey, serviceSettings.ApiKey);
-					if (string.IsNullOrEmpty(apiKey))
-						break;
-					services.Add(CreateMicrosoftSpeechToTextService(serviceSettings, apiKey));
-					break;
-				}
-				default:
-					throw new NotSupportedException($"The SpeechToText service '{serviceSettings.Provider}' is not supported.");
+				service = CreateOne(settings, serviceSettings);
 			}
+			catch (Exception ex) when (onServiceFailed is { } report)
+			{
+				report(serviceSettings, ex);
+				continue;
+			}
+
+			if (service is not null)
+				services.Add(service);
 		}
 
 		// An array, as the main window's service list has always been bound to.
 		return services.ToArray();
+	}
+
+	// Null when the service has no usable key and is left out on purpose.
+	private static ISpeechToTextService? CreateOne(Settings settings, SpeechToTextServiceSettings serviceSettings)
+	{
+		switch (serviceSettings.Provider)
+		{
+			case SpeechToTextProviders.OpenAi:
+			{
+				string apiKey = SpeechServiceApiKeys.Resolve(settings.ApiKeys?.OpenAiApiKey, serviceSettings.ApiKey);
+				if (string.IsNullOrEmpty(apiKey))
+					return null;
+				return CreateWhisperSpeechToTextService(serviceSettings, apiKey);
+			}
+			case SpeechToTextProviders.Deepgram:
+			{
+				// ClientFactory.CreateListenRESTClient throws on an empty key.
+				string apiKey = SpeechServiceApiKeys.Resolve(settings.ApiKeys?.DeepgramApiKey, serviceSettings.ApiKey);
+				if (string.IsNullOrEmpty(apiKey))
+					return null;
+				return CreateDeepgramSpeechToTextService(serviceSettings, apiKey);
+			}
+			case SpeechToTextProviders.Microsoft:
+			{
+				// Skipped for the same reason, rather than failing every transcription with a 401.
+				string apiKey = SpeechServiceApiKeys.Resolve(settings.ApiKeys?.MicrosoftApiKey, serviceSettings.ApiKey);
+				if (string.IsNullOrEmpty(apiKey))
+					return null;
+				return CreateMicrosoftSpeechToTextService(serviceSettings, apiKey);
+			}
+			default:
+				throw new NotSupportedException($"The SpeechToText service '{serviceSettings.Provider}' is not supported.");
+		}
 	}
 
 	private static ISpeechToTextService CreateWhisperSpeechToTextService(SpeechToTextServiceSettings serviceSettings, string apiKey)

@@ -20,9 +20,17 @@ namespace CognitiveSupport;
 /// <para>
 /// When a rebuild throws, the old instance stays in use and the failure goes to
 /// <c>onBuildFailed</c>. The fingerprint is not advanced, so the next save tries again
-/// rather than staying silently on the old settings for good. The first build, in the
-/// constructor, is allowed to throw: there is no old instance to fall back on, and the
-/// caller decides what a startup failure means.
+/// rather than staying silently on the old settings for good.
+/// </para>
+/// <para>
+/// The first build, in the constructor, has no old instance to fall back on. Without a
+/// <c>startupFallback</c> it is allowed to throw, and the caller decides what that means.
+/// With one, a failed first build is not fatal (issue #480): the fallback's instance is used
+/// instead and the failure is kept in <see cref="StartupFailure"/> so the caller can tell the
+/// user. Before this, a value that a save had already refused (and kept on disk) stopped
+/// Mutation from starting at all. The fingerprint is taken all the same, so an unrelated
+/// save does not retry the same broken build and warn again, while a save that changes
+/// those settings builds the real service.
 /// </para>
 /// </summary>
 public sealed class RebuildingServiceHolder<T> where T : class
@@ -38,6 +46,22 @@ public sealed class RebuildingServiceHolder<T> where T : class
 	/// <param name="build">Builds a service from the current settings.</param>
 	/// <param name="onBuildFailed">Told about a rebuild that threw. Not called for the first build.</param>
 	public RebuildingServiceHolder(Func<string> fingerprint, Func<T> build, Action<Exception> onBuildFailed)
+		: this(fingerprint, build, onBuildFailed, startupFallback: null)
+	{
+	}
+
+	/// <param name="fingerprint">Text that changes whenever the settings the service is built from change.</param>
+	/// <param name="build">Builds a service from the current settings.</param>
+	/// <param name="onBuildFailed">Told about a rebuild that threw. Not called for the first build.</param>
+	/// <param name="startupFallback">
+	/// Given the exception when the first build throws, and returns the instance to use until a
+	/// later save builds the real one. Null lets the first build's exception propagate.
+	/// </param>
+	public RebuildingServiceHolder(
+		Func<string> fingerprint,
+		Func<T> build,
+		Action<Exception> onBuildFailed,
+		Func<Exception, T>? startupFallback)
 	{
 		_fingerprint = fingerprint ?? throw new ArgumentNullException(nameof(fingerprint));
 		_build = build ?? throw new ArgumentNullException(nameof(build));
@@ -45,8 +69,22 @@ public sealed class RebuildingServiceHolder<T> where T : class
 
 		// Taken before the build, so the fingerprint describes what the build actually read.
 		_builtFrom = _fingerprint();
-		_current = _build() ?? throw new InvalidOperationException("The service build returned no service.");
+		try
+		{
+			_current = BuildOrThrow();
+		}
+		catch (Exception ex) when (startupFallback is { } fallback)
+		{
+			StartupFailure = ex;
+			_current = fallback(ex) ?? throw new InvalidOperationException("The startup fallback returned no service.", ex);
+		}
 	}
+
+	/// <summary>
+	/// Why the first build failed and the startup fallback is in use; null when the first build
+	/// worked. Not cleared by a later rebuild: it describes how Mutation started.
+	/// </summary>
+	public Exception? StartupFailure { get; }
 
 	/// <summary>
 	/// The service built from the most recent settings that built cleanly. Read it once per
@@ -69,7 +107,7 @@ public sealed class RebuildingServiceHolder<T> where T : class
 			T rebuilt;
 			try
 			{
-				rebuilt = _build() ?? throw new InvalidOperationException("The service build returned no service.");
+				rebuilt = BuildOrThrow();
 			}
 			catch (Exception ex)
 			{
@@ -82,4 +120,7 @@ public sealed class RebuildingServiceHolder<T> where T : class
 			return ServiceRefreshOutcome.Rebuilt;
 		}
 	}
+
+	private T BuildOrThrow() =>
+		_build() ?? throw new InvalidOperationException("The service build returned no service.");
 }

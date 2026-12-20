@@ -236,6 +236,23 @@ internal sealed class VoiceSettingsChangeReviewer
 			fields.Add((field, value));
 		}
 
+		if (blank is SpeechToTextServiceSettings speechService && speechService.Provider == SpeechToTextProviders.None)
+		{
+			// The live refresh cannot build a service with no provider and fails until the
+			// next start (issue #483). A None the model asked for is refused; a provider it
+			// left out starts as OpenAi, as the Speech page's Add button does, and the row
+			// says so.
+			if (seen.Contains(nameof(SpeechToTextServiceSettings.Provider)))
+			{
+				problem = VoiceSettingsMessages.AddRefused(itemKind, VoiceSettingsMessages.SpeechServiceNeedsProvider);
+				return null;
+			}
+
+			var providerField = SettingDescriptor.Find(itemType, nameof(SpeechToTextServiceSettings.Provider))!;
+			speechService.Provider = SpeechToTextProviders.OpenAi;
+			fields.Add((providerField, SpeechToTextProviders.OpenAi));
+		}
+
 		var nameField = SettingDescriptor.NameOf(itemType);
 		string? itemName = nameField?.Property.GetValue(blank) as string;
 		if (nameField?.ItemName is { Required: true } && string.IsNullOrWhiteSpace(itemName))
@@ -388,6 +405,32 @@ internal sealed class VoiceSettingsChangeReviewer
 				return VoiceSettingsMessages.HotkeyClash(name, SettingValueDisplay.Of(value), other);
 		}
 
+		if (target.Owner is LlmModelConfig llmModel)
+			return CheckAnthropicTemperature(llmModel, descriptor, name);
+
+		return null;
+	}
+
+	/// <summary>
+	/// Anthropic refuses a temperature above 1, though the setting's range allows 2 for
+	/// OpenAI (issue #483). Checked on the model as the whole set leaves it, so a change of
+	/// provider that brings an existing high temperature to Anthropic is caught too. When the
+	/// same set writes both, both are refused and the model is left as it is.
+	/// </summary>
+	private static string? CheckAnthropicTemperature(LlmModelConfig model, SettingDescriptor descriptor, string name)
+	{
+		if (model.Provider != LlmProvider.Anthropic
+			|| model.CustomTemperature is not decimal temperature
+			|| temperature <= LlmModelConfig.AnthropicMaximumTemperature)
+			return null;
+
+		double maximum = (double)LlmModelConfig.AnthropicMaximumTemperature;
+		string shown = VoiceSettingsMessages.Number((double)temperature);
+
+		if (descriptor.Name == nameof(LlmModelConfig.CustomTemperature))
+			return VoiceSettingsMessages.AnthropicTemperatureTooHigh(name, shown, maximum);
+		if (descriptor.Name == nameof(LlmModelConfig.Provider))
+			return VoiceSettingsMessages.AnthropicProviderTemperatureTooHigh(name, shown, maximum);
 		return null;
 	}
 

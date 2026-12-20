@@ -10,6 +10,13 @@ public enum LlmProvider
 
 public class LlmModelConfig
 {
+	/// <summary>
+	/// The highest temperature Anthropic accepts. <see cref="CustomTemperature"/> allows up to
+	/// 2 because OpenAI does, and Anthropic refuses every request above this, so the voice
+	/// settings checks hold an Anthropic model to it (issue #483).
+	/// </summary>
+	public const decimal AnthropicMaximumTemperature = 1m;
+
 	[VoiceItemName("AI model", Required = true)]
 	public string Name { get; set; } = "";
 	public LlmProvider Provider { get; set; } = LlmProvider.OpenAI;

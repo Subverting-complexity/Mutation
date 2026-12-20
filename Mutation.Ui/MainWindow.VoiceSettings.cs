@@ -148,8 +148,17 @@ public sealed partial class MainWindow
 
 	private async Task RunVoiceSettingsCommandAsync(string transcript)
 	{
-		if (_voiceSettingsCommandRunning || _isClosing)
+		if (_isClosing)
 			return;
+
+		// The shortcut refuses a second command while one runs, but Retry on a voice command
+		// recording can still hand one over (issue #486). Said rather than dropped, so the
+		// user is not left waiting on a command that never started.
+		if (_voiceSettingsCommandRunning)
+		{
+			ReportVoiceSettingsFailure(VoiceSettingsMessages.Busy);
+			return;
+		}
 
 		_voiceSettingsCommandRunning = true;
 		try

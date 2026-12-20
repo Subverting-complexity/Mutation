@@ -269,6 +269,8 @@ public partial class App : Application
 			ocrMgr.InitializeWindow(_window);
 
 			var hkManager = _host.Services.GetRequiredService<HotkeyManager>();
+			// Read now, while the host is certainly there; the notice is shown further down.
+			var serviceStartupIssues = _host.Services.GetRequiredService<LiveServiceRefresher>().StartupIssues;
 
 			// Wired before anything that can put a dialog on screen and park this method.
 			// A WinUI ContentDialog does not disable its window, so the user can still
@@ -385,6 +387,13 @@ public partial class App : Application
 					"OK",
 					NoticeSeverity.Warning);
 			}
+
+			// A service whose saved settings it cannot be built from (a Base domain that is not
+			// a web address, say) used to stop Mutation starting at all, and a save can keep
+			// such a value. It now starts without that service, and says so here with a way
+			// straight to the page that fixes it (issue #480).
+			if (serviceStartupIssues.Count > 0 && _window is MainWindow serviceIssuesWindow)
+				await serviceIssuesWindow.ShowServiceStartupIssuesAsync(serviceStartupIssues);
 
 			if (hotkeyFailures.Count > 0 && _window is MainWindow mainWindow)
 				await mainWindow.ShowHotkeyBindingFailuresAsync(hotkeyFailures);

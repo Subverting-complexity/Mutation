@@ -740,13 +740,22 @@ services, the dictation (speech-to-text) services or OCR. A web address that is
 not a real web address is the usual cause, for example in a dictation service's
 **Base domain** box. Your settings are saved, but Mutation keeps that service
 working the way it did before. The main window tells you which service it is,
-with a message that starts "Your settings were saved, but". Put it right before
-you close Mutation: if the wrong value is still saved, Mutation shows an error
-the next time it starts and does not open.
+with a message that starts "Your settings were saved, but".
 
-**What to do.** Open **Settings** with **Ctrl+Comma** and check what you changed
-for that service. Fix it and press **Save** again. Mutation tries again every time
-you save.
+If you close Mutation with the wrong value still saved, Mutation still starts
+next time. It opens a message called **A Service Could Not Start** that names
+the service and says what is wrong with it. Everything else works as usual.
+Until you fix it:
+
+- A broken dictation service is left out of the list of speech services. If it
+  was the one you used, Mutation picks the first one in the list for now.
+- If the AI services or OCR are the problem, each time you use them Mutation
+  tells you they could not be started, and why.
+
+**What to do.** In the startup message, choose **Open Settings** to go straight
+to the right page. Or open **Settings** at any time with **Ctrl+Comma**. Check
+what you changed for that service, fix it, and press **Save**. The service
+starts working as soon as you save, with no restart.
 
 ### The temp directory box won't accept what I typed
 

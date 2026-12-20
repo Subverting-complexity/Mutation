@@ -3004,13 +3004,16 @@ public sealed partial class MainWindow : Window, IDisposable
     // recorder's flags. This handler is dispatched, so it runs after the raising code
     // has moved on: reading IsRecording here once let a stop be greeted with the start
     // beep and "Recording..." — the opposite of what the user had just done (#271).
-    private void AudioSessionManager_StateChanged(object? sender, RecordingActivity activity)
+    // The purpose comes with it, so a voice settings command recording leaves the
+    // transcript box and the user's text in it alone (#487).
+    private void AudioSessionManager_StateChanged(object? sender, RecordingStateChange change)
     {
         DispatcherQueue.TryEnqueue(() =>
         {
             UpdateRecordingActionAvailability();
 
-            var plan = RecordingUiPlanner.For(activity);
+            RecordingActivity activity = change.Activity;
+            var plan = RecordingUiPlanner.For(activity, change.Purpose);
             UpdateSpeechButtonVisuals(plan.ButtonLabel, GlyphFor(activity), plan.ButtonEnabled, plan.ButtonDescription);
             TxtRawTranscript.IsReadOnly = plan.TranscriptReadOnly;
             // Null means "leave whatever is in the box"; empty means "clear it", which is

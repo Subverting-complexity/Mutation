@@ -78,6 +78,55 @@ public class SpeechToTextServiceFactoryTests
 		Assert.Throws<NotSupportedException>(() => SpeechToTextServiceFactory.Create(settings));
 	}
 
+	[Fact]
+	public void SkippingFailures_LeavesOutOnlyTheBrokenService_AndSaysWhy()
+	{
+		// Issue #480: at startup one broken service must not take the others down with it.
+		var settings = SettingsWith(
+			keys: new ApiKeys { OpenAiApiKey = "sk-test" },
+			Service("Whisper", SpeechToTextProviders.OpenAi, baseDomain: "https://api.openai.com/"),
+			Service("Broken proxy", SpeechToTextProviders.OpenAi, baseDomain: "not a web address"),
+			Service("Mystery", SpeechToTextProviders.None),
+			Service("Proxy", SpeechToTextProviders.OpenAi, baseDomain: ""));
+		var failures = new List<(string Name, Exception Error)>();
+
+		var services = SpeechToTextServiceFactory.CreateSkippingFailures(
+			settings,
+			(service, ex) => failures.Add((service.Name ?? string.Empty, ex)));
+
+		Assert.Equal(["Whisper", "Proxy"], services.Select(s => s.ServiceName));
+		Assert.Equal(["Broken proxy", "Mystery"], failures.Select(f => f.Name));
+		Assert.IsType<UriFormatException>(failures[0].Error);
+		Assert.IsType<NotSupportedException>(failures[1].Error);
+	}
+
+	[Fact]
+	public void SkippingFailures_StillSkipsAServiceWithNoKey_WithoutReportingIt()
+	{
+		// A missing key has its own startup warning; it is not a broken setting.
+		var settings = SettingsWith(
+			keys: new ApiKeys { OpenAiApiKey = "sk-test" },
+			Service("Whisper", SpeechToTextProviders.OpenAi),
+			Service("Deepgram", SpeechToTextProviders.Deepgram));
+		var failures = new List<SpeechToTextServiceSettings>();
+
+		var services = SpeechToTextServiceFactory.CreateSkippingFailures(settings, (service, _) => failures.Add(service));
+
+		Assert.Equal(["Whisper"], services.Select(s => s.ServiceName));
+		Assert.Empty(failures);
+	}
+
+	[Fact]
+	public void Create_StillThrowsOnABrokenService()
+	{
+		// A save keeps the list that works rather than dropping the broken service.
+		var settings = SettingsWith(
+			keys: new ApiKeys { OpenAiApiKey = "sk-test" },
+			Service("Broken proxy", SpeechToTextProviders.OpenAi, baseDomain: "not a web address"));
+
+		Assert.Throws<UriFormatException>(() => SpeechToTextServiceFactory.Create(settings));
+	}
+
 	private static Settings SettingsWith(ApiKeys keys, params SpeechToTextServiceSettings[] services) => new()
 	{
 		ApiKeys = keys,
