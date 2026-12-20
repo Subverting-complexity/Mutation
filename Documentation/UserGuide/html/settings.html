@@ -137,6 +137,7 @@ footer{margin-top:3rem; padding-top:1rem; border-top:1px solid var(--rule); colo
 <li><a href="ai-prompts.html">Using AI prompts on your text</a></li>
 <li><a href="transcript-formatting.html">Automatic find-and-replace rules</a></li>
 <li><a href="timers.html">Timers</a></li>
+<li><a href="voice-settings.html">Changing settings by voice</a></li>
 <li><a href="keyboard-shortcuts.html">Keyboard shortcuts</a></li>
 <li><a href="settings.html" aria-current="page">The Settings window</a></li>
 <li><a href="accessibility.html">Screen reader and accessibility notes</a></li>
@@ -435,6 +436,10 @@ the key here is the one used.</p>
 <td>How many times to try again after a failed request. Retries help the very first request after a reboot succeed while the network warms up. Three by default.</td>
 </tr>
 <tr>
+<td>Settings command model</td>
+<td>The AI model used when you change settings by voice with <strong>Alt+A</strong>. Starts on the default model. If the model you pick is later deleted or renamed, the default model is used. See <a href="voice-settings.html">Changing settings by voice</a>.</td>
+</tr>
+<tr>
 <td>Models</td>
 <td>Your list of models. Each row has a name, a provider, an optional temperature, and a <strong>Reasoning levels</strong> button. Temperature controls how random the answers are. Leave it empty to use the provider's own setting.</td>
 </tr>
@@ -627,6 +632,9 @@ change works as soon as you save.</p>
 </tbody>
 </table>
 </div>
+<p>The <strong>Voice settings command (main window only)</strong> row is also on this page. It is
+<strong>Alt+A</strong> to start with, and it works only while the main window is in front. See
+<a href="voice-settings.html">Changing settings by voice</a>.</p>
 <h3 id="timers">Timers</h3>
 <p>Reminders that play a sound every so often. <strong>Add timer</strong> adds one. Each timer has a
 <strong>Name</strong>, an on/off switch, <strong>Hours</strong> and <strong>Minutes</strong> for how often it plays, a <strong>Sound

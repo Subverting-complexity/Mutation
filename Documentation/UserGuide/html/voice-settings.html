@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Changing settings by voice - Mutation User Guide</title>
+<meta name="generator" content="UserGuideBuilder" />
+<style>
+/*
+	userguide.css — styling for the generated Mutation user guide pages.
+
+	This file is embedded in UserGuideBuilder and inlined into every page at build
+	time, so the generated HTML has no external dependencies and opens straight
+	off disk. Edit it and rebuild; there is no separate stylesheet to deploy.
+
+	Built to stay readable for a screen-reader and ZoomText user: real focus
+	outlines, generous text size, high contrast in both themes, and a print
+	stylesheet that drops the navigation.
+*/
+
+:root{
+	color-scheme: light dark;
+	--bg:#ffffff; --fg:#1b1b1f; --muted:#5a5a66; --rule:#d9d9e0;
+	--accent:#0b5fa5; --accent-fg:#ffffff; --surface:#f5f5f8; --code:#f0f0f4;
+	--quote:#eef4fb; --quote-rule:#0b5fa5;
+}
+@media (prefers-color-scheme: dark){
+	:root{
+		--bg:#15151a; --fg:#eaeaf0; --muted:#a8a8b6; --rule:#3a3a45;
+		--accent:#6fb3ff; --accent-fg:#10131a; --surface:#1e1e26; --code:#22222c;
+		--quote:#1c2530; --quote-rule:#6fb3ff;
+	}
+}
+
+*{box-sizing:border-box}
+html{font-size:106%}
+body{
+	margin:0; background:var(--bg); color:var(--fg);
+	font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+	line-height:1.65;
+}
+
+.skip{
+	position:absolute; left:-9999px; top:0; padding:.6rem 1rem; z-index:10;
+	background:var(--accent); color:var(--accent-fg); font-weight:600;
+}
+.skip:focus{left:0}
+
+.layout{display:flex; align-items:flex-start; gap:2rem; max-width:1180px; margin:0 auto; padding:1.5rem}
+
+.sidebar{
+	flex:0 0 16rem; position:sticky; top:1.5rem;
+	background:var(--surface); border:1px solid var(--rule); border-radius:10px; padding:1rem 1.1rem;
+}
+.sidebar h2{font-size:1rem; margin:0 0 .6rem; text-transform:uppercase; letter-spacing:.04em; color:var(--muted)}
+.sidebar ol{list-style:none; margin:0; padding:0}
+.sidebar li{margin:.15rem 0}
+.sidebar a{display:block; padding:.3rem .45rem; border-radius:6px; text-decoration:none; color:var(--fg)}
+.sidebar a:hover{background:var(--bg); text-decoration:underline}
+.sidebar a[aria-current="page"]{background:var(--accent); color:var(--accent-fg); font-weight:600}
+
+main{flex:1 1 auto; min-width:0; max-width:52rem}
+
+h1{font-size:2.1rem; line-height:1.2; margin:.2rem 0 1rem; border-bottom:3px solid var(--accent); padding-bottom:.5rem}
+h2{font-size:1.5rem; margin:2.2rem 0 .7rem; border-bottom:1px solid var(--rule); padding-bottom:.3rem}
+h3{font-size:1.2rem; margin:1.7rem 0 .5rem}
+h4{font-size:1.05rem; margin:1.4rem 0 .4rem}
+p{margin:.7rem 0}
+
+a{color:var(--accent)}
+a:focus-visible,button:focus-visible,main:focus-visible{outline:3px solid var(--accent); outline-offset:2px}
+
+ul,ol{margin:.7rem 0; padding-left:1.6rem}
+li{margin:.3rem 0}
+
+code{background:var(--code); padding:.12em .38em; border-radius:4px; font-family:Consolas,"Cascadia Mono",monospace; font-size:.92em}
+pre{background:var(--code); border:1px solid var(--rule); border-radius:8px; padding:.9rem 1rem; overflow-x:auto}
+pre code{background:none; padding:0; font-size:.9em}
+
+blockquote{
+	margin:1rem 0; padding:.7rem 1rem; background:var(--quote);
+	border-left:5px solid var(--quote-rule); border-radius:0 8px 8px 0;
+}
+blockquote p{margin:.3rem 0}
+
+/*
+	The wrapper scrolls, not the table. Setting display:block on a table element
+	to make it scroll costs it the implicit table semantics in some screen
+	readers, so MarkdownRenderer.WrapTables puts each table in .table-wrap and
+	the table stays a table.
+*/
+.table-wrap{overflow-x:auto; margin:1rem 0}
+table{border-collapse:collapse; width:100%; min-width:26rem}
+th,td{border:1px solid var(--rule); padding:.5rem .65rem; vertical-align:top}
+th{background:var(--surface); font-weight:700; text-align:left}
+tbody tr:nth-child(even){background:var(--surface)}
+
+hr{border:none; border-top:1px solid var(--rule); margin:2rem 0}
+kbd{background:var(--surface); border:1px solid var(--rule); border-bottom-width:2px; border-radius:5px; padding:.1em .4em}
+
+footer{margin-top:3rem; padding-top:1rem; border-top:1px solid var(--rule); color:var(--muted); font-size:.9rem}
+
+@media (max-width:860px){
+	/*
+		align-items must go back to stretch when the layout stacks. Left at
+		flex-start, main sizes to its widest child instead of the viewport, so a
+		wide table drags the whole page sideways rather than scrolling inside
+		its own .table-wrap.
+	*/
+	.layout{flex-direction:column; align-items:stretch; padding:1rem}
+	.sidebar{position:static; flex:1 1 auto; width:100%}
+	main{max-width:none; width:100%; min-width:0}
+}
+
+@media print{
+	.sidebar,.skip{display:none}
+	body{background:#fff; color:#000}
+	.layout{display:block; max-width:none; padding:0}
+	a{color:#000}
+}
+
+</style>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the main content</a>
+<div class="layout">
+<nav class="sidebar" aria-label="User guide contents">
+<h2>Mutation User Guide</h2>
+<ol>
+<li><a href="index.html">The Mutation User Guide</a></li>
+<li><a href="getting-started.html">Getting started</a></li>
+<li><a href="main-window.html">A tour of the main window</a></li>
+<li><a href="microphone.html">Muting your microphone</a></li>
+<li><a href="dictation.html">Dictation: turning speech into text</a></li>
+<li><a href="screen-capture-and-ocr.html">Screenshots and reading text from images</a></li>
+<li><a href="read-aloud.html">Having text read aloud</a></li>
+<li><a href="ai-prompts.html">Using AI prompts on your text</a></li>
+<li><a href="transcript-formatting.html">Automatic find-and-replace rules</a></li>
+<li><a href="timers.html">Timers</a></li>
+<li><a href="voice-settings.html" aria-current="page">Changing settings by voice</a></li>
+<li><a href="keyboard-shortcuts.html">Keyboard shortcuts</a></li>
+<li><a href="settings.html">The Settings window</a></li>
+<li><a href="accessibility.html">Screen reader and accessibility notes</a></li>
+<li><a href="troubleshooting.html">Troubleshooting</a></li>
+</ol>
+</nav>
+
+<main id="content" tabindex="-1">
+<h1 id="changing-settings-by-voice">Changing settings by voice</h1>
+<p>Instead of opening Settings and hunting for the right page, you can just say what you want. For example, &quot;change my speech service to Deepgram and make the reading rate faster&quot;. Mutation works out which settings that means, shows you the changes, and changes nothing until you say yes.</p>
+<h2 id="how-to-use-it">How to use it</h2>
+<ol>
+<li>Click anywhere in Mutation's main window, so it is the window in front.</li>
+<li>Hold down <strong>Alt+A</strong>.</li>
+<li>You hear the start beep. Say what you want to change.</li>
+<li>Let go of the keys. You hear the stop beep.</li>
+</ol>
+<p>The status line says &quot;Working out the settings change you asked for...&quot; while Mutation thinks it over. Then a window opens with the changes. Nothing has been changed yet.</p>
+<p><strong>Alt+A</strong> works only while the main window is in front. It does nothing in other apps, and nothing while the Settings window, the prompt editor or another Mutation dialog is open. You can change the shortcut, or turn it off, on the <strong>Hotkeys</strong> page in Settings. See <a href="keyboard-shortcuts.html">Keyboard shortcuts</a>.</p>
+<p>It records like the hold to dictate shortcuts: the same beeps, the same speech service, and the same <strong>Release delay</strong> and <strong>Minimum hold time</strong>. A press that is too short records nothing. The recording is kept in your list of past recordings like any other, but its words are never pasted anywhere or put in the transcript box. The transcript box keeps whatever was in it, including anything you typed. The <strong>Record</strong> button and the status line still tell you when Mutation is recording and transcribing.</p>
+<p>One instruction can do several things at once. For example, &quot;read aloud a bit louder, add a prompt called Shorten, and remove my Groq speech service&quot;.</p>
+<h2 id="checking-the-changes">Checking the changes</h2>
+<p>The window lists each change on its own row, under the heading &quot;If you choose Apply changes, the ticked changes below are made&quot;. Each row has:</p>
+<ul>
+<li>A tick box with the name of the setting and, in brackets, the Settings page it is on. For example, <strong>Timeout seconds (AI assistance)</strong>. So two settings with the same name never sound the same. Every box starts ticked.</li>
+<li>Where to find the setting in the Settings window: the page, then the setting. For example, &quot;Text to Speech, Rate&quot;.</li>
+<li>The <strong>Current value</strong> and the <strong>New value</strong>, side by side.</li>
+</ul>
+<p>The value boxes are read-only text boxes, so you can read long text line by line with your screen reader, and ZoomText follows the text cursor. When you move to a row, your screen reader reads the setting, its page and both values. The tick box tells you whether it is ticked.</p>
+<p>When the window opens, the <strong>Apply changes</strong> button has focus. Your screen reader tells you what it will do, for example &quot;Applies 3 ticked changes. 1 part was not changed. Press Tab to review.&quot; If you unticked every box, it says &quot;No changes are ticked, so nothing will be changed.&quot;</p>
+<p>Untick any change you do not want. Then:</p>
+<ul>
+<li>Press <strong>Apply changes</strong> (or <strong>Enter</strong>) to make the ticked changes. They take effect at once, with no restart.</li>
+<li>Press <strong>Reject</strong> (or <strong>Escape</strong>) to change nothing.</li>
+</ul>
+<p>If you press <strong>Apply changes</strong> with every box unticked, nothing is changed, and Mutation tells you so: &quot;No changes were ticked, so nothing was changed.&quot;</p>
+<p>Some changes need each other. For example, a new AI model and a prompt moved onto it. If you untick one and keep the other, Mutation changes nothing and tells you which one needs the other. Tick it again, or untick both. The message goes away as soon as you change a tick.</p>
+<p>Anything Mutation could not do is listed under its own heading, &quot;These parts were not changed&quot;. Each of these rows is called <strong>Not changed</strong> and has no tick box. Move to its <strong>Reason</strong> box to hear why. If nothing at all can be changed, the heading says &quot;Nothing in your request can be changed&quot;, and the window shows only those reasons and a <strong>Close</strong> button. <strong>Close</strong> has focus and tells you the same thing.</p>
+<p>Once in a while, your settings change after Mutation checked what you said. Then <strong>Apply changes</strong> cannot work, and Mutation says &quot;Your settings changed after the voice command was checked, so nothing was changed. Try the command again.&quot; Only the <strong>Close</strong> button is left, and it has focus. Press <strong>Enter</strong> to close the window, then hold <strong>Alt+A</strong> and say it again.</p>
+<h2 id="what-can-never-be-changed-by-voice">What can never be changed by voice</h2>
+<p>Some settings are never sent to the AI model and can never be changed this way:</p>
+<ul>
+<li><strong>API keys</strong> (the long passwords that let Mutation use online services).</li>
+<li><strong>Service addresses</strong>, such as a speech service's web address or the OCR endpoint. A wrong address could send your key to a different company.</li>
+<li><strong>The provider of a speech service you already have.</strong> You can still add a new speech service by voice and choose its provider then.</li>
+<li><strong>The size and position of the main window.</strong></li>
+<li><strong>Values Mutation keeps for itself</strong>, such as the number behind each prompt.</li>
+</ul>
+<p>If you ask for one of these, the window shows it as <strong>Not changed</strong> and says why.</p>
+<p>Mutation also refuses a value the service could not use. For example, the temperature of an AI model (how much its answers vary) can go up to 2 for an OpenAI model, but only up to 1 for an Anthropic model. If you ask for 1.5 on an Anthropic model, or move a model with a temperature of 1.5 to Anthropic, the window shows it as <strong>Not changed</strong>.</p>
+<p>If you add a speech service by voice and do not say which provider it uses, Mutation starts it as OpenAI, just as adding one in Settings does. The window shows the provider on the new service's row, so you can untick it if that is not what you wanted.</p>
+<h2 id="undoing-a-voice-change">Undoing a voice change</h2>
+<p>Before it makes a voice change, Mutation saves a copy of all your settings. To go back:</p>
+<ol>
+<li>Open the menu with <strong>Alt</strong>, then <strong>H</strong>.</li>
+<li>Choose <strong>Undo last voice settings change</strong>.</li>
+<li>Read the question and choose <strong>Undo</strong>.</li>
+</ol>
+<p>This puts back <em>all</em> of your settings exactly as they were just before your last voice change. Anything you changed after it is undone too. That includes changes you made in the Settings window, and changes to your API keys. Mutation asks first and says this, so press <strong>Cancel</strong> if you want to keep your later changes.</p>
+<p>You can undo again to go back one more voice change. Mutation keeps the last 10. The menu item is greyed out when there is nothing to undo.</p>
+<h2 id="choosing-the-ai-model">Choosing the AI model</h2>
+<p>The voice command uses an AI model to work out what you meant. It starts on Mutation's default model. To pick another, open <strong>Settings</strong>, go to <strong>AI assistance</strong>, and choose one in <strong>Settings command model</strong>. If you later delete or rename that model, Mutation goes back to the default model.</p>
+<h2 id="when-it-does-not-work">When it does not work</h2>
+<p>If the recording cannot be turned into text, or the AI model cannot be reached, you hear the failure beep and Mutation tells you what went wrong. The window of changes does not open, and nothing is changed. Try again in a moment.</p>
+<p>You can also try the same recording again. Pick it in your list of past recordings and press <strong>Retry transcription</strong>. Mutation turns it into text again and works out the change from it, just like the first time, and the window of changes opens. Its words are still never pasted or put in the transcript box. The status line says &quot;Transcribing the voice settings command again from the selected recording. Its words are not pasted.&quot;</p>
+<p>If you open the Settings window, or another Mutation dialog, while Mutation is still working out the change, you also hear the failure beep and nothing is changed. Close the dialog, then hold <strong>Alt+A</strong> and say it again. More help is in <a href="troubleshooting.html#changing-settings-by-voice-does-nothing">Troubleshooting</a>.</p>
+<h2 id="where-to-next">Where to next</h2>
+<ul>
+<li><a href="keyboard-shortcuts.html">Keyboard shortcuts</a> — change or turn off <strong>Alt+A</strong>.</li>
+<li><a href="settings.html">The Settings window</a> — every setting you can also change by hand.</li>
+<li><a href="ai-prompts.html">Using AI prompts on your text</a> — the AI models Mutation uses.</li>
+<li><a href="troubleshooting.html">Troubleshooting</a> — when something does not work.</li>
+</ul>
+
+<footer>
+<p><a href="index.html">Back to the contents page</a></p>
+<p>The Markdown files are the source of truth &ndash; do not edit these HTML pages by hand.</p>
+</footer>
+</main>
+</div>
+</body>
+</html>

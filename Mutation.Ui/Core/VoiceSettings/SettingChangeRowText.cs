@@ -6,7 +6,8 @@ namespace Mutation.Ui.Core.VoiceSettings;
 
 /// <summary>
 /// The label and the two values one accepted change shows as a row in the confirmation
-/// window (issue #477): the value now on the left, the value after the change on the right.
+/// window (issue #477): the value now on the left, the value after the change on the right,
+/// and the Settings window page the setting is on (issue #490).
 /// <para>
 /// A list item is written one setting to a line, for example "Name: Shorten". Only the
 /// settings a voice command may read are written. A denied setting, such as a speech
@@ -25,7 +26,8 @@ internal static class SettingChangeRowText
 			Sentence(SettingDisplayName.Of(target)),
 			target.Path.ToString(),
 			SettingValueText.Of(target.CurrentValue),
-			SettingValueText.Of(newValue));
+			SettingValueText.Of(newValue),
+			SettingSectionName.Of(target));
 
 	/// <param name="item">The list item being removed, resolved against the current settings.</param>
 	public static AcceptedSettingChange ForRemove(ProposedSettingChange proposal, string summary, SettingTarget item) =>
@@ -33,7 +35,8 @@ internal static class SettingChangeRowText
 			Sentence(WithoutArticle(SettingDisplayName.Of(item))),
 			item.Path.ToString(),
 			ItemDetails(item.Descriptor.ItemType, item.CurrentValue),
-			ItemRemoved);
+			ItemRemoved,
+			SettingSectionName.Of(item));
 
 	/// <param name="fields">The settings the new item is given, in the order the AI model sent them.</param>
 	public static AcceptedSettingChange ForAdd(
@@ -50,7 +53,7 @@ internal static class SettingChangeRowText
 		string details = fields.Count == 0
 			? SettingValueText.Empty
 			: string.Join(Environment.NewLine, fields.Select(f => Line(f.Field, f.Value)));
-		return new(proposal, summary, label, list.Path.ToString(), NewItem, details);
+		return new(proposal, summary, label, list.Path.ToString(), NewItem, details, SettingSectionName.Of(list));
 	}
 
 	/// <summary>Every setting of the item a voice command may read, one to a line.</summary>

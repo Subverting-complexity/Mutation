@@ -39,6 +39,27 @@ public class VoiceConfirmationResultTextTests
 	}
 
 	[Fact]
+	public void Closing_after_the_settings_changed_meanwhile_says_so_as_a_warning()
+	{
+		var result = VoiceConfirmationResult.SettingsChangedMeanwhile;
+
+		Assert.Equal(VoiceSettingsMessages.StaleReview, VoiceConfirmationResultText.StatusFor(result));
+		Assert.DoesNotContain("rejected", VoiceConfirmationResultText.StatusFor(result), StringComparison.OrdinalIgnoreCase);
+		Assert.False(VoiceConfirmationResultText.IsSuccess(result));
+		Assert.True(VoiceConfirmationResultText.IsWarning(result));
+	}
+
+	[Theory]
+	[InlineData(nameof(VoiceConfirmationResult.Applied))]
+	[InlineData(nameof(VoiceConfirmationResult.Rejected))]
+	[InlineData(nameof(VoiceConfirmationResult.NothingTicked))]
+	[InlineData(nameof(VoiceConfirmationResult.NothingToApply))]
+	public void No_other_way_out_is_a_warning(string name)
+	{
+		Assert.False(VoiceConfirmationResultText.IsWarning(Enum.Parse<VoiceConfirmationResult>(name)));
+	}
+
+	[Fact]
 	public void The_undo_question_says_later_changes_and_API_keys_are_undone_too()
 	{
 		Assert.Contains("Settings window", VoiceSettingsMessages.UndoQuestion);

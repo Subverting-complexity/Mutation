@@ -132,7 +132,18 @@ public class VoiceSettingsApplierTests : IDisposable
 
 		Assert.False(outcome.Succeeded);
 		Assert.Equal(VoiceSettingsMessages.StaleReview, outcome.Problem);
+		Assert.True(outcome.IsStale);
 		Assert.Equal(2, _settings.SpeechToTextSettings.Services!.Length);
+	}
+
+	// The confirmation window offers only Close after a stale apply, so no other failure may
+	// be marked stale.
+	[Fact]
+	public void OnlyAStaleReview_IsMarkedStale()
+	{
+		Assert.False(VoiceSettingsOutcome.Failed(VoiceSettingsMessages.NothingToApply).IsStale);
+		Assert.False(VoiceSettingsOutcome.Done.IsStale);
+		Assert.True(VoiceSettingsOutcome.Stale().IsStale);
 	}
 
 	[Fact]

@@ -10,7 +10,8 @@
 
 	<!-- Every label is set from VoiceConfirmationText in the code-behind, so the words the
 	     window shows and the names a screen reader reads come from one place. The rows are
-	     built in code too, one group per proposed change (issue #477). -->
+	     built in code too, one group per proposed change (issue #477). The parts that will
+	     not be applied sit under their own heading, apart from the changes (issue #490). -->
 	<Grid Padding="24" RowSpacing="16" Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
 		<Grid.RowDefinitions>
 			<RowDefinition Height="*" />
@@ -35,11 +36,20 @@
 				         AcceptsReturn="True" />
 
 				<StackPanel x:Name="RowsPanel" Spacing="16" />
+
+				<TextBlock x:Name="TxtNotChangedHeading"
+				           Style="{StaticResource SubtitleTextBlockStyle}"
+				           TextWrapping="Wrap"
+				           Visibility="Collapsed"
+				           AutomationProperties.HeadingLevel="Level1" />
+
+				<StackPanel x:Name="InfoPanel" Spacing="16" />
 			</StackPanel>
 		</ScrollViewer>
 
-		<!-- Why Accept changed nothing, for example a ticked change that needs one the user
-		     unticked. The window stays open so the user can tick it again or reject. -->
+		<!-- Why Apply changes changed nothing, for example a ticked change that needs one the
+		     user unticked. The window stays open so the user can tick it again or reject. It
+		     clears as soon as a tick changes, so it never stays after it stops being true. -->
 		<TextBlock x:Name="TxtProblem"
 		           Grid.Row="1"
 		           TextWrapping="Wrap"
@@ -48,9 +58,9 @@
 		           AutomationProperties.LiveSetting="Assertive" />
 
 		<StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="12" HorizontalAlignment="Right">
-			<Button x:Name="BtnAccept"
+			<Button x:Name="BtnApply"
 			        Style="{StaticResource AccentButtonStyle}"
-			        Click="BtnAccept_Click" />
+			        Click="BtnApply_Click" />
 			<Button x:Name="BtnReject"
 			        Click="BtnReject_Click" />
 			<Button x:Name="BtnClose"

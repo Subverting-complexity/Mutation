@@ -197,7 +197,9 @@ public sealed partial class MainWindow
 			ShowStatus(
 				VoiceSettingsMessages.StatusTitle,
 				VoiceConfirmationResultText.StatusFor(closed),
-				VoiceConfirmationResultText.IsSuccess(closed) ? InfoBarSeverity.Success : InfoBarSeverity.Informational);
+				VoiceConfirmationResultText.IsSuccess(closed) ? InfoBarSeverity.Success
+					: VoiceConfirmationResultText.IsWarning(closed) ? InfoBarSeverity.Warning
+					: InfoBarSeverity.Informational);
 		}
 		catch (OperationCanceledException) when (_isClosing || _shutdownCts.IsCancellationRequested)
 		{

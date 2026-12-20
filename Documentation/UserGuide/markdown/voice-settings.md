@@ -19,24 +19,28 @@ One instruction can do several things at once. For example, "read aloud a bit lo
 
 ## Checking the changes
 
-The window lists each change on its own row. Each row has:
+The window lists each change on its own row, under the heading "If you choose Apply changes, the ticked changes below are made". Each row has:
 
-- A tick box with the name of the setting. Every box starts ticked.
-- Where the setting lives, for example `TextToSpeechSettings.Rate`.
+- A tick box with the name of the setting and, in brackets, the Settings page it is on. For example, **Timeout seconds (AI assistance)**. So two settings with the same name never sound the same. Every box starts ticked.
+- Where to find the setting in the Settings window: the page, then the setting. For example, "Text to Speech, Rate".
 - The **Current value** and the **New value**, side by side.
 
-The value boxes are read-only text boxes, so you can read long text line by line with your screen reader, and ZoomText follows the text cursor. When you move to a row, your screen reader reads the setting, both values and whether it is ticked.
+The value boxes are read-only text boxes, so you can read long text line by line with your screen reader, and ZoomText follows the text cursor. When you move to a row, your screen reader reads the setting, its page and both values. The tick box tells you whether it is ticked.
+
+When the window opens, the **Apply changes** button has focus. Your screen reader tells you what it will do, for example "Applies 3 ticked changes. 1 part was not changed. Press Tab to review." If you unticked every box, it says "No changes are ticked, so nothing will be changed."
 
 Untick any change you do not want. Then:
 
-- Press **Accept** (or **Enter**) to make the ticked changes. They take effect at once, with no restart. **Accept** has focus when the window opens.
+- Press **Apply changes** (or **Enter**) to make the ticked changes. They take effect at once, with no restart.
 - Press **Reject** (or **Escape**) to change nothing.
 
-If you press **Accept** with every box unticked, nothing is changed, and Mutation tells you so: "No changes were ticked, so nothing was changed."
+If you press **Apply changes** with every box unticked, nothing is changed, and Mutation tells you so: "No changes were ticked, so nothing was changed."
 
-Some changes need each other. For example, a new AI model and a prompt moved onto it. If you untick one and keep the other, Mutation changes nothing and tells you which one needs the other. Tick it again, or untick both.
+Some changes need each other. For example, a new AI model and a prompt moved onto it. If you untick one and keep the other, Mutation changes nothing and tells you which one needs the other. Tick it again, or untick both. The message goes away as soon as you change a tick.
 
-Anything Mutation could not do is listed as a **Not changed** row, with the reason, and has no tick box. If nothing at all can be changed, the window shows only those reasons and a **Close** button.
+Anything Mutation could not do is listed under its own heading, "These parts were not changed". Each of these rows is called **Not changed** and has no tick box. Move to its **Reason** box to hear why. If nothing at all can be changed, the heading says "Nothing in your request can be changed", and the window shows only those reasons and a **Close** button. **Close** has focus and tells you the same thing.
+
+Once in a while, your settings change after Mutation checked what you said. Then **Apply changes** cannot work, and Mutation says "Your settings changed after the voice command was checked, so nothing was changed. Try the command again." Only the **Close** button is left, and it has focus. Press **Enter** to close the window, then hold **Alt+A** and say it again.
 
 ## What can never be changed by voice
 

@@ -5,8 +5,8 @@ using Newtonsoft.Json.Linq;
 namespace Mutation.Tests;
 
 /// <summary>
-/// What each accepted change shows as a row of the confirmation window (issue #477): a
-/// label, the setting path, the value now on the left and the value after the change on the
+/// What each accepted change shows as a row of the confirmation window (issues #477 and
+/// #490): a label, the setting path, the Settings page it is on, the value now on the left and the value after the change on the
 /// right, with "New item" and "Item removed" for list items, and never a denied value.
 /// </summary>
 public class VoiceSettingsConfirmationRowTests
@@ -21,8 +21,31 @@ public class VoiceSettingsConfirmationRowTests
 
 		Assert.Equal("Rate", row.Label);
 		Assert.Equal("TextToSpeechSettings.Rate", row.Path);
+		Assert.Equal("Text to Speech", row.Section);
 		Assert.Equal("8", row.CurrentValue);
 		Assert.Equal("5", row.NewValue);
+	}
+
+	[Fact]
+	public void TwoTimeoutRows_OnDifferentPages_GetDifferentNames()
+	{
+		var ai = Single(Set("LlmSettings.TimeoutSeconds", 90));
+		var ocr = Single(Set("AzureComputerVisionSettings.TimeoutSeconds", 20));
+
+		Assert.Equal(ai.Label, ocr.Label);
+		Assert.Equal("Timeout seconds (AI assistance)", VoiceConfirmationText.RowLabel(ai));
+		Assert.Equal("Timeout seconds (Screen capture & OCR)", VoiceConfirmationText.RowLabel(ocr));
+		Assert.NotEqual(VoiceConfirmationText.RowName(ai), VoiceConfirmationText.RowName(ocr));
+	}
+
+	[Fact]
+	public void AnAddedOrRemovedItem_NamesThePageOfItsList()
+	{
+		var added = Single(new ProposedSettingChange(SettingOperation.Add, "LlmSettings.Prompts", new JObject { ["Name"] = "Proofread" }));
+		var removed = Single(new ProposedSettingChange(SettingOperation.Remove, "IntervalTimers[0]"));
+
+		Assert.Equal("AI assistance", added.Section);
+		Assert.Equal("Timers", removed.Section);
 	}
 
 	[Fact]
@@ -62,6 +85,7 @@ public class VoiceSettingsConfirmationRowTests
 		var row = Single(Set("SpeechToTextSettings.HoldToDictateHotKey", null));
 
 		Assert.Equal(SettingValueText.Empty, row.NewValue);
+		Assert.Equal("Hotkeys", row.Section);
 	}
 
 	[Fact]

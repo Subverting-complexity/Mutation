@@ -15,6 +15,16 @@ internal sealed record VoiceSettingsOutcome(bool Succeeded, string? Problem)
 	public static VoiceSettingsOutcome Done { get; } = new(true, null);
 
 	public static VoiceSettingsOutcome Failed(string problem) => new(false, problem);
+
+	/// <summary>
+	/// Nothing was applied because the settings changed after the voice command was checked
+	/// (issue #490). Marked, so the confirmation window can offer only Close without reading
+	/// the message text.
+	/// </summary>
+	public static VoiceSettingsOutcome Stale() => Failed(VoiceSettingsMessages.StaleReview) with { IsStale = true };
+
+	/// <summary>True when the settings changed after the voice command was checked. Applying again cannot work.</summary>
+	public bool IsStale { get; init; }
 }
 
 /// <summary>
@@ -72,7 +82,7 @@ internal sealed class VoiceSettingsApplier
 		var proposals = review.Accepted.Select(a => a.Proposal).ToList();
 		var current = _reviewer.Review(_live, new ProposedChangeSet(proposals, Array.Empty<string>()));
 		if (current.Accepted.Count != proposals.Count || current.Information.Count > 0)
-			return VoiceSettingsOutcome.Failed(VoiceSettingsMessages.StaleReview);
+			return VoiceSettingsOutcome.Stale();
 
 		var backup = _backups.TryCreate();
 		if (!backup.Succeeded)
