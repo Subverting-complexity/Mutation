@@ -69,17 +69,26 @@
                                 <FontIcon Glyph="&#xE720;"/>
                             </MenuFlyoutItem.Icon>
                         </MenuFlyoutItem>
-                        <!-- Enabled only while there is a voice settings backup to restore;
-                             set each time the menu opens (issue #478). -->
                         <MenuFlyoutItem
                             x:Name="UndoVoiceSettingsMenuItem"
                             Text="Undo last voice settings change"
-                            IsEnabled="False"
                             Click="UndoVoiceSettingsMenuItem_Click"
-                            AutomationProperties.HelpText="Puts all of your settings back to how they were just before your last voice settings change. Changes you made after it are undone too."
+                            AutomationProperties.HelpText="Puts all of your settings back to how they were just before your last voice settings change. Changes you made after it are undone too, but Mutation saves them first so Redo can bring them back."
                             ToolTipService.ToolTip="Puts all of your settings back to how they were just before your last voice settings change">
                             <MenuFlyoutItem.Icon>
                                 <FontIcon Glyph="&#xE7A7;"/>
+                            </MenuFlyoutItem.Icon>
+                        </MenuFlyoutItem>
+                        <!-- Always enabled, like Undo, so the arrow keys reach it; it says when
+                             there is nothing to redo (issue #492). -->
+                        <MenuFlyoutItem
+                            x:Name="RedoVoiceSettingsMenuItem"
+                            Text="Redo last voice settings undo"
+                            Click="RedoVoiceSettingsMenuItem_Click"
+                            AutomationProperties.HelpText="Puts your settings back to how they were just before your last voice settings undo, and applies them at once."
+                            ToolTipService.ToolTip="Puts your settings back to how they were just before your last voice settings undo">
+                            <MenuFlyoutItem.Icon>
+                                <FontIcon Glyph="&#xE7A6;"/>
                             </MenuFlyoutItem.Icon>
                         </MenuFlyoutItem>
                         <MenuFlyoutSeparator />

@@ -118,6 +118,9 @@ internal static class VoiceSettingsMessages
 	public static string UndoFailed(string reason) =>
 		$"The last voice settings change could not be undone: {reason}";
 
+	public static string RedoFailed(string reason) =>
+		$"The last voice settings undo could not be redone: {reason}";
+
 	public static string TempDirectoryRefused(string problem) =>
 		$"{problem} The temp directory was not changed.";
 
@@ -182,7 +185,8 @@ internal static class VoiceSettingsMessages
 	public const string UndoQuestion =
 		"This puts all of your settings back to how they were just before your last voice settings change. "
 		+ "Any change you made after it is also undone, including changes made in the Settings window "
-		+ "and changes to your API keys. Do you want to undo it?";
+		+ "and changes to your API keys. Mutation saves your current settings first, so you can put them back "
+		+ "with Redo last voice settings undo. Do you want to undo it?";
 
 	public const string UndoConfirm = "Undo";
 
@@ -191,6 +195,12 @@ internal static class VoiceSettingsMessages
 	public const string Undone = "Your settings are back to how they were before your last voice settings change.";
 
 	public const string UndoCancelled = "Nothing was undone.";
+
+	public const string RedoTitle = "Redo last voice settings undo";
+
+	public const string NothingToRedo = "There is no voice settings undo to redo.";
+
+	public const string Redone = "Your settings are back to how they were just before your last undo.";
 
 	public static string Number(double value) => value.ToString("0.###", CultureInfo.InvariantCulture);
 }

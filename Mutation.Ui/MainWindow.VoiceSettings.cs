@@ -35,6 +35,7 @@ public sealed partial class MainWindow
 	private DispatcherQueuePollTimer? _voiceSettingsHoldTimer;
 	private VoiceSettingsChangeReviewer? _voiceSettingsReviewer;
 	private SettingsBackupStore? _voiceSettingsBackups;
+	private SettingsBackupStore? _voiceSettingsRedoBackups;
 	private VoiceSettingsApplier? _voiceSettingsApplier;
 	private ILiveSettingChoices? _voiceSettingsLiveChoices;
 
@@ -82,10 +83,15 @@ public sealed partial class MainWindow
 	private SettingsBackupStore VoiceSettingsBackups =>
 		_voiceSettingsBackups ??= new SettingsBackupStore(_settingsManager.SettingsFilePath, TimeProvider.System);
 
+	// The copies saved just before each undo, in the same Backups folder (issue #492).
+	private SettingsBackupStore VoiceSettingsRedoBackups =>
+		_voiceSettingsRedoBackups ??= new SettingsBackupStore(
+			_settingsManager.SettingsFilePath, TimeProvider.System, SettingsBackupStore.BeforeUndoKind);
+
 	// The live-apply step is the one the Settings dialog runs after a save, so an accepted
 	// change takes effect at once (issue #475).
 	private VoiceSettingsApplier VoiceSettingsApplier =>
-		_voiceSettingsApplier ??= new VoiceSettingsApplier(_settings, _settingsManager, VoiceSettingsReviewer, VoiceSettingsBackups, ApplyLiveSettings);
+		_voiceSettingsApplier ??= new VoiceSettingsApplier(_settings, _settingsManager, VoiceSettingsReviewer, VoiceSettingsBackups, VoiceSettingsRedoBackups, ApplyLiveSettings);
 
 	/// <summary>
 	/// Listens for the voice settings shortcut, and for Escape, on the main window's own
@@ -427,29 +433,17 @@ public sealed partial class MainWindow
 			"Opening Changing settings by voice in your browser.");
 
 	/// <summary>
-	/// Names the voice settings shortcut on its menu item, and enables <b>Undo last voice
-	/// settings change</b> only when there is a backup to restore.
-	/// Checked each time the menu opens, because a backup can appear or go at any time.
+	/// Names the voice settings shortcut on its menu item. Undo and Redo stay enabled at all
+	/// times and say when there is nothing to do: a greyed-out menu item is skipped by the
+	/// arrow keys, so a screen reader user might never find it (issue #492).
 	/// </summary>
-	private void HamburgerMenu_Opening(object? sender, object e)
-	{
-		UpdateVoiceSettingsMenuItemText();
-
-		try
-		{
-			UndoVoiceSettingsMenuItem.IsEnabled = VoiceSettingsBackups.Newest() is not null;
-		}
-		catch (Exception ex)
-		{
-			ErrorLogger.LogError("Checking for a voice settings backup", ex);
-			UndoVoiceSettingsMenuItem.IsEnabled = false;
-		}
-	}
+	private void HamburgerMenu_Opening(object? sender, object e) => UpdateVoiceSettingsMenuItemText();
 
 	/// <summary>
 	/// Restores the newest voice settings backup, after asking. The backup is the whole
 	/// settings file, so the question says that every change made since is undone too,
-	/// including changes made in the Settings window and to API keys.
+	/// including changes made in the Settings window and to API keys, and that Redo can put
+	/// them back, because the current settings are saved first (issue #492).
 	/// </summary>
 	private async void UndoVoiceSettingsMenuItem_Click(object sender, RoutedEventArgs e)
 	{
@@ -493,6 +487,36 @@ public sealed partial class MainWindow
 		{
 			ErrorLogger.LogError("Undoing a voice settings change", ex);
 			ReportVoiceSettingsFailure(VoiceSettingsMessages.UndoFailed(ex.Message));
+		}
+	}
+
+	/// <summary>
+	/// Puts back the settings from just before the last undo, at once (issue #492). It asks no
+	/// question: the settings it replaces are saved first, so Undo can take a redo back.
+	/// </summary>
+	private void RedoVoiceSettingsMenuItem_Click(object sender, RoutedEventArgs e)
+	{
+		try
+		{
+			if (VoiceSettingsRedoBackups.Newest() is null)
+			{
+				ShowStatus(VoiceSettingsMessages.StatusTitle, VoiceSettingsMessages.NothingToRedo, InfoBarSeverity.Informational);
+				return;
+			}
+
+			var outcome = VoiceSettingsApplier.Redo();
+			if (outcome.Succeeded)
+			{
+				ShowStatus(VoiceSettingsMessages.StatusTitle, VoiceSettingsMessages.Redone, InfoBarSeverity.Success);
+				return;
+			}
+
+			ReportVoiceSettingsFailure(outcome.Problem ?? VoiceSettingsMessages.NothingToRedo);
+		}
+		catch (Exception ex)
+		{
+			ErrorLogger.LogError("Redoing a voice settings undo", ex);
+			ReportVoiceSettingsFailure(VoiceSettingsMessages.RedoFailed(ex.Message));
 		}
 	}
 

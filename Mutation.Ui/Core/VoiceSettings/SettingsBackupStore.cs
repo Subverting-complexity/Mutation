@@ -19,27 +19,43 @@ internal sealed record SettingsBackupResult(bool Succeeded, string? FilePath, st
 /// class never touches. That file only ever holds the state before the last save of any
 /// kind, so one later save from the Settings dialog would leave nothing to undo.
 /// </para>
+/// <para>
+/// A store made with a <c>kind</c> keeps its own set of copies in the same folder, named
+/// <c>Mutation-{kind}-{stamp}.json</c> (issue #492). The undo store, which has no kind, never
+/// sees them, because the text after <c>Mutation-</c> is then not a date. Each set keeps its
+/// own newest <see cref="KeepCount"/>.
+/// </para>
 /// </summary>
 internal sealed class SettingsBackupStore
 {
 	public const int KeepCount = 10;
 	public const string FolderName = "Backups";
 
+	/// <summary>
+	/// The kind of the copies saved just before an undo, which Redo puts back (issue #492).
+	/// </summary>
+	public const string BeforeUndoKind = "before-undo";
+
 	// Sorts the same way as text and as time, so the newest file is the last name.
 	private const string StampFormat = "yyyy-MM-dd_HH-mm-ss-fff";
 
 	private readonly string _settingsFilePath;
-	private readonly string _stem;
+	private readonly string _prefix;
 	private readonly string _extension;
 	private readonly TimeProvider _clock;
 
-	public SettingsBackupStore(string settingsFilePath, TimeProvider clock)
+	/// <param name="kind">
+	/// Null for the copies an applied voice change leaves, which Undo restores. Any other
+	/// value names a separate set, such as <see cref="BeforeUndoKind"/>.
+	/// </param>
+	public SettingsBackupStore(string settingsFilePath, TimeProvider clock, string? kind = null)
 	{
 		if (string.IsNullOrWhiteSpace(settingsFilePath))
 			throw new ArgumentException("A settings file path is needed.", nameof(settingsFilePath));
 
 		_settingsFilePath = Path.GetFullPath(settingsFilePath);
-		_stem = Path.GetFileNameWithoutExtension(_settingsFilePath);
+		string stem = Path.GetFileNameWithoutExtension(_settingsFilePath);
+		_prefix = string.IsNullOrWhiteSpace(kind) ? stem + "-" : $"{stem}-{kind}-";
 		_extension = Path.GetExtension(_settingsFilePath);
 		_clock = clock ?? throw new ArgumentNullException(nameof(clock));
 		BackupDirectory = Path.Combine(Path.GetDirectoryName(_settingsFilePath) ?? string.Empty, FolderName);
@@ -97,7 +113,7 @@ internal sealed class SettingsBackupStore
 
 		try
 		{
-			return Directory.EnumerateFiles(BackupDirectory, $"{_stem}-*{_extension}")
+			return Directory.EnumerateFiles(BackupDirectory, $"{_prefix}*{_extension}")
 				.Select(path => (Path: path, Ok: TryReadStamp(path, out DateTime stamp), Stamp: stamp))
 				.Where(entry => entry.Ok)
 				.OrderByDescending(entry => entry.Stamp)
@@ -126,6 +142,13 @@ internal sealed class SettingsBackupStore
 		}
 	}
 
+	/// <summary>Deletes every backup of this kind. Files of other kinds are left alone.</summary>
+	public void ClearAll()
+	{
+		foreach (string backup in List())
+			TryDelete(backup);
+	}
+
 	private void Prune()
 	{
 		foreach (string old in List().Skip(KeepCount))
@@ -133,17 +156,16 @@ internal sealed class SettingsBackupStore
 	}
 
 	private string PathFor(DateTime stamp) =>
-		Path.Combine(BackupDirectory, $"{_stem}-{stamp.ToString(StampFormat, CultureInfo.InvariantCulture)}{_extension}");
+		Path.Combine(BackupDirectory, $"{_prefix}{stamp.ToString(StampFormat, CultureInfo.InvariantCulture)}{_extension}");
 
 	private bool TryReadStamp(string path, out DateTime stamp)
 	{
 		stamp = default;
 		string name = Path.GetFileNameWithoutExtension(path);
-		string prefix = _stem + "-";
-		if (!name.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+		if (!name.StartsWith(_prefix, StringComparison.OrdinalIgnoreCase))
 			return false;
 
-		return DateTime.TryParseExact(name[prefix.Length..], StampFormat, CultureInfo.InvariantCulture,
+		return DateTime.TryParseExact(name[_prefix.Length..], StampFormat, CultureInfo.InvariantCulture,
 			DateTimeStyles.None, out stamp);
 	}
 

@@ -66,4 +66,12 @@ public class VoiceConfirmationResultTextTests
 		Assert.Contains("API keys", VoiceSettingsMessages.UndoQuestion);
 		Assert.Contains("after it is also undone", VoiceSettingsMessages.UndoQuestion);
 	}
+
+	// Issue #492: the question says the later changes are saved first and how to get them back.
+	[Fact]
+	public void The_undo_question_says_Redo_brings_the_later_changes_back()
+	{
+		Assert.Contains("saves your current settings first", VoiceSettingsMessages.UndoQuestion);
+		Assert.Contains(VoiceSettingsMessages.RedoTitle, VoiceSettingsMessages.UndoQuestion);
+	}
 }

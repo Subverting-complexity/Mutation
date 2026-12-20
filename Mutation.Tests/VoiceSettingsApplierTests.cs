@@ -7,7 +7,8 @@ namespace Mutation.Tests;
 /// <summary>
 /// Applying accepted voice changes and undoing them (issue #476): one dated backup per
 /// applied set, only the newest ten kept, nothing applied when the backup cannot be written,
-/// and undo putting the settings back exactly as they were.
+/// and undo putting the settings back exactly as they were. Undo saves the settings it
+/// replaces first, and Redo puts them back (issue #492).
 /// </summary>
 public class VoiceSettingsApplierTests : IDisposable
 {
@@ -17,6 +18,7 @@ public class VoiceSettingsApplierTests : IDisposable
 	private readonly Settings _settings = VoiceSettingsTestData.Create();
 	private readonly FakeVoiceSettingsManager _manager;
 	private readonly SettingsBackupStore _backups;
+	private readonly SettingsBackupStore _redoBackups;
 	private int _liveApplies;
 
 	public VoiceSettingsApplierTests()
@@ -24,6 +26,7 @@ public class VoiceSettingsApplierTests : IDisposable
 		_manager = new FakeVoiceSettingsManager(_file.FilePath);
 		File.WriteAllText(_file.FilePath, VoiceSettingsTestData.Serialize(_settings));
 		_backups = new SettingsBackupStore(_file.FilePath, _clock);
+		_redoBackups = new SettingsBackupStore(_file.FilePath, _clock, SettingsBackupStore.BeforeUndoKind);
 	}
 
 	public void Dispose() => _file.Dispose();
@@ -203,8 +206,212 @@ public class VoiceSettingsApplierTests : IDisposable
 		Assert.Equal(0, _liveApplies);
 	}
 
+	[Fact]
+	public void Undo_LeavesOneBeforeUndoCopy_HoldingTheSettingsItReplaced()
+	{
+		var applier = Applier();
+		applier.Apply(Review(Rate(5)));
+		_clock.Advance(TimeSpan.FromSeconds(1));
+		string beforeUndo = File.ReadAllText(_file.FilePath);
+
+		Assert.True(applier.Undo().Succeeded);
+
+		string copy = Assert.Single(Directory.GetFiles(_backups.BackupDirectory));
+		Assert.Equal("Mutation-before-undo-2026-12-19_15-30-01-000.json", Path.GetFileName(copy));
+		Assert.Equal(beforeUndo, File.ReadAllText(copy));
+	}
+
+	[Fact]
+	public void TheUndoStore_IgnoresBeforeUndoCopies_AndTheRedoStoreIgnoresUndoBackups()
+	{
+		Directory.CreateDirectory(_backups.BackupDirectory);
+		File.WriteAllText(Path.Combine(_backups.BackupDirectory, "Mutation-before-undo-2026-12-19_15-30-00-000.json"), "{}");
+		File.WriteAllText(Path.Combine(_backups.BackupDirectory, "Mutation-2026-12-19_15-29-00-000.json"), "{}");
+
+		Assert.Equal("Mutation-2026-12-19_15-29-00-000.json", Path.GetFileName(Assert.Single(_backups.List())));
+		Assert.Equal("Mutation-before-undo-2026-12-19_15-30-00-000.json", Path.GetFileName(Assert.Single(_redoBackups.List())));
+	}
+
+	[Fact]
+	public void Undo_TwiceInARow_StillGoesBackTwoVoiceChanges_WithTheBeforeUndoCopiesInTheSameFolder()
+	{
+		var applier = Applier();
+		applier.Apply(Review(Rate(5)));
+		_clock.Advance(TimeSpan.FromSeconds(1));
+		applier.Apply(Review(Rate(6)));
+		_clock.Advance(TimeSpan.FromSeconds(1));
+
+		Assert.True(applier.Undo().Succeeded);
+		Assert.Equal(5, _settings.TextToSpeechSettings!.Rate);
+		Assert.True(applier.Undo().Succeeded);
+		Assert.Equal(8, _settings.TextToSpeechSettings.Rate);
+
+		Assert.Empty(_backups.List());
+		Assert.Equal(2, _redoBackups.List().Count);
+	}
+
+	[Fact]
+	public void Redo_PutsBackTheSettingsFromJustBeforeTheUndo_KeysIncluded()
+	{
+		var applier = Applier();
+		applier.Apply(Review(Rate(5)));
+		// A change made afterwards in the Settings window, which the undo also takes back.
+		_settings.ApiKeys!.OpenAiApiKey = "sk-typed-in-later";
+		_manager.SaveSettingsToFile(_settings);
+		string beforeUndo = VoiceSettingsTestData.Serialize(_settings);
+
+		applier.Undo();
+		Assert.Equal(VoiceSettingsTestData.OpenAiKey, _settings.ApiKeys.OpenAiApiKey);
+
+		var outcome = applier.Redo();
+
+		Assert.True(outcome.Succeeded);
+		Assert.Equal("sk-typed-in-later", _settings.ApiKeys.OpenAiApiKey);
+		Assert.Equal(5, _settings.TextToSpeechSettings!.Rate);
+		Assert.Equal(beforeUndo, VoiceSettingsTestData.Serialize(_settings));
+		Assert.Equal(beforeUndo, File.ReadAllText(_file.FilePath));
+		Assert.Equal(3, _liveApplies);
+		Assert.Empty(_redoBackups.List());
+	}
+
+	[Fact]
+	public void Redo_CanBeTakenBackByUndo()
+	{
+		var applier = Applier();
+		applier.Apply(Review(Rate(5)));
+		_clock.Advance(TimeSpan.FromSeconds(1));
+		applier.Undo();
+		_clock.Advance(TimeSpan.FromSeconds(1));
+		applier.Redo();
+		Assert.Equal(5, _settings.TextToSpeechSettings!.Rate);
+
+		_clock.Advance(TimeSpan.FromSeconds(1));
+		Assert.True(applier.Undo().Succeeded);
+
+		Assert.Equal(8, _settings.TextToSpeechSettings.Rate);
+	}
+
+	[Fact]
+	public void Redo_AfterTwoUndos_GoesForwardOneStepAtATime()
+	{
+		var applier = Applier();
+		applier.Apply(Review(Rate(5)));
+		_clock.Advance(TimeSpan.FromSeconds(1));
+		applier.Apply(Review(Rate(6)));
+		_clock.Advance(TimeSpan.FromSeconds(1));
+		applier.Undo();
+		_clock.Advance(TimeSpan.FromSeconds(1));
+		applier.Undo();
+		_clock.Advance(TimeSpan.FromSeconds(1));
+
+		Assert.True(applier.Redo().Succeeded);
+		Assert.Equal(5, _settings.TextToSpeechSettings!.Rate);
+
+		_clock.Advance(TimeSpan.FromSeconds(1));
+		Assert.True(applier.Redo().Succeeded);
+		Assert.Equal(6, _settings.TextToSpeechSettings.Rate);
+
+		Assert.Equal(VoiceSettingsMessages.NothingToRedo, applier.Redo().Problem);
+	}
+
+	[Fact]
+	public void ANewVoiceChange_ClearsWhatCanBeRedone()
+	{
+		var applier = Applier();
+		applier.Apply(Review(Rate(5)));
+		_clock.Advance(TimeSpan.FromSeconds(1));
+		applier.Undo();
+		Assert.Single(_redoBackups.List());
+
+		_clock.Advance(TimeSpan.FromSeconds(1));
+		Assert.True(applier.Apply(Review(Rate(2))).Succeeded);
+
+		Assert.Empty(_redoBackups.List());
+		Assert.Equal(VoiceSettingsMessages.NothingToRedo, applier.Redo().Problem);
+		Assert.Equal(2, _settings.TextToSpeechSettings!.Rate);
+	}
+
+	[Fact]
+	public void Redo_WithNothingUndone_SaysThereIsNothingToRedo()
+	{
+		var outcome = Applier().Redo();
+
+		Assert.False(outcome.Succeeded);
+		Assert.Equal(VoiceSettingsMessages.NothingToRedo, outcome.Problem);
+		Assert.Equal(0, _liveApplies);
+		Assert.Equal(0, _manager.Saves);
+	}
+
+	[Fact]
+	public void Undo_UndoesNothing_WhenTheBeforeUndoCopyCannotBeWritten()
+	{
+		var applier = Applier();
+		applier.Apply(Review(Rate(5)));
+		// The settings file has gone, so there is nothing to copy before the undo.
+		File.Delete(_file.FilePath);
+
+		var outcome = applier.Undo();
+
+		Assert.False(outcome.Succeeded);
+		Assert.StartsWith("Nothing was changed, because the settings backup could not be written:", outcome.Problem);
+		Assert.Equal(5, _settings.TextToSpeechSettings!.Rate);
+		Assert.Single(_backups.List());
+		Assert.Empty(_redoBackups.List());
+		Assert.Equal(1, _liveApplies);
+	}
+
+	[Fact]
+	public void Undo_RemovesTheBeforeUndoCopy_WhenTheSaveFails()
+	{
+		var applier = Applier();
+		applier.Apply(Review(Rate(5)));
+		_manager.FailNextSave = true;
+
+		var outcome = applier.Undo();
+
+		Assert.False(outcome.Succeeded);
+		Assert.StartsWith("The last voice settings change could not be undone:", outcome.Problem);
+		Assert.Equal(5, _settings.TextToSpeechSettings!.Rate);
+		Assert.Single(_backups.List());
+		Assert.Empty(_redoBackups.List());
+	}
+
+	[Fact]
+	public void Redo_RedoesNothing_WhenTheSaveFails()
+	{
+		var applier = Applier();
+		applier.Apply(Review(Rate(5)));
+		_clock.Advance(TimeSpan.FromSeconds(1));
+		applier.Undo();
+		_manager.FailNextSave = true;
+
+		var outcome = applier.Redo();
+
+		Assert.False(outcome.Succeeded);
+		Assert.StartsWith("The last voice settings undo could not be redone:", outcome.Problem);
+		Assert.Equal(8, _settings.TextToSpeechSettings!.Rate);
+		Assert.Single(_redoBackups.List());
+		Assert.Empty(_backups.List());
+	}
+
+	[Fact]
+	public void ClearAll_LeavesTheOtherKindAlone()
+	{
+		var applier = Applier();
+		applier.Apply(Review(Rate(5)));
+		_clock.Advance(TimeSpan.FromSeconds(1));
+		applier.Apply(Review(Rate(6)));
+		_clock.Advance(TimeSpan.FromSeconds(1));
+		applier.Undo();
+
+		_redoBackups.ClearAll();
+
+		Assert.Empty(_redoBackups.List());
+		Assert.Single(_backups.List());
+	}
+
 	private VoiceSettingsApplier Applier() =>
-		new(_settings, _manager, new VoiceSettingsChangeReviewer(_live), _backups, () => _liveApplies++);
+		new(_settings, _manager, new VoiceSettingsChangeReviewer(_live), _backups, _redoBackups, () => _liveApplies++);
 
 	private SettingsChangeReview Review(params ProposedSettingChange[] changes)
 	{

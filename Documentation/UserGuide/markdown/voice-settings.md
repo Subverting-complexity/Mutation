@@ -82,9 +82,17 @@ Before it makes a voice change, Mutation saves a copy of all your settings. To g
 2. Choose **Undo last voice settings change**.
 3. Read the question and choose **Undo**.
 
-This puts back *all* of your settings exactly as they were just before your last voice change. Anything you changed after it is undone too. That includes changes you made in the Settings window, and changes to your API keys. Mutation asks first and says this, so press **Cancel** if you want to keep your later changes.
+This puts back *all* of your settings exactly as they were just before your last voice change. Anything you changed after it is undone too. That includes changes you made in the Settings window, and changes to your API keys (the long passwords that let Mutation use online services). Mutation asks first and says this.
 
-You can undo again to go back one more voice change. Mutation keeps the last 10. The menu item is greyed out when there is nothing to undo.
+Your later changes are not lost. Before it undoes anything, Mutation saves a copy of your settings as they are now, in the same **Backups** folder. If the copy cannot be saved, nothing is undone.
+
+You can undo again to go back one more voice change. Mutation keeps the last 10. **Undo last voice settings change** is always in the menu. If there is nothing to undo, Mutation says "There is no voice settings change to undo."
+
+### Putting back what you undid
+
+Changed your mind about an undo? Open the menu and choose **Redo last voice settings undo**. Your settings go back to how they were just before your last undo, and they take effect at once. Mutation does not ask first, because it saves your current settings before it redoes, so **Undo last voice settings change** can take the redo back.
+
+If you undid more than once, each redo goes forward one step. If there is nothing to redo, Mutation says "There is no voice settings undo to redo." A new voice change clears what you can redo.
 
 ## Choosing the AI model
 

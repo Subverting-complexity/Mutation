@@ -204,8 +204,12 @@ footer{margin-top:3rem; padding-top:1rem; border-top:1px solid var(--rule); colo
 <li>Choose <strong>Undo last voice settings change</strong>.</li>
 <li>Read the question and choose <strong>Undo</strong>.</li>
 </ol>
-<p>This puts back <em>all</em> of your settings exactly as they were just before your last voice change. Anything you changed after it is undone too. That includes changes you made in the Settings window, and changes to your API keys. Mutation asks first and says this, so press <strong>Cancel</strong> if you want to keep your later changes.</p>
-<p>You can undo again to go back one more voice change. Mutation keeps the last 10. The menu item is greyed out when there is nothing to undo.</p>
+<p>This puts back <em>all</em> of your settings exactly as they were just before your last voice change. Anything you changed after it is undone too. That includes changes you made in the Settings window, and changes to your API keys (the long passwords that let Mutation use online services). Mutation asks first and says this.</p>
+<p>Your later changes are not lost. Before it undoes anything, Mutation saves a copy of your settings as they are now, in the same <strong>Backups</strong> folder. If the copy cannot be saved, nothing is undone.</p>
+<p>You can undo again to go back one more voice change. Mutation keeps the last 10. <strong>Undo last voice settings change</strong> is always in the menu. If there is nothing to undo, Mutation says &quot;There is no voice settings change to undo.&quot;</p>
+<h3 id="putting-back-what-you-undid">Putting back what you undid</h3>
+<p>Changed your mind about an undo? Open the menu and choose <strong>Redo last voice settings undo</strong>. Your settings go back to how they were just before your last undo, and they take effect at once. Mutation does not ask first, because it saves your current settings before it redoes, so <strong>Undo last voice settings change</strong> can take the redo back.</p>
+<p>If you undid more than once, each redo goes forward one step. If there is nothing to redo, Mutation says &quot;There is no voice settings undo to redo.&quot; A new voice change clears what you can redo.</p>
 <h2 id="choosing-the-ai-model">Choosing the AI model</h2>
 <p>The voice command uses an AI model to work out what you meant. It starts on Mutation's default model. To pick another, open <strong>Settings</strong>, go to <strong>AI assistance</strong>, and choose one in <strong>Settings command model</strong>. If you later delete or rename that model, Mutation goes back to the default model.</p>
 <h2 id="when-it-does-not-work">When it does not work</h2>
