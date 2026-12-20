@@ -6,7 +6,7 @@ using CognitiveSupport;
 namespace Mutation.Ui.Core.VoiceSettings;
 
 /// <summary>
-/// Which AI model the voice settings command uses, and what the <b>Settings command model</b>
+/// Which AI model the voice settings command uses, and what the <b>Voice settings command model</b>
 /// drop-down on the AI page offers (issue #478).
 /// <para>
 /// The saved choice is kept as a name. A model can be renamed or deleted after it was chosen,

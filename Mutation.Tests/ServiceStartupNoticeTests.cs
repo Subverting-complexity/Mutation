@@ -29,8 +29,8 @@ public class ServiceStartupNoticeTests
 		var one = new List<ServiceStartupIssue> { new("OCR service: bad.", "ocr") };
 		var two = new List<ServiceStartupIssue> { new("OCR service: bad.", "ocr"), new("AI services: bad.", "llm") };
 
-		Assert.Equal("A Service Could Not Start", ServiceStartupNotice.Title(one));
-		Assert.Equal("Some Services Could Not Start", ServiceStartupNotice.Title(two));
+		Assert.Equal("A service could not start", ServiceStartupNotice.Title(one));
+		Assert.Equal("Some services could not start", ServiceStartupNotice.Title(two));
 	}
 
 	[Fact]

@@ -43,7 +43,7 @@ public sealed partial class LlmSettingsPage : UserControl
 	}
 
 	/// <summary>
-	/// Fills the <b>Settings command model</b> box with the configured models and selects the
+	/// Fills the <b>Voice settings command model</b> box with the configured models and selects the
 	/// one the voice settings command will use (issue #478). A saved name that is no longer
 	/// configured shows the default model, because that is what the command falls back to.
 	/// The saved value is not changed here; only a choice the user makes changes it.
@@ -54,11 +54,11 @@ public sealed partial class LlmSettingsPage : UserControl
 		try
 		{
 			var llm = _settings.LlmSettings ??= new LlmSettings();
-			var options = VoiceSettingsModelChoice.Options(llm);
+			var options = VoiceSettingsModelChoice.Options(llm).Select(name => new VoiceSettingsModelOption(name)).ToList();
 			string inUse = VoiceSettingsModelChoice.Resolve(llm);
 
 			CmbSettingsCommandModel.ItemsSource = options;
-			CmbSettingsCommandModel.SelectedItem = options.FirstOrDefault(o => string.Equals(o, inUse, StringComparison.Ordinal))
+			CmbSettingsCommandModel.SelectedItem = options.FirstOrDefault(o => string.Equals(o.Name, inUse, StringComparison.Ordinal))
 				?? options.FirstOrDefault();
 		}
 		finally { _suppressEvents = false; }
@@ -68,7 +68,7 @@ public sealed partial class LlmSettingsPage : UserControl
 	{
 		// Only when the names changed, so a screen reader is not sent a new list each time
 		// focus returns from the open drop-down.
-		var current = CmbSettingsCommandModel.ItemsSource as System.Collections.Generic.IReadOnlyList<string>;
+		var current = (CmbSettingsCommandModel.ItemsSource as System.Collections.Generic.IEnumerable<VoiceSettingsModelOption>)?.Select(o => o.Name);
 		var fresh = VoiceSettingsModelChoice.Options(_settings.LlmSettings);
 		if (current is null || !current.SequenceEqual(fresh, StringComparer.Ordinal))
 			FillSettingsCommandModels();
@@ -77,8 +77,8 @@ public sealed partial class LlmSettingsPage : UserControl
 	private void CmbSettingsCommandModel_SelectionChanged(object sender, SelectionChangedEventArgs e)
 	{
 		if (_suppressEvents) return;
-		if (CmbSettingsCommandModel.SelectedItem is not string name) return;
-		(_settings.LlmSettings ??= new LlmSettings()).SettingsCommandModelName = name;
+		if (CmbSettingsCommandModel.SelectedItem is not VoiceSettingsModelOption option) return;
+		(_settings.LlmSettings ??= new LlmSettings()).SettingsCommandModelName = option.Name;
 	}
 
 	private void BtnAddModel_Click(object sender, RoutedEventArgs e)

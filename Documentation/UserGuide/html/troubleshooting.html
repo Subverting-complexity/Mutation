@@ -211,12 +211,19 @@ it is busy. If you press <strong>Alt+A</strong> while Mutation is still working 
 it cancels that change instead, and nothing is changed.</p>
 <p>If a Mutation dialog is open when you hold <strong>Alt+A</strong>, you hear the failure beep, and
 Mutation says &quot;Close the dialog first, then try again.&quot;</p>
-<p>If a Mutation dialog, such as the Settings window, is still open when Mutation has
-worked out your change, you also hear the failure beep, and nothing is changed. Close
-the dialog, then hold <strong>Alt+A</strong> and say it again.</p>
+<p>If a dialog was still open when Mutation finished working out your change, see the next
+entry.</p>
 <p><strong>What to do.</strong> Click in the main window and try again. If it still does nothing, open
 <strong>Settings</strong>, go to <strong>Hotkeys</strong>, and check that <strong>Voice settings command (main window
 only)</strong> is not empty. See <a href="voice-settings.html">Changing settings by voice</a>.</p>
+<h3 id="changing-settings-by-voice-beeps-and-changes-nothing-because-a-dialog-is-open">Changing settings by voice beeps and changes nothing because a dialog is open</h3>
+<p><strong>What's happening.</strong> You held <strong>Alt+A</strong> and spoke, then opened the Settings window or
+another Mutation dialog while Mutation was still working out the change. If that dialog
+is still open when Mutation has worked out the change, you hear the failure beep, and
+nothing is changed. The message says &quot;A Mutation dialog, such as Settings, is still open,
+so nothing was changed.&quot;</p>
+<p><strong>What to do.</strong> Close the dialog, then hold <strong>Alt+A</strong> and say it again. See
+<a href="voice-settings.html#when-it-does-not-work">Changing settings by voice</a>.</p>
 <h3 id="the-window-of-voice-settings-changes-does-not-appear">The window of voice settings changes does not appear</h3>
 <p><strong>What's happening.</strong> Windows sometimes opens a new window behind the app you are using.
 You still hear a short tone when the window of changes opens, and the status line says
@@ -229,7 +236,7 @@ of changes. Then apply or reject the changes. See
 <p><strong>What's happening.</strong> The AI model could not be reached, or it answered in a form
 Mutation could not read, even after being asked a second time. Nothing was changed.</p>
 <p><strong>What to do.</strong> Try again in a moment. If it keeps happening, choose a different model in
-<strong>Settings command model</strong> on the <strong>AI assistance</strong> page in <strong>Settings</strong>.</p>
+<strong>Voice settings command model</strong> on the <strong>AI assistance</strong> page in <strong>Settings</strong>.</p>
 <h3 id="dictation-is-slow-or-fails-with-a-timeout">Dictation is slow, or fails with a timeout</h3>
 <p><strong>What's happening.</strong> Transcription happens over the internet, so a slow connection or
 a busy service makes it slow. Mutation retries a failed attempt, giving each retry a
@@ -766,7 +773,7 @@ not a real web address is the usual cause, for example in a dictation service's
 working the way it did before. The main window tells you which service it is,
 with a message that starts &quot;Your settings were saved, but&quot;.</p>
 <p>If you close Mutation with the wrong value still saved, Mutation still starts
-next time. It opens a message called <strong>A Service Could Not Start</strong> that names
+next time. It opens a message called <strong>A service could not start</strong> that names
 the service and says what is wrong with it. Everything else works as usual.
 Until you fix it:</p>
 <ul>
