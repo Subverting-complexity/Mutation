@@ -9,9 +9,25 @@ Instead of opening Settings and hunting for the right page, you can just say wha
 3. You hear the start beep. Say what you want to change.
 4. Let go of the keys. You hear the stop beep.
 
-The status line says "Working out the settings change you asked for..." while Mutation thinks it over. Then a window opens with the changes. Nothing has been changed yet.
+The status line says "Working out the settings change you asked for..." while Mutation thinks it over. It stays there until the window of changes opens. This can take a while, so if it takes longer than 4 seconds, you hear a soft tick every 4 seconds. That tells you Mutation is still working.
 
-**Alt+A** works only while the main window is in front. It does nothing in other apps, and nothing while the Settings window, the prompt editor or another Mutation dialog is open. You can change the shortcut, or turn it off, on the **Hotkeys** page in Settings. See [Keyboard shortcuts](keyboard-shortcuts.md).
+When the window of changes opens, you hear a short tone. Nothing has been changed yet. If Windows opens the window behind another app, the status line says "Your voice settings changes are ready. Switch to Mutation to review them." Press **Alt+Tab**, or click Mutation on the taskbar, to go to it.
+
+## Changing your mind while Mutation works
+
+While the status line says "Working out the settings change you asked for...", you can stop. Press **Escape** in the main window, or press **Alt+A** again. Mutation stops, and says "Cancelled. Nothing was changed." The window of changes does not open, and none of your settings change.
+
+## Where it works
+
+**Alt+A** works only while the main window is in front. It does nothing in other apps or in the prompt editor. If you hold it while the Settings window or another Mutation dialog is open, you hear the failure beep, and Mutation says "Close the dialog first, then try again." Close the dialog, then hold **Alt+A** again.
+
+There is one exception. When you are recording a new shortcut on the **Hotkeys** page in Settings, pressing **Alt+A** records it as the new shortcut, as usual.
+
+You can change the shortcut, or turn it off, on the **Hotkeys** page in Settings. See [Keyboard shortcuts](keyboard-shortcuts.md).
+
+You can also find this feature in the menu. Open the menu with **Alt**, then **H**, and choose **Change settings by voice**. The item shows your own shortcut, for example **Change settings by voice (hold Alt+A)**. If you turned the shortcut off, it says **Change settings by voice (shortcut turned off)**. Choosing it opens this chapter in your browser.
+
+## What the recording does
 
 It records like the hold to dictate shortcuts: the same beeps, the same speech service, and the same **Release delay** and **Minimum hold time**. A press that is too short records nothing. The recording is kept in your list of past recordings like any other, but its words are never pasted anywhere or put in the transcript box. The transcript box keeps whatever was in it, including anything you typed. The **Record** button and the status line still tell you when Mutation is recording and transcribing.
 

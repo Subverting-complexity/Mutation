@@ -74,6 +74,61 @@ public class UserGuideLocatorTests
 		Assert.Equal(UserGuideLocator.GetIndexPath(root.Path), result.IndexPath);
 	}
 
+	[Fact]
+	public void LocateChapter_finds_the_voice_settings_chapter_beside_the_contents_page()
+	{
+		using TempDirectory root = new();
+		string guideFolder = Path.Combine(root.Path, UserGuideLocator.GuideFolderName);
+		Directory.CreateDirectory(guideFolder);
+		string chapterPath = Path.Combine(guideFolder, UserGuideLocator.VoiceSettingsChapterFileName);
+		File.WriteAllText(chapterPath, "<p>voice settings</p>");
+
+		UserGuideLocator.Result result = UserGuideLocator.LocateChapter(root.Path, UserGuideLocator.VoiceSettingsChapterFileName);
+
+		Assert.True(result.Found);
+		Assert.Equal(chapterPath, result.IndexPath);
+		Assert.Null(result.ErrorMessage);
+	}
+
+	[Fact]
+	public void LocateChapter_explains_itself_like_Locate_when_the_chapter_is_missing()
+	{
+		using TempDirectory root = new();
+
+		UserGuideLocator.Result result = UserGuideLocator.LocateChapter(root.Path, UserGuideLocator.VoiceSettingsChapterFileName);
+
+		Assert.False(result.Found);
+		Assert.Equal(
+			Path.Combine(root.Path, UserGuideLocator.GuideFolderName, UserGuideLocator.VoiceSettingsChapterFileName),
+			result.IndexPath);
+		Assert.Contains(result.IndexPath, result.ErrorMessage!, StringComparison.Ordinal);
+		Assert.Contains("reinstalling", result.ErrorMessage!, StringComparison.OrdinalIgnoreCase);
+	}
+
+	[Fact]
+	public void The_voice_settings_chapter_ships_with_the_guide()
+	{
+		// The menu item opens this page, so a rename in the guide must fail here, not on the
+		// user's machine.
+		string html = Path.Combine(RepositoryRoot(), "Documentation", "UserGuide", "html", UserGuideLocator.VoiceSettingsChapterFileName);
+
+		Assert.True(File.Exists(html), $"Expected the generated chapter at {html}.");
+	}
+
+	// The solution file marks the repository root, as in MainWindowAccessKeysTests.
+	private static string RepositoryRoot()
+	{
+		var directory = new DirectoryInfo(AppContext.BaseDirectory);
+		while (directory is not null)
+		{
+			if (File.Exists(Path.Combine(directory.FullName, "Mutation.slnx")))
+				return directory.FullName;
+			directory = directory.Parent;
+		}
+
+		throw new InvalidOperationException($"Could not find the repository root above {AppContext.BaseDirectory}.");
+	}
+
 	private sealed class TempDirectory : IDisposable
 	{
 		public string Path { get; }

@@ -151,6 +151,20 @@ internal static class VoiceSettingsMessages
 	public const string DialogOpen =
 		"A Mutation dialog, such as Settings, was opened while the change was worked out, so nothing was changed. Close the dialog, then give the voice settings command again.";
 
+	// Feedback during and around the command (issue #491).
+
+	/// <summary>Said when the user cancels the AI step with Escape or the shortcut.</summary>
+	public const string Cancelled = "Cancelled. Nothing was changed.";
+
+	/// <summary>
+	/// Said when the shortcut is held while a Mutation dialog is open. Separate from
+	/// <see cref="DialogOpen"/>, which is about a dialog opened while the change was worked out.
+	/// </summary>
+	public const string DialogOpenAtStart = "Close the dialog first, then try again.";
+
+	/// <summary>Said when the confirmation window opened but could not come to the front.</summary>
+	public const string ReadyBehind = "Your voice settings changes are ready. Switch to Mutation to review them.";
+
 	public const string Applied =
 		"Your settings were changed. To put them back, open the menu and choose Undo last voice settings change.";
 

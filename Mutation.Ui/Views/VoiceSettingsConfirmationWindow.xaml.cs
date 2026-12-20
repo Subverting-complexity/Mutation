@@ -1,7 +1,9 @@
 using System;
+using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using CognitiveSupport;
 using Microsoft.UI;
+using Microsoft.UI.Dispatching;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
@@ -63,6 +65,12 @@ public sealed partial class VoiceSettingsConfirmationWindow : Window
 
 	private VoiceConfirmationLayout _layout = null!;
 
+	// Told once, when the window has opened, whether it came to the front (issue #491).
+	private Action<bool>? _onOpened;
+
+	[DllImport("user32.dll")]
+	private static extern IntPtr GetForegroundWindow();
+
 	/// <param name="confirmation">What to show: the instruction, the changes and the information rows.</param>
 	/// <param name="accept">
 	/// Applies the ticked rows, for example <see cref="VoiceChangeAcceptance.Accept"/>. On a
@@ -101,6 +109,9 @@ public sealed partial class VoiceSettingsConfirmationWindow : Window
 			{
 				content.Loaded -= FocusDefaultButton;
 				DefaultButton.Focus(FocusState.Programmatic);
+				// Low priority, so Windows has finished deciding whether the window may come
+				// to the front before it is checked.
+				DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () => ReportOpened(hWnd));
 			}
 			content.Loaded += FocusDefaultButton;
 		}
@@ -124,14 +135,39 @@ public sealed partial class VoiceSettingsConfirmationWindow : Window
 	/// meanwhile. The caller announces each one,
 	/// so no way out is silent (issue #478).
 	/// </summary>
+	/// <param name="onOpened">
+	/// Called once when the window has opened, with true when it came to the front. Windows
+	/// can keep a window behind the app the user is in, and then nobody would know it is
+	/// waiting, so the caller plays a sound and says so (issue #491).
+	/// </param>
 	internal static Task<VoiceConfirmationResult> ShowAsync(
 		VoiceChangeConfirmation confirmation,
 		Func<VoiceChangeConfirmation, VoiceSettingsOutcome> accept,
-		IntPtr ownerWindow)
+		IntPtr ownerWindow,
+		Action<bool>? onOpened = null)
 	{
 		var window = new VoiceSettingsConfirmationWindow(confirmation, accept, ownerWindow);
+		window._onOpened = onOpened;
 		window.Activate();
 		return window._closed.Task;
+	}
+
+	private void ReportOpened(IntPtr hWnd)
+	{
+		Action<bool>? onOpened = _onOpened;
+		_onOpened = null;
+		if (onOpened is null)
+			return;
+
+		try
+		{
+			onOpened(GetForegroundWindow() == hWnd);
+		}
+		catch (Exception ex)
+		{
+			// The window is open and works without the sound or the status.
+			ErrorLogger.LogError("Voice settings confirmation window opened", ex);
+		}
 	}
 
 	private Button DefaultButton => _layout.DefaultButton == VoiceConfirmationButton.Apply ? BtnApply : BtnClose;
@@ -420,6 +456,8 @@ public sealed partial class VoiceSettingsConfirmationWindow : Window
 	private void Window_Closed(object sender, WindowEventArgs args)
 	{
 		Closed -= Window_Closed;
+		// A window that closed before it was reported open has nothing left to announce.
+		_onOpened = null;
 		// Before the window goes, so Windows hands focus back to the main window.
 		_modal?.Release();
 		if (Content is FrameworkElement content)

@@ -19,9 +19,12 @@ public static class UserGuideLocator
 	/// <summary>The page the button opens.</summary>
 	public const string IndexFileName = "index.html";
 
+	/// <summary>The "Changing settings by voice" chapter, which the voice settings menu item opens.</summary>
+	public const string VoiceSettingsChapterFileName = "voice-settings.html";
+
 	/// <summary>Where the guide was looked for, and whether it was there.</summary>
-	/// <param name="Found">True when the contents page exists.</param>
-	/// <param name="IndexPath">Full path to index.html, whether or not it exists.</param>
+	/// <param name="Found">True when the page exists.</param>
+	/// <param name="IndexPath">Full path to the page looked for, whether or not it exists.</param>
 	/// <param name="ErrorMessage">
 	/// A sentence explaining what to do about it, or null when <paramref name="Found"/> is true.
 	/// </param>
@@ -42,19 +45,31 @@ public static class UserGuideLocator
 	/// Locates the guide, reporting a message a non-technical user can act on if it
 	/// is not there.
 	/// </summary>
-	public static Result Locate(string baseDirectory)
-	{
-		string indexPath = GetIndexPath(baseDirectory);
+	public static Result Locate(string baseDirectory) =>
+		LocateChapter(baseDirectory, IndexFileName);
 
-		if (File.Exists(indexPath))
+	/// <summary>
+	/// Locates one page of the guide, such as <see cref="VoiceSettingsChapterFileName"/>, with
+	/// the same message as <see cref="Locate"/> when it is not there.
+	/// </summary>
+	/// <param name="baseDirectory">The folder the application is running from.</param>
+	/// <param name="chapterFileName">The page's file name, for example "voice-settings.html".</param>
+	public static Result LocateChapter(string baseDirectory, string chapterFileName)
+	{
+		ArgumentException.ThrowIfNullOrWhiteSpace(baseDirectory);
+		ArgumentException.ThrowIfNullOrWhiteSpace(chapterFileName);
+
+		string pagePath = Path.Combine(baseDirectory, GuideFolderName, chapterFileName);
+
+		if (File.Exists(pagePath))
 		{
-			return new Result(Found: true, indexPath, ErrorMessage: null);
+			return new Result(Found: true, pagePath, ErrorMessage: null);
 		}
 
 		return new Result(
 			Found: false,
-			indexPath,
-			$"The user guide could not be found at {indexPath}. It is installed alongside Mutation, " +
+			pagePath,
+			$"The user guide could not be found at {pagePath}. It is installed alongside Mutation, " +
 			"so reinstalling should restore it.");
 	}
 }

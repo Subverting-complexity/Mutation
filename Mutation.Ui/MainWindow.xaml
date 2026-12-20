@@ -56,6 +56,19 @@
                                 <FontIcon Glyph="&#xE713;"/>
                             </MenuFlyoutItem.Icon>
                         </MenuFlyoutItem>
+                        <!-- The one place on the main window that shows the voice settings
+                             command. Its text names the shortcut the user has set and is
+                             refreshed each time the menu opens (issue #491). -->
+                        <MenuFlyoutItem
+                            x:Name="VoiceSettingsMenuItem"
+                            Text="Change settings by voice (hold Alt+A)"
+                            Click="VoiceSettingsMenuItem_Click"
+                            AutomationProperties.HelpText="Opens the Changing settings by voice chapter of the user guide in your browser. It explains how to hold the shortcut in the main window and say what to change."
+                            ToolTipService.ToolTip="Opens the Changing settings by voice chapter of the user guide">
+                            <MenuFlyoutItem.Icon>
+                                <FontIcon Glyph="&#xE720;"/>
+                            </MenuFlyoutItem.Icon>
+                        </MenuFlyoutItem>
                         <!-- Enabled only while there is a voice settings backup to restore;
                              set each time the menu opens (issue #478). -->
                         <MenuFlyoutItem
