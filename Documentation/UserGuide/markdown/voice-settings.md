@@ -50,6 +50,10 @@ Some settings are never sent to the AI model and can never be changed this way:
 
 If you ask for one of these, the window shows it as **Not changed** and says why.
 
+Mutation also refuses a value the service could not use. For example, the temperature of an AI model (how much its answers vary) can go up to 2 for an OpenAI model, but only up to 1 for an Anthropic model. If you ask for 1.5 on an Anthropic model, or move a model with a temperature of 1.5 to Anthropic, the window shows it as **Not changed**.
+
+If you add a speech service by voice and do not say which provider it uses, Mutation starts it as OpenAI, just as adding one in Settings does. The window shows the provider on the new service's row, so you can untick it if that is not what you wanted.
+
 ## Undoing a voice change
 
 Before it makes a voice change, Mutation saves a copy of all your settings. To go back:

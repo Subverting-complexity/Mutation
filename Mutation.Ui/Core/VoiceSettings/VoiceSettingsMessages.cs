@@ -50,6 +50,18 @@ internal static class VoiceSettingsMessages
 	public static string NoReasoningLevels(string name, string model) =>
 		$"The AI model \"{model}\" does not use reasoning levels, so the {name} was not changed.";
 
+	/// <summary>Said when a voice change gives an Anthropic model a temperature it refuses (issue #483).</summary>
+	public static string AnthropicTemperatureTooHigh(string name, string value, double maximum) =>
+		$"The {name} must be between 0 and {Number(maximum)} for an Anthropic model, so {value} could not be used.";
+
+	/// <summary>Said when a voice change moves a model to Anthropic while its temperature is above what Anthropic accepts (issue #483).</summary>
+	public static string AnthropicProviderTemperatureTooHigh(string name, string temperature, double maximum) =>
+		$"The {name} cannot be Anthropic while its custom temperature is {temperature}, because Anthropic models accept a temperature between 0 and {Number(maximum)} only.";
+
+	/// <summary>Said when a speech service is added by voice with the provider None (issue #483).</summary>
+	public const string SpeechServiceNeedsProvider =
+		"A speech service needs a provider Mutation can use: OpenAi, Deepgram or Microsoft.";
+
 	public static string HotkeyInvalid(string name, string value, string error) =>
 		$"{value} is not a shortcut Mutation can use for the {name}. {error}";
 

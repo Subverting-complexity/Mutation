@@ -478,6 +478,126 @@ public class VoiceSettingsChangeReviewerTests
 		Assert.Equal(ProposedChangeSetReader.UnreadableReply, Assert.Single(set.Unresolved));
 	}
 
+	[Fact]
+	public void ATemperatureAboveOne_OnAnAnthropicModel_IsRefused()
+	{
+		var review = Review(Set("LlmSettings.Models[1].CustomTemperature", 1.5));
+
+		Assert.Empty(review.Accepted);
+		Assert.Equal(
+			"The custom temperature for the AI model \"claude-sonnet-4-6\" must be between 0 and 1 for an Anthropic model, so 1.5 could not be used.",
+			Assert.Single(review.Information));
+		Assert.Null(review.Candidate.LlmSettings!.Models[1].CustomTemperature);
+	}
+
+	[Fact]
+	public void ATemperatureOfOne_OnAnAnthropicModel_IsAccepted()
+	{
+		var review = Review(Set("LlmSettings.Models[1].CustomTemperature", 1));
+
+		Assert.Single(review.Accepted);
+		Assert.Empty(review.Information);
+		Assert.Equal(1m, review.Candidate.LlmSettings!.Models[1].CustomTemperature);
+	}
+
+	[Fact]
+	public void ATemperatureAboveOne_OnAnOpenAiModel_IsStillAccepted()
+	{
+		var review = Review(Set("LlmSettings.Models[0].CustomTemperature", 1.5));
+
+		Assert.Single(review.Accepted);
+		Assert.Empty(review.Information);
+		Assert.Equal(1.5m, review.Candidate.LlmSettings!.Models[0].CustomTemperature);
+	}
+
+	[Fact]
+	public void MovingAModelWithAHighTemperatureToAnthropic_IsRefused()
+	{
+		var settings = VoiceSettingsTestData.Create();
+		settings.LlmSettings!.Models[0].CustomTemperature = 1.5m;
+
+		var review = new VoiceSettingsChangeReviewer(_live).Review(settings, Changes(
+			Set("LlmSettings.Models[0].Provider", "Anthropic")));
+
+		Assert.Empty(review.Accepted);
+		Assert.Equal(
+			"The provider for the AI model \"gpt-4.1\" cannot be Anthropic while its custom temperature is 1.5, because Anthropic models accept a temperature between 0 and 1 only.",
+			Assert.Single(review.Information));
+		Assert.Equal(LlmProvider.OpenAI, review.Candidate.LlmSettings!.Models[0].Provider);
+	}
+
+	[Fact]
+	public void ChangingTheProviderToAnthropicAndTheTemperatureAboveOne_InOneSet_RefusesBoth()
+	{
+		var review = Review(
+			Set("LlmSettings.Models[0].Provider", "Anthropic"),
+			Set("LlmSettings.Models[0].CustomTemperature", 1.5),
+			Set("TextToSpeechSettings.Rate", 2));
+
+		Assert.Equal("Change the rate from 8 to 2.", Assert.Single(review.Accepted).Summary);
+		Assert.Equal(2, review.Information.Count);
+		var model = review.Candidate.LlmSettings!.Models[0];
+		Assert.Equal(LlmProvider.OpenAI, model.Provider);
+		Assert.Null(model.CustomTemperature);
+	}
+
+	[Fact]
+	public void AddingAnAnthropicModelWithATemperatureAboveOne_IsRefused()
+	{
+		var refused = Review(Add("LlmSettings.Models", new JObject
+		{
+			["Name"] = "claude-opus-5",
+			["Provider"] = "Anthropic",
+			["CustomTemperature"] = 1.5,
+		}));
+
+		Assert.Empty(refused.Accepted);
+		Assert.True(Assert.Single(refused.Information).EndsWith(" The new AI model was not added.", StringComparison.Ordinal));
+		Assert.Equal(2, refused.Candidate.LlmSettings!.Models.Count);
+
+		var accepted = Review(Add("LlmSettings.Models", new JObject
+		{
+			["Name"] = "claude-opus-5",
+			["Provider"] = "Anthropic",
+			["CustomTemperature"] = 0.7,
+		}));
+
+		Assert.Single(accepted.Accepted);
+		Assert.Equal(0.7m, accepted.Candidate.LlmSettings!.Models[2].CustomTemperature);
+	}
+
+	[Fact]
+	public void AddingASpeechServiceWithNoProvider_StartsItAsOpenAi_AndTheRowSaysSo()
+	{
+		var review = Review(Add("SpeechToTextSettings.Services", new JObject
+		{
+			["Name"] = "Whisper two",
+			["ModelId"] = "whisper-1",
+		}));
+
+		var accepted = Assert.Single(review.Accepted);
+		Assert.Contains("Provider: OpenAi", accepted.NewValue);
+		var services = review.Candidate.SpeechToTextSettings!.Services!;
+		Assert.Equal(3, services.Length);
+		Assert.Equal(SpeechToTextProviders.OpenAi, services[2].Provider);
+	}
+
+	[Fact]
+	public void AddingASpeechServiceWithTheProviderNone_IsRefused()
+	{
+		var review = Review(Add("SpeechToTextSettings.Services", new JObject
+		{
+			["Name"] = "Nothing",
+			["Provider"] = "None",
+		}));
+
+		Assert.Empty(review.Accepted);
+		Assert.Equal(
+			VoiceSettingsMessages.SpeechServiceNeedsProvider + " The new speech service was not added.",
+			Assert.Single(review.Information));
+		Assert.Equal(2, review.Candidate.SpeechToTextSettings!.Services!.Length);
+	}
+
 	private SettingsChangeReview Review(params ProposedSettingChange[] changes) =>
 		new VoiceSettingsChangeReviewer(_live).Review(_settings, Changes(changes));
 
