@@ -150,7 +150,7 @@ footer{margin-top:3rem; padding-top:1rem; border-top:1px solid var(--rule); colo
 <p>Instead of opening Settings and hunting for the right page, you can just say what you want. For example, &quot;change my speech service to Deepgram and make the reading rate faster&quot;. Mutation works out which settings that means, shows you the changes, and changes nothing until you say yes.</p>
 <h2 id="how-to-use-it">How to use it</h2>
 <ol>
-<li>Click anywhere in Mutation's main window, so it is the window in front.</li>
+<li>Switch to Mutation's main window, for example with <strong>Alt+Tab</strong>.</li>
 <li>Hold down <strong>Alt+A</strong>.</li>
 <li>You hear the start beep. Say what you want to change.</li>
 <li>Let go of the keys. You hear the stop beep.</li>
@@ -211,11 +211,11 @@ footer{margin-top:3rem; padding-top:1rem; border-top:1px solid var(--rule); colo
 <p>Changed your mind about an undo? Open the menu and choose <strong>Redo last voice settings undo</strong>. Your settings go back to how they were just before your last undo, and they take effect at once. Mutation does not ask first, because it saves your current settings before it redoes, so <strong>Undo last voice settings change</strong> can take the redo back.</p>
 <p>If you undid more than once, each redo goes forward one step. If there is nothing to redo, Mutation says &quot;There is no voice settings undo to redo.&quot; A new voice change clears what you can redo.</p>
 <h2 id="choosing-the-ai-model">Choosing the AI model</h2>
-<p>The voice command uses an AI model to work out what you meant. It starts on Mutation's default model. To pick another, open <strong>Settings</strong>, go to <strong>AI assistance</strong>, and choose one in <strong>Settings command model</strong>. If you later delete or rename that model, Mutation goes back to the default model.</p>
+<p>The voice command uses an AI model to work out what you meant. It starts on Mutation's default model. To pick another, open <strong>Settings</strong>, go to <strong>AI assistance</strong>, and choose one in <strong>Voice settings command model</strong>. The default model is marked, for example &quot;chat-latest (default)&quot;. If you later delete or rename that model, Mutation goes back to the default model.</p>
 <h2 id="when-it-does-not-work">When it does not work</h2>
-<p>If the recording cannot be turned into text, or the AI model cannot be reached, you hear the failure beep and Mutation tells you what went wrong. The window of changes does not open, and nothing is changed. Try again in a moment.</p>
+<p>If the recording cannot be turned into text, or the AI model cannot be reached, you hear the failure beep and Mutation tells you what went wrong. If the recording cannot be turned into text, an <strong>Error</strong> dialog also opens with the details. The window of changes does not open, and nothing is changed. Try again in a moment.</p>
 <p>You can also try the same recording again. Pick it in your list of past recordings and press <strong>Retry transcription</strong>. Mutation turns it into text again and works out the change from it, just like the first time, and the window of changes opens. Its words are still never pasted or put in the transcript box. The status line says &quot;Transcribing the voice settings command again from the selected recording. Its words are not pasted.&quot;</p>
-<p>If you open the Settings window, or another Mutation dialog, while Mutation is still working out the change, you also hear the failure beep and nothing is changed. Close the dialog, then hold <strong>Alt+A</strong> and say it again. More help is in <a href="troubleshooting.html#changing-settings-by-voice-does-nothing">Troubleshooting</a>.</p>
+<p>If the Settings window, or another Mutation dialog, is still open when Mutation has worked out the change, you hear the failure beep and nothing is changed. Close the dialog, then hold <strong>Alt+A</strong> and say it again. More help is in <a href="troubleshooting.html#changing-settings-by-voice-beeps-and-changes-nothing-because-a-dialog-is-open">Troubleshooting</a>.</p>
 <h2 id="where-to-next">Where to next</h2>
 <ul>
 <li><a href="keyboard-shortcuts.html">Keyboard shortcuts</a> — change or turn off <strong>Alt+A</strong>.</li>

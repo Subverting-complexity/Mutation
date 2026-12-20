@@ -4,7 +4,7 @@ Instead of opening Settings and hunting for the right page, you can just say wha
 
 ## How to use it
 
-1. Click anywhere in Mutation's main window, so it is the window in front.
+1. Switch to Mutation's main window, for example with **Alt+Tab**.
 2. Hold down **Alt+A**.
 3. You hear the start beep. Say what you want to change.
 4. Let go of the keys. You hear the stop beep.
@@ -96,15 +96,15 @@ If you undid more than once, each redo goes forward one step. If there is nothin
 
 ## Choosing the AI model
 
-The voice command uses an AI model to work out what you meant. It starts on Mutation's default model. To pick another, open **Settings**, go to **AI assistance**, and choose one in **Settings command model**. If you later delete or rename that model, Mutation goes back to the default model.
+The voice command uses an AI model to work out what you meant. It starts on Mutation's default model. To pick another, open **Settings**, go to **AI assistance**, and choose one in **Voice settings command model**. The default model is marked, for example "chat-latest (default)". If you later delete or rename that model, Mutation goes back to the default model.
 
 ## When it does not work
 
-If the recording cannot be turned into text, or the AI model cannot be reached, you hear the failure beep and Mutation tells you what went wrong. The window of changes does not open, and nothing is changed. Try again in a moment.
+If the recording cannot be turned into text, or the AI model cannot be reached, you hear the failure beep and Mutation tells you what went wrong. If the recording cannot be turned into text, an **Error** dialog also opens with the details. The window of changes does not open, and nothing is changed. Try again in a moment.
 
 You can also try the same recording again. Pick it in your list of past recordings and press **Retry transcription**. Mutation turns it into text again and works out the change from it, just like the first time, and the window of changes opens. Its words are still never pasted or put in the transcript box. The status line says "Transcribing the voice settings command again from the selected recording. Its words are not pasted."
 
-If you open the Settings window, or another Mutation dialog, while Mutation is still working out the change, you also hear the failure beep and nothing is changed. Close the dialog, then hold **Alt+A** and say it again. More help is in [Troubleshooting](troubleshooting.md#changing-settings-by-voice-does-nothing).
+If the Settings window, or another Mutation dialog, is still open when Mutation has worked out the change, you hear the failure beep and nothing is changed. Close the dialog, then hold **Alt+A** and say it again. More help is in [Troubleshooting](troubleshooting.md#changing-settings-by-voice-beeps-and-changes-nothing-because-a-dialog-is-open).
 
 ## Where to next
 

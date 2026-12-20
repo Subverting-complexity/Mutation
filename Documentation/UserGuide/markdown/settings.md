@@ -200,7 +200,7 @@ The AI models Mutation can send your text to.
 |---|---|
 | Request timeout (seconds) | How long to wait for the model to answer before giving up. |
 | Retries | How many times to try again after a failed request. Retries help the very first request after a reboot succeed while the network warms up. Three by default. |
-| Settings command model | The AI model used when you change settings by voice with **Alt+A**. Starts on the default model. If the model you pick is later deleted or renamed, the default model is used. See [Changing settings by voice](voice-settings.md). |
+| Voice settings command model | The AI model used when you change settings by voice with **Alt+A**. Starts on the default model. If the model you pick is later deleted or renamed, the default model is used. See [Changing settings by voice](voice-settings.md). |
 | Models | Your list of models. Each row has a name, a provider, an optional temperature, and a **Reasoning levels** button. Temperature controls how random the answers are. Leave it empty to use the provider's own setting. |
 
 Capital letters in a model name do not matter, so `GPT-4.1` and `gpt-4.1` are the same

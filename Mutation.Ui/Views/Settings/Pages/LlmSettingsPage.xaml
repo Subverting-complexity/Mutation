@@ -65,11 +65,11 @@
 		     the box gets focus, so a model added or renamed below shows up in it. -->
 		<StackPanel Spacing="4">
 			<StackPanel Orientation="Horizontal" Spacing="6">
-				<TextBlock Text="Settings command model" VerticalAlignment="Center" Style="{StaticResource BodyStrongTextBlockStyle}" />
+				<TextBlock Text="Voice settings command model" VerticalAlignment="Center" Style="{StaticResource BodyStrongTextBlockStyle}" />
 				<controls:InfoHint Text="{StaticResource Help.Llm.SettingsCommandModel}" VerticalAlignment="Center" />
 			</StackPanel>
 			<ComboBox x:Name="CmbSettingsCommandModel"
-					  AutomationProperties.Name="Settings command model"
+					  AutomationProperties.Name="Voice settings command model"
 					  AutomationProperties.HelpText="{StaticResource Help.Llm.SettingsCommandModel}"
 					  MinWidth="260"
 					  GotFocus="CmbSettingsCommandModel_GotFocus"

@@ -84,9 +84,23 @@ it cancels that change instead, and nothing is changed.
 If a Mutation dialog is open when you hold **Alt+A**, you hear the failure beep, and
 Mutation says "Close the dialog first, then try again."
 
+If a dialog was still open when Mutation finished working out your change, see the next
+entry.
+
 **What to do.** Click in the main window and try again. If it still does nothing, open
 **Settings**, go to **Hotkeys**, and check that **Voice settings command (main window
 only)** is not empty. See [Changing settings by voice](voice-settings.md).
+
+### Changing settings by voice beeps and changes nothing because a dialog is open
+
+**What's happening.** You held **Alt+A** and spoke, then opened the Settings window or
+another Mutation dialog while Mutation was still working out the change. If that dialog
+is still open when Mutation has worked out the change, you hear the failure beep, and
+nothing is changed. The message says "A Mutation dialog, such as Settings, is still open,
+so nothing was changed."
+
+**What to do.** Close the dialog, then hold **Alt+A** and say it again. See
+[Changing settings by voice](voice-settings.md#when-it-does-not-work).
 
 ### The window of voice settings changes does not appear
 
@@ -105,7 +119,7 @@ of changes. Then apply or reject the changes. See
 Mutation could not read, even after being asked a second time. Nothing was changed.
 
 **What to do.** Try again in a moment. If it keeps happening, choose a different model in
-**Settings command model** on the **AI assistance** page in **Settings**.
+**Voice settings command model** on the **AI assistance** page in **Settings**.
 
 ### Dictation is slow, or fails with a timeout
 
@@ -758,7 +772,7 @@ working the way it did before. The main window tells you which service it is,
 with a message that starts "Your settings were saved, but".
 
 If you close Mutation with the wrong value still saved, Mutation still starts
-next time. It opens a message called **A Service Could Not Start** that names
+next time. It opens a message called **A service could not start** that names
 the service and says what is wrong with it. Everything else works as usual.
 Until you fix it:
 

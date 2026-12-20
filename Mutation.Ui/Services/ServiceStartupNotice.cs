@@ -17,7 +17,7 @@ public static class ServiceStartupNotice
 	public static string Title(IReadOnlyList<ServiceStartupIssue> issues)
 	{
 		ArgumentNullException.ThrowIfNull(issues);
-		return issues.Count == 1 ? "A Service Could Not Start" : "Some Services Could Not Start";
+		return issues.Count == 1 ? "A service could not start" : "Some services could not start";
 	}
 
 	public static string Message(IReadOnlyList<ServiceStartupIssue> issues)

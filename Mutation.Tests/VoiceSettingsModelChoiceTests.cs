@@ -49,3 +49,25 @@ public class VoiceSettingsModelChoiceTests
 		Assert.Equal(new[] { LlmSettings.DefaultModel }, VoiceSettingsModelChoice.Options(llm));
 	}
 }
+
+/// <summary>How each entry in the voice settings command model drop-down reads (issue #493).</summary>
+public class VoiceSettingsModelOptionTests
+{
+	[Fact]
+	public void The_default_model_is_marked_as_the_default()
+	{
+		var option = new VoiceSettingsModelOption(LlmSettings.DefaultModel);
+
+		Assert.True(option.IsDefault);
+		Assert.Equal(LlmSettings.DefaultModel + " (default)", option.ToString());
+	}
+
+	[Fact]
+	public void Another_model_shows_its_name_only()
+	{
+		var option = new VoiceSettingsModelOption("gpt-4.1");
+
+		Assert.False(option.IsDefault);
+		Assert.Equal("gpt-4.1", option.ToString());
+	}
+}
