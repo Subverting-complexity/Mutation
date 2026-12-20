@@ -76,9 +76,10 @@ to turn it off. Then press **Save**.
 
 **What's happening.** **Alt+A** only works while Mutation's main window is in front, and
 not while the Settings window, the prompt editor or another Mutation dialog is open. It
-also does nothing while another recording is running, or while Mutation is still busy
-with your last voice change; you then hear the failure beep and a message saying it is
-busy.
+also does nothing while another recording is running, or while the window that checks
+your last voice change is still open; you then hear the failure beep and a message saying
+it is busy. If you press **Alt+A** while Mutation is still working out your last change,
+it cancels that change instead, and nothing is changed.
 
 If a Mutation dialog is open when you hold **Alt+A**, you hear the failure beep, and
 Mutation says "Close the dialog first, then try again."
