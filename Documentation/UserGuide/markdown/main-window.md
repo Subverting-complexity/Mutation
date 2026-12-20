@@ -19,7 +19,9 @@ Top left is a single **Menu** button (the three-line "hamburger" icon). Press **
 | Item | What it does |
 |---|---|
 | **Settings** | Opens the Settings window. Same as pressing **Ctrl+Comma** from anywhere in Mutation. |
-| **Undo last voice settings change** | Puts all of your settings back to how they were just before your last change made by voice. It asks first, because anything you changed after that is undone too. Greyed out when there is nothing to undo. See [Changing settings by voice](voice-settings.md). |
+| **Change settings by voice** | Opens the [Changing settings by voice](voice-settings.md) chapter in your browser. The item shows your shortcut for it, for example **Change settings by voice (hold Alt+A)**. |
+| **Undo last voice settings change** | Puts all of your settings back to how they were just before your last change made by voice. It asks first, because anything you changed after that is undone too. It is always available; if there is nothing to undo, Mutation says so. See [Changing settings by voice](voice-settings.md). |
+| **Redo last voice settings undo** | Puts back the settings from just before your last undo, straight away. It is always available; if there is nothing to redo, Mutation says so. See [Putting back what you undid](voice-settings.md#putting-back-what-you-undid). |
 | **Debug** | A submenu with three "Simulate ... Crash" items, which exist so the developer can test error handling, and two items that open Mutation's log files: **Open Delivery and Hotkey Log** and **Open Error Log**. You only need these when you are reporting a problem. |
 
 See [The Settings window](settings.md) for what is inside Settings.

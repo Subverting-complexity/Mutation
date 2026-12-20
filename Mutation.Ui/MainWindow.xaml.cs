@@ -3165,6 +3165,14 @@ public sealed partial class MainWindow : Window, IDisposable
 
 
         private void ShowStatus(string title, string message, InfoBarSeverity severity)
+		=> ShowStatus(title, message, severity, autoDismiss: true);
+
+	/// <summary>
+	/// Shows a status. With <paramref name="autoDismiss"/> false the status stays until the
+	/// next status replaces it or code closes it, for a wait that can outlast the usual six
+	/// seconds, such as the voice settings command's AI step (issue #491).
+	/// </summary>
+	private void ShowStatus(string title, string message, InfoBarSeverity severity, bool autoDismiss)
         {
 		// Several callers pass an exception's own message straight through, so the
 		// InfoBar is the same redaction bypass the error dialog was (issue #242).
@@ -3182,7 +3190,8 @@ public sealed partial class MainWindow : Window, IDisposable
 			AutomationProperties.SetHelpText(StatusInfoBar, message);
 			AnnounceStatus(title, message, severity);
 			_statusDismissTimer.Stop();
-			_statusDismissTimer.Start();
+			if (autoDismiss)
+				_statusDismissTimer.Start();
 		}
 
 		if (DispatcherQueue.HasThreadAccess)
@@ -3290,6 +3299,12 @@ public sealed partial class MainWindow : Window, IDisposable
         if (_dialogQueue.IsBusy)
             AnnouncePendingDialog(dialog);
 
+        // The voice settings shortcut pressed in the dialog is answered, not ignored (issue #491).
+        // Bubbling and not for handled keys, so a control in the dialog that uses the keys,
+        // such as a shortcut editor that is recording, gets them first.
+        KeyEventHandler voiceShortcutListener = VoiceSettingsShortcutInDialog_KeyDown;
+        dialog.AddHandler(UIElement.KeyDownEvent, voiceShortcutListener, handledEventsToo: false);
+
         try
         {
             return (await _dialogQueue.EnqueueAsync(async () => await dialog.ShowAsync()), true);
@@ -3299,6 +3314,10 @@ public sealed partial class MainWindow : Window, IDisposable
             // Fallback safety if something else goes wrong with the dialog
             ShowStatus("Dialog Error", $"Failed to show dialog: {ex.Message}", InfoBarSeverity.Error);
             return (ContentDialogResult.None, false);
+        }
+        finally
+        {
+            dialog.RemoveHandler(UIElement.KeyDownEvent, voiceShortcutListener);
         }
     }
 
@@ -3935,10 +3954,15 @@ public sealed partial class MainWindow : Window, IDisposable
 	/// Opens the user guide's contents page in whatever browser the user has set as
 	/// their default. The guide ships beside the executable, so this works offline.
 	/// </summary>
-	private async void UserGuideButton_Click(object sender, RoutedEventArgs e)
-	{
-		UserGuideLocator.Result guide = UserGuideLocator.Locate(AppContext.BaseDirectory);
+	private async void UserGuideButton_Click(object sender, RoutedEventArgs e) =>
+		await OpenGuidePageAsync(UserGuideLocator.Locate(AppContext.BaseDirectory), "Opening the user guide in your browser.");
 
+	/// <summary>
+	/// Opens a page of the user guide in the default browser, or says why it could not. Shared
+	/// by the User guide button and the voice settings menu item (issue #491).
+	/// </summary>
+	private async Task OpenGuidePageAsync(UserGuideLocator.Result guide, string openingMessage)
+	{
 		if (!guide.Found)
 		{
 			BeepPlayer.Play(BeepType.Failure);
@@ -3956,11 +3980,11 @@ public sealed partial class MainWindow : Window, IDisposable
 					new System.Diagnostics.ProcessStartInfo(guide.IndexPath) { UseShellExecute = true });
 			});
 
-			ShowStatus("User guide", "Opening the user guide in your browser.", InfoBarSeverity.Informational);
+			ShowStatus("User guide", openingMessage, InfoBarSeverity.Informational);
 		}
 		catch (Exception ex)
 		{
-			ErrorLogger.LogError(nameof(UserGuideButton_Click), ex);
+			ErrorLogger.LogError(nameof(OpenGuidePageAsync), ex);
 			BeepPlayer.Play(BeepType.Failure);
 			ShowStatus(
 				"User guide",

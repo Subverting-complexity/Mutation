@@ -43,7 +43,7 @@ internal sealed class VoiceChangeConfirmation
 
 	/// <summary>
 	/// False when no change passed the checks. The window then offers only Close, because
-	/// Accept and Reject would both do nothing.
+	/// Apply changes and Reject would both do nothing.
 	/// </summary>
 	public bool HasChangesToApply => Changes.Count > 0;
 

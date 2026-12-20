@@ -5,7 +5,7 @@ using System.Linq;
 
 namespace CognitiveSupport;
 
-public enum BeepType { Start, Success, Failure, End, Mute, Unmute, Waiting }
+public enum BeepType { Start, Success, Failure, End, Mute, Unmute, Waiting, Working, ReviewReady }
 
 public static class BeepPlayer
 {
@@ -27,6 +27,18 @@ public static class BeepPlayer
 	// window by ear, silence reads as a shortcut that did not register (issue #312).
 	// Falling, where Success rises, so the two cannot be confused either.
 	public static readonly (int Frequency, int Duration)[] DefaultWaitingSequence = new[] { (440, 90), (350, 90) };
+
+	// One soft, low, short tick, repeated every few seconds while the AI model works out a
+	// voice settings change (issue #491). Short and low so it can sound for a long wait
+	// without wearing on the user, and one tone so it is not mistaken for the two-tone
+	// Waiting beep, which means the microphone is not open yet.
+	public const int DefaultWorkingFrequency = 400;
+	public const int DefaultWorkingDuration = 40;
+	// One clear middle tone when the voice settings confirmation window opens (issue #491).
+	// Between Waiting and Start in pitch, longer than Start, and a single tone where Success
+	// has two, so "the changes are ready to review" is not heard as "the changes were made".
+	public const int DefaultReviewReadyFrequency = 740;
+	public const int DefaultReviewReadyDuration = 120;
 
 	// Upper bound on how many times a beep is repeated in one PlayRepeated call. Keeps a
 	// runaway retry count from synthesizing a multi-second WAV the user has to sit through.
@@ -201,6 +213,8 @@ public static class BeepPlayer
 		BeepType.Mute => new[] { (DefaultMuteFrequency, DefaultMuteDuration) },
 		BeepType.Unmute => new[] { (DefaultUnmuteFrequency, DefaultUnmuteDuration) },
 		BeepType.Waiting => DefaultWaitingSequence,
+		BeepType.Working => new[] { (DefaultWorkingFrequency, DefaultWorkingDuration) },
+		BeepType.ReviewReady => new[] { (DefaultReviewReadyFrequency, DefaultReviewReadyDuration) },
 		_ => throw new ArgumentOutOfRangeException(nameof(type))
 	};
 

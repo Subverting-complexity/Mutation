@@ -137,6 +137,7 @@ footer{margin-top:3rem; padding-top:1rem; border-top:1px solid var(--rule); colo
 <li><a href="ai-prompts.html">Using AI prompts on your text</a></li>
 <li><a href="transcript-formatting.html">Automatic find-and-replace rules</a></li>
 <li><a href="timers.html">Timers</a></li>
+<li><a href="voice-settings.html">Changing settings by voice</a></li>
 <li><a href="keyboard-shortcuts.html">Keyboard shortcuts</a></li>
 <li><a href="settings.html">The Settings window</a></li>
 <li><a href="accessibility.html">Screen reader and accessibility notes</a></li>
@@ -201,6 +202,31 @@ example, <strong>Alt+E</strong> no longer opens the Edit menu.</p>
 <p><strong>What to do.</strong> Open <strong>Settings</strong>, go to <strong>Hotkeys</strong>, and give <strong>Hold to dictate</strong> or
 <strong>Hold to dictate and run the AI prompt</strong> a different combination, or press <strong>Clear</strong>
 to turn it off. Then press <strong>Save</strong>.</p>
+<h3 id="changing-settings-by-voice-does-nothing">Changing settings by voice does nothing</h3>
+<p><strong>What's happening.</strong> <strong>Alt+A</strong> only works while Mutation's main window is in front, and
+not while the Settings window, the prompt editor or another Mutation dialog is open. It
+also does nothing while another recording is running, or while the window that checks
+your last voice change is still open; you then hear the failure beep and a message saying
+it is busy. If you press <strong>Alt+A</strong> while Mutation is still working out your last change,
+it cancels that change instead, and nothing is changed.</p>
+<p>If a Mutation dialog is open when you hold <strong>Alt+A</strong>, you hear the failure beep, and
+Mutation says &quot;Close the dialog first, then try again.&quot;</p>
+<p><strong>What to do.</strong> Click in the main window and try again. If it still does nothing, open
+<strong>Settings</strong>, go to <strong>Hotkeys</strong>, and check that <strong>Voice settings command (main window
+only)</strong> is not empty. See <a href="voice-settings.html">Changing settings by voice</a>.</p>
+<h3 id="the-window-of-voice-settings-changes-does-not-appear">The window of voice settings changes does not appear</h3>
+<p><strong>What's happening.</strong> Windows sometimes opens a new window behind the app you are using.
+You still hear a short tone when the window of changes opens, and the status line says
+&quot;Your voice settings changes are ready. Switch to Mutation to review them.&quot; The main
+window cannot be used until you deal with the window of changes.</p>
+<p><strong>What to do.</strong> Press <strong>Alt+Tab</strong>, or click Mutation on the taskbar, to go to the window
+of changes. Then apply or reject the changes. See
+<a href="voice-settings.html#checking-the-changes">Changing settings by voice</a>.</p>
+<h3 id="changing-settings-by-voice-says-the-ai-model-could-not-work-it-out">Changing settings by voice says the AI model could not work it out</h3>
+<p><strong>What's happening.</strong> The AI model could not be reached, or it answered in a form
+Mutation could not read, even after being asked a second time. Nothing was changed.</p>
+<p><strong>What to do.</strong> Try again in a moment. If it keeps happening, choose a different model in
+<strong>Settings command model</strong> on the <strong>AI assistance</strong> page in <strong>Settings</strong>.</p>
 <h3 id="dictation-is-slow-or-fails-with-a-timeout">Dictation is slow, or fails with a timeout</h3>
 <p><strong>What's happening.</strong> Transcription happens over the internet, so a slow connection or
 a busy service makes it slow. Mutation retries a failed attempt, giving each retry a
@@ -735,12 +761,21 @@ services, the dictation (speech-to-text) services or OCR. A web address that is
 not a real web address is the usual cause, for example in a dictation service's
 <strong>Base domain</strong> box. Your settings are saved, but Mutation keeps that service
 working the way it did before. The main window tells you which service it is,
-with a message that starts &quot;Your settings were saved, but&quot;. Put it right before
-you close Mutation: if the wrong value is still saved, Mutation shows an error
-the next time it starts and does not open.</p>
-<p><strong>What to do.</strong> Open <strong>Settings</strong> with <strong>Ctrl+Comma</strong> and check what you changed
-for that service. Fix it and press <strong>Save</strong> again. Mutation tries again every time
-you save.</p>
+with a message that starts &quot;Your settings were saved, but&quot;.</p>
+<p>If you close Mutation with the wrong value still saved, Mutation still starts
+next time. It opens a message called <strong>A Service Could Not Start</strong> that names
+the service and says what is wrong with it. Everything else works as usual.
+Until you fix it:</p>
+<ul>
+<li>A broken dictation service is left out of the list of speech services. If it
+was the one you used, Mutation picks the first one in the list for now.</li>
+<li>If the AI services or OCR are the problem, each time you use them Mutation
+tells you they could not be started, and why.</li>
+</ul>
+<p><strong>What to do.</strong> In the startup message, choose <strong>Open Settings</strong> to go straight
+to the right page. Or open <strong>Settings</strong> at any time with <strong>Ctrl+Comma</strong>. Check
+what you changed for that service, fix it, and press <strong>Save</strong>. The service
+starts working as soon as you save, with no restart.</p>
 <h3 id="the-temp-directory-box-wont-accept-what-i-typed">The temp directory box won't accept what I typed</h3>
 <p><strong>What's happening.</strong> The <strong>Temp directory</strong> on the <strong>Speech to Text</strong> page is the
 folder your recordings are written to. It has to be a full path that starts with a

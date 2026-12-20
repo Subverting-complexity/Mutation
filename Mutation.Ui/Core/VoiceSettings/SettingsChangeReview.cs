@@ -18,13 +18,18 @@ namespace Mutation.Ui.Core.VoiceSettings;
 /// The value after the change, as the right value box shows it. "Item removed" for a removed
 /// list item.
 /// </param>
+/// <param name="Section">
+/// The Settings window page the setting is on, for example "Text to Speech" (issue #490).
+/// Empty only for a change built by hand, as some tests do.
+/// </param>
 internal sealed record AcceptedSettingChange(
 	ProposedSettingChange Proposal,
 	string Summary,
 	string Label,
 	string Path,
 	string CurrentValue,
-	string NewValue);
+	string NewValue,
+	string Section = "");
 
 /// <summary>
 /// The result of checking a set of proposed changes (issue #476): the changes that may be

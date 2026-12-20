@@ -1,7 +1,9 @@
 using System;
+using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using CognitiveSupport;
 using Microsoft.UI;
+using Microsoft.UI.Dispatching;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
@@ -23,18 +25,27 @@ namespace Mutation.Ui.Views;
 /// one closes, and gets focus back when it does. The user can resize it.
 /// </para>
 /// <para>
-/// Each change is a row with a tick box, ticked by default, a label, the setting path, and
-/// the current and new values in read-only text boxes, so long prompt text can be read and
-/// ZoomText can follow the text cursor in them. Each row is one group for a screen reader,
-/// named with the label, both values and whether it is ticked. A part of the instruction
-/// that will not be applied is an information row with the reason and no tick box.
+/// Each change is a row with a tick box, ticked by default, a label with its Settings page,
+/// where to find the setting in the Settings window, and the current and new values in
+/// read-only text boxes, so long prompt text can be read and ZoomText can follow the text
+/// cursor in them. Each row is one group for a screen reader, named with the label, the page
+/// and both values; the tick box says whether it is ticked (issue #490). A part of the
+/// instruction that will not be applied is an information row with the reason and no tick
+/// box, under its own heading, "These parts were not changed".
 /// </para>
 /// <para>
-/// Accept has focus when the window opens, so Enter accepts. Accept applies only the ticked
-/// rows; Reject, Escape and the window's close button apply nothing. With nothing to apply,
-/// the window shows only the instruction, the information rows and Close. Accept with every
-/// row unticked applies nothing either, and closes the window; <see cref="ShowAsync"/> says
-/// which of these happened, so the main window can say it out loud (issue #478).
+/// Apply changes has focus when the window opens, so Enter applies, and it sums up the window
+/// in its description. It applies only the ticked rows; Reject, Escape and the window's close
+/// button apply nothing. With nothing to apply, the window shows only the instruction, the
+/// information rows under the heading "Nothing in your request can be changed", and Close.
+/// Apply changes with every row unticked applies nothing either, and closes the window;
+/// <see cref="ShowAsync"/> says which of these happened, so the main window can say it out
+/// loud (issue #478). When the settings changed after the voice command was checked, only
+/// Close is left, with focus on it, because applying again could never work.
+/// </para>
+/// <para>
+/// Which buttons and headings show, and what the buttons say, comes from
+/// <see cref="VoiceConfirmationLayout"/>; this window only copies it onto its controls.
 /// </para>
 /// </summary>
 public sealed partial class VoiceSettingsConfirmationWindow : Window
@@ -48,6 +59,17 @@ public sealed partial class VoiceSettingsConfirmationWindow : Window
 
 	// Holds the main window disabled while this window is open. Null when no owner was given.
 	private OwnedModal? _modal;
+
+	// True once Apply failed because the settings changed after the voice command was checked.
+	private bool _settingsChangedMeanwhile;
+
+	private VoiceConfirmationLayout _layout = null!;
+
+	// Told once, when the window has opened, whether it came to the front (issue #491).
+	private Action<bool>? _onOpened;
+
+	[DllImport("user32.dll")]
+	private static extern IntPtr GetForegroundWindow();
 
 	/// <param name="confirmation">What to show: the instruction, the changes and the information rows.</param>
 	/// <param name="accept">
@@ -70,6 +92,7 @@ public sealed partial class VoiceSettingsConfirmationWindow : Window
 
 		FillLabels();
 		FillRows();
+		ApplyLayout();
 
 		IntPtr hWnd = WindowNative.GetWindowHandle(this);
 		Place(AppWindow.GetFromWindowId(Win32Interop.GetWindowIdFromWindow(hWnd)), ownerWindow);
@@ -86,6 +109,9 @@ public sealed partial class VoiceSettingsConfirmationWindow : Window
 			{
 				content.Loaded -= FocusDefaultButton;
 				DefaultButton.Focus(FocusState.Programmatic);
+				// Low priority, so Windows has finished deciding whether the window may come
+				// to the front before it is checked.
+				DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () => ReportOpened(hWnd));
 			}
 			content.Loaded += FocusDefaultButton;
 		}
@@ -99,59 +125,106 @@ public sealed partial class VoiceSettingsConfirmationWindow : Window
 	/// <summary>True once the ticked changes were applied.</summary>
 	public bool Applied => _result == VoiceConfirmationResult.Applied;
 
-	// How the window is closing. Rejected unless Accept says otherwise, so Escape and the
-	// close button need no code of their own.
+	// How the window is closing. Rejected unless Apply changes says otherwise, so Escape and
+	// the close button need no code of their own.
 	private VoiceConfirmationResult _result = VoiceConfirmationResult.Rejected;
 
 	/// <summary>
-	/// Opens the window and completes when it closes, saying how: applied, rejected, accepted
-	/// with nothing ticked, or closed with nothing to apply. The caller announces each one,
+	/// Opens the window and completes when it closes, saying how: applied, rejected, applied
+	/// with nothing ticked, closed with nothing to apply, or closed after the settings changed
+	/// meanwhile. The caller announces each one,
 	/// so no way out is silent (issue #478).
 	/// </summary>
+	/// <param name="onOpened">
+	/// Called once when the window has opened, with true when it came to the front. Windows
+	/// can keep a window behind the app the user is in, and then nobody would know it is
+	/// waiting, so the caller plays a sound and says so (issue #491).
+	/// </param>
 	internal static Task<VoiceConfirmationResult> ShowAsync(
 		VoiceChangeConfirmation confirmation,
 		Func<VoiceChangeConfirmation, VoiceSettingsOutcome> accept,
-		IntPtr ownerWindow)
+		IntPtr ownerWindow,
+		Action<bool>? onOpened = null)
 	{
 		var window = new VoiceSettingsConfirmationWindow(confirmation, accept, ownerWindow);
+		window._onOpened = onOpened;
 		window.Activate();
 		return window._closed.Task;
 	}
 
-	private Button DefaultButton => _confirmation.HasChangesToApply ? BtnAccept : BtnClose;
+	private void ReportOpened(IntPtr hWnd)
+	{
+		Action<bool>? onOpened = _onOpened;
+		_onOpened = null;
+		if (onOpened is null)
+			return;
+
+		try
+		{
+			onOpened(GetForegroundWindow() == hWnd);
+		}
+		catch (Exception ex)
+		{
+			// The window is open and works without the sound or the status.
+			ErrorLogger.LogError("Voice settings confirmation window opened", ex);
+		}
+	}
+
+	private Button DefaultButton => _layout.DefaultButton == VoiceConfirmationButton.Apply ? BtnApply : BtnClose;
 
 	private void FillLabels()
 	{
-		bool canApply = _confirmation.HasChangesToApply;
-
-		TxtHeading.Text = VoiceConfirmationText.Heading;
-		TxtHeading.Visibility = canApply ? Visibility.Visible : Visibility.Collapsed;
+		TxtHeading.Text = VoiceConfirmationText.ChangesHeading;
 
 		TxtInstruction.Header = VoiceConfirmationText.InstructionLabel;
 		TxtInstruction.Text = _confirmation.Instruction;
 		AutomationProperties.SetName(TxtInstruction, VoiceConfirmationText.InstructionLabel);
 
-		BtnAccept.Content = VoiceConfirmationText.Accept;
+		BtnApply.Content = VoiceConfirmationText.Apply;
 		BtnReject.Content = VoiceConfirmationText.Reject;
 		BtnClose.Content = VoiceConfirmationText.Close;
-		BtnAccept.Visibility = canApply ? Visibility.Visible : Visibility.Collapsed;
-		BtnReject.Visibility = canApply ? Visibility.Visible : Visibility.Collapsed;
-		BtnClose.Visibility = canApply ? Visibility.Collapsed : Visibility.Visible;
 	}
+
+	/// <summary>
+	/// Works out the buttons, headings and button descriptions for the window as it is now,
+	/// and shows them. Run on open, after each tick change, so the description of Apply
+	/// changes counts the ticks that are there, and after the settings changed meanwhile.
+	/// </summary>
+	private void ApplyLayout()
+	{
+		_layout = VoiceConfirmationLayout.For(
+			_confirmation.HasChangesToApply,
+			_confirmation.Ticked().Count,
+			_confirmation.Information.Count,
+			_settingsChangedMeanwhile);
+
+		TxtHeading.Visibility = Shown(_layout.ChangesHeadingVisible);
+		TxtNotChangedHeading.Text = _layout.NotChangedHeading;
+		TxtNotChangedHeading.Visibility = Shown(_layout.NotChangedHeadingVisible);
+
+		BtnApply.Visibility = Shown(_layout.ApplyVisible);
+		BtnReject.Visibility = Shown(_layout.RejectVisible);
+		BtnClose.Visibility = Shown(_layout.CloseVisible);
+		AutomationProperties.SetHelpText(BtnApply, _layout.ApplyHelpText);
+		AutomationProperties.SetHelpText(BtnClose, _layout.CloseHelpText);
+	}
+
+	private static Visibility Shown(bool visible) => visible ? Visibility.Visible : Visibility.Collapsed;
 
 	private void FillRows()
 	{
 		foreach (var row in _confirmation.Changes)
 			RowsPanel.Children.Add(ChangeRow(row));
 		foreach (string reason in _confirmation.Information)
-			RowsPanel.Children.Add(InformationRow(reason));
+			InfoPanel.Children.Add(InformationRow(reason));
 	}
 
-	private static UIElement ChangeRow(VoiceChangeRow row)
+	private UIElement ChangeRow(VoiceChangeRow row)
 	{
 		var change = row.Change;
 		var group = new AutomationGroup();
-		AutomationProperties.SetName(group, VoiceConfirmationText.RowName(change, row.IsTicked));
+		// Without the tick state: the tick box says that itself, so the name is never stale.
+		AutomationProperties.SetName(group, VoiceConfirmationText.RowName(change));
 
 		var grid = TwoColumnGrid(rows: 3);
 
@@ -160,7 +233,7 @@ public sealed partial class VoiceSettingsConfirmationWindow : Window
 			IsChecked = row.IsTicked,
 			Content = new TextBlock
 			{
-				Text = change.Label,
+				Text = VoiceConfirmationText.RowLabel(change),
 				TextWrapping = TextWrapping.Wrap,
 				Style = TextStyle("BodyStrongTextBlockStyle"),
 			},
@@ -169,22 +242,25 @@ public sealed partial class VoiceSettingsConfirmationWindow : Window
 		void OnTickChanged(object sender, RoutedEventArgs e)
 		{
 			row.IsTicked = tick.IsChecked == true;
-			// The tick box announces its own new state; the group's name is kept true for
-			// the next time focus enters the row.
-			AutomationProperties.SetName(group, VoiceConfirmationText.RowName(change, row.IsTicked));
+			// A problem from the last Apply was about the old ticks. Once the settings changed
+			// meanwhile, though, no tick can fix it, so that problem stays.
+			if (!_settingsChangedMeanwhile)
+				LiveMessage.Show(TxtProblem, null);
+			// Recounts the ticks in the description of Apply changes.
+			ApplyLayout();
 		}
 		tick.Checked += OnTickChanged;
 		tick.Unchecked += OnTickChanged;
 		Place(grid, tick, row: 0, column: 0, columnSpan: 2);
 
-		var path = new TextBlock
+		var location = new TextBlock
 		{
-			Text = change.Path,
+			Text = VoiceConfirmationText.LocationLine(change),
 			TextWrapping = TextWrapping.Wrap,
 			IsTextSelectionEnabled = true,
 			Style = TextStyle("CaptionTextBlockStyle"),
 		};
-		Place(grid, path, row: 1, column: 0, columnSpan: 2);
+		Place(grid, location, row: 1, column: 0, columnSpan: 2);
 
 		Place(grid, ValueBox(VoiceConfirmationText.CurrentValueLabel, VoiceConfirmationText.CurrentBoxName(change), change.CurrentValue), row: 2, column: 0);
 		Place(grid, ValueBox(VoiceConfirmationText.NewValueLabel, VoiceConfirmationText.NewBoxName(change), change.NewValue), row: 2, column: 1);
@@ -196,7 +272,8 @@ public sealed partial class VoiceSettingsConfirmationWindow : Window
 	private static UIElement InformationRow(string reason)
 	{
 		var group = new AutomationGroup();
-		AutomationProperties.SetName(group, VoiceConfirmationText.InformationName(reason));
+		// Only "Not changed": the reason is read once, from the Reason box.
+		AutomationProperties.SetName(group, VoiceConfirmationText.InformationName);
 
 		var grid = TwoColumnGrid(rows: 1);
 		var label = new TextBlock
@@ -292,29 +369,33 @@ public sealed partial class VoiceSettingsConfirmationWindow : Window
 		}
 
 		// Enter presses the default button from anywhere in the window, as in a standard
-		// Windows dialog, so a user who unticks a row with Space can accept at once. A button
+		// Windows dialog, so a user who unticks a row with Space can apply at once. A button
 		// with focus presses itself instead: Enter on Reject must reject.
 		if (e.Key == VirtualKey.Enter && e.OriginalSource is not Button)
 		{
 			e.Handled = true;
-			if (_confirmation.HasChangesToApply)
-				TryAccept();
+			if (_layout.DefaultButton == VoiceConfirmationButton.Apply)
+				TryApply();
 			else
-				CloseWithNothingToApply();
+				CloseWithoutApplying();
 		}
 	}
 
-	private void BtnAccept_Click(object sender, RoutedEventArgs e) => TryAccept();
+	private void BtnApply_Click(object sender, RoutedEventArgs e) => TryApply();
 
-	private void BtnReject_Click(object sender, RoutedEventArgs e)
+	// The same handler serves Close, which is shown when there is nothing to apply or the
+	// settings changed meanwhile.
+	private void BtnReject_Click(object sender, RoutedEventArgs e) => CloseWithoutApplying();
+
+	private void CloseWithoutApplying()
 	{
 		if (!_confirmation.HasChangesToApply)
 		{
-			// The same handler serves Close, which is shown only when there is nothing to apply.
 			CloseWithNothingToApply();
 			return;
 		}
 
+		// Rejected, or SettingsChangedMeanwhile when that is already set.
 		Close();
 	}
 
@@ -324,13 +405,13 @@ public sealed partial class VoiceSettingsConfirmationWindow : Window
 		Close();
 	}
 
-	private void TryAccept()
+	private void TryApply()
 	{
 		if (_confirmation.Ticked().Count == 0)
 		{
 			// Everything unticked: nothing is applied. The window closes and the main window
 			// says "No changes were ticked, so nothing was changed." out loud, so pressing
-			// Accept is never answered with silence that sounds like success (issue #478).
+			// Apply changes is never answered with silence that sounds like success (issue #478).
 			_result = VoiceConfirmationResult.NothingTicked;
 			Close();
 			return;
@@ -354,6 +435,19 @@ public sealed partial class VoiceSettingsConfirmationWindow : Window
 			return;
 		}
 
+		if (outcome.IsStale)
+		{
+			// Applying again would fail the same way, so only Close is left. Focus moves to it
+			// before Apply changes is hidden under it, so focus is never lost, and before the
+			// problem is shown, so the problem is the last thing read.
+			_settingsChangedMeanwhile = true;
+			_result = VoiceConfirmationResult.SettingsChangedMeanwhile;
+			BtnClose.Visibility = Visibility.Visible;
+			BtnClose.UpdateLayout();
+			BtnClose.Focus(FocusState.Programmatic);
+			ApplyLayout();
+		}
+
 		// Cleared first, so the same problem a second time is still a change and is read out.
 		LiveMessage.Show(TxtProblem, null);
 		LiveMessage.Show(TxtProblem, ErrorLogger.RedactSecrets(outcome.Problem ?? string.Empty));
@@ -362,6 +456,8 @@ public sealed partial class VoiceSettingsConfirmationWindow : Window
 	private void Window_Closed(object sender, WindowEventArgs args)
 	{
 		Closed -= Window_Closed;
+		// A window that closed before it was reported open has nothing left to announce.
+		_onOpened = null;
 		// Before the window goes, so Windows hands focus back to the main window.
 		_modal?.Release();
 		if (Content is FrameworkElement content)

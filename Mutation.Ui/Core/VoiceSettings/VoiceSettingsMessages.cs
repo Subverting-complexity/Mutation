@@ -118,6 +118,9 @@ internal static class VoiceSettingsMessages
 	public static string UndoFailed(string reason) =>
 		$"The last voice settings change could not be undone: {reason}";
 
+	public static string RedoFailed(string reason) =>
+		$"The last voice settings undo could not be redone: {reason}";
+
 	public static string TempDirectoryRefused(string problem) =>
 		$"{problem} The temp directory was not changed.";
 
@@ -151,6 +154,20 @@ internal static class VoiceSettingsMessages
 	public const string DialogOpen =
 		"A Mutation dialog, such as Settings, was opened while the change was worked out, so nothing was changed. Close the dialog, then give the voice settings command again.";
 
+	// Feedback during and around the command (issue #491).
+
+	/// <summary>Said when the user cancels the AI step with Escape or the shortcut.</summary>
+	public const string Cancelled = "Cancelled. Nothing was changed.";
+
+	/// <summary>
+	/// Said when the shortcut is held while a Mutation dialog is open. Separate from
+	/// <see cref="DialogOpen"/>, which is about a dialog opened while the change was worked out.
+	/// </summary>
+	public const string DialogOpenAtStart = "Close the dialog first, then try again.";
+
+	/// <summary>Said when the confirmation window opened but could not come to the front.</summary>
+	public const string ReadyBehind = "Your voice settings changes are ready. Switch to Mutation to review them.";
+
 	public const string Applied =
 		"Your settings were changed. To put them back, open the menu and choose Undo last voice settings change.";
 
@@ -168,7 +185,8 @@ internal static class VoiceSettingsMessages
 	public const string UndoQuestion =
 		"This puts all of your settings back to how they were just before your last voice settings change. "
 		+ "Any change you made after it is also undone, including changes made in the Settings window "
-		+ "and changes to your API keys. Do you want to undo it?";
+		+ "and changes to your API keys. Mutation saves your current settings first, so you can put them back "
+		+ "with Redo last voice settings undo. Do you want to undo it?";
 
 	public const string UndoConfirm = "Undo";
 
@@ -177,6 +195,12 @@ internal static class VoiceSettingsMessages
 	public const string Undone = "Your settings are back to how they were before your last voice settings change.";
 
 	public const string UndoCancelled = "Nothing was undone.";
+
+	public const string RedoTitle = "Redo last voice settings undo";
+
+	public const string NothingToRedo = "There is no voice settings undo to redo.";
+
+	public const string Redone = "Your settings are back to how they were just before your last undo.";
 
 	public static string Number(double value) => value.ToString("0.###", CultureInfo.InvariantCulture);
 }

@@ -137,6 +137,7 @@ footer{margin-top:3rem; padding-top:1rem; border-top:1px solid var(--rule); colo
 <li><a href="ai-prompts.html">Using AI prompts on your text</a></li>
 <li><a href="transcript-formatting.html">Automatic find-and-replace rules</a></li>
 <li><a href="timers.html">Timers</a></li>
+<li><a href="voice-settings.html">Changing settings by voice</a></li>
 <li><a href="keyboard-shortcuts.html" aria-current="page">Keyboard shortcuts</a></li>
 <li><a href="settings.html">The Settings window</a></li>
 <li><a href="accessibility.html">Screen reader and accessibility notes</a></li>
@@ -155,14 +156,15 @@ app you are in. You can be halfway through an email, a spreadsheet, or a video
 call, and the shortcut still fires. Mutation's own window does not need to be
 open, in front, or even visible. It just sits quietly in the background and
 listens.</p>
-<p>There is one exception, and it is noted in the tables below: <strong>Ctrl+Comma</strong> opens
-Settings, and that one only works when Mutation's own window is in front.</p>
+<p>There are a few exceptions, and they are noted in the tables below: <strong>Ctrl+Comma</strong>
+opens Settings, and <strong>Alt+A</strong> changes settings by voice. Those only work when
+Mutation's own window is in front.</p>
 <p>Every default shortcut listed here can be changed. Nothing is fixed.</p>
 <p>Most shortcuts act once per press. Holding the keys down a little too long does
 nothing extra — you will not start a second recording, or flip the mute back and
 forth, just because your fingers lingered. Let go and press again when you want it
 to happen a second time.</p>
-<p>The two <strong>hold to dictate</strong> shortcuts are different. They act both when you press
+<p>The two <strong>hold to dictate</strong> shortcuts, and <strong>Alt+A</strong> for changing settings by voice, are different. They act both when you press
 them and when you let go: recording starts on the press and stops on the release.
 See <a href="dictation.html#holding-a-shortcut-instead-of-pressing-twice">Holding a shortcut instead of pressing twice</a>.</p>
 <h2 id="the-full-list">The full list</h2>
@@ -222,6 +224,29 @@ See <a href="dictation.html#holding-a-shortcut-instead-of-pressing-twice">Holdin
 </tbody>
 </table>
 </div>
+<h3 id="changing-settings-by-voice">Changing settings by voice</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th scope="col">What it does</th>
+<th scope="col">Default shortcut</th>
+<th scope="col">More about it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hold, say what to change in your settings, and let go (only when Mutation's window is in front)</td>
+<td><strong>Alt+A</strong></td>
+<td><a href="voice-settings.html">Changing settings by voice</a></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>On the Hotkeys page this row is called <strong>Voice settings command (main window only)</strong>.
+Because it only works in Mutation's own window, other apps still get <strong>Alt+A</strong>. It
+cannot be the same as a button's access key in the main window (the letter you press
+with <strong>Alt</strong> to press that button, such as <strong>Alt</strong>, <strong>R</strong> for <strong>Record</strong>). If it is, a
+note under the row names the button. Clear the box to turn the command off.</p>
 <h3 id="screenshots-and-ocr">Screenshots and OCR</h3>
 <div class="table-wrap"><table>
 <thead>
@@ -445,6 +470,9 @@ Mutation compares the keys, not the spelling, so writing one as
 <strong>Ctrl+Shift+A</strong> and the other as <strong>Shift+Ctrl+A</strong> is still caught. The check covers
 the whole page at once, so a shortcut at the top and a router mapping's &quot;From&quot; box at
 the bottom claiming the same keys are both flagged.</li>
+<li><strong>The voice settings shortcut on a button's access key</strong> — a note appears under
+the row naming the button, for example <strong>Also used by the main window's Record
+button</strong>. Pressing it would press that button too, so pick another letter.</li>
 <li><strong>The same combination as one of your prompt shortcuts</strong> — a note appears under
 the row naming the prompt, for example <strong>Also used by the LLM prompt &quot;Summarize&quot;</strong>.
 Prompt shortcuts are set in the prompt window rather than on this page, so there is

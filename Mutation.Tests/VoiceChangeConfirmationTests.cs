@@ -134,7 +134,7 @@ public class VoiceChangeConfirmationTests : IDisposable
 	private VoiceSettingsChangeReviewer Reviewer() => new(_live);
 
 	private VoiceChangeAcceptance Acceptance() =>
-		new(_settings, Reviewer(), new VoiceSettingsApplier(_settings, _manager, Reviewer(), _backups, null));
+		new(_settings, Reviewer(), new VoiceSettingsApplier(_settings, _manager, Reviewer(), _backups, new SettingsBackupStore(_file.FilePath, _clock, SettingsBackupStore.BeforeUndoKind), null));
 
 	private static ProposedSettingChange Rate(int rate) => new(SettingOperation.Set, "TextToSpeechSettings.Rate", rate);
 

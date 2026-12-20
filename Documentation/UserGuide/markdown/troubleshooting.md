@@ -76,13 +76,28 @@ to turn it off. Then press **Save**.
 
 **What's happening.** **Alt+A** only works while Mutation's main window is in front, and
 not while the Settings window, the prompt editor or another Mutation dialog is open. It
-also does nothing while another recording is running, or while Mutation is still busy
-with your last voice change; you then hear the failure beep and a message saying it is
-busy.
+also does nothing while another recording is running, or while the window that checks
+your last voice change is still open; you then hear the failure beep and a message saying
+it is busy. If you press **Alt+A** while Mutation is still working out your last change,
+it cancels that change instead, and nothing is changed.
+
+If a Mutation dialog is open when you hold **Alt+A**, you hear the failure beep, and
+Mutation says "Close the dialog first, then try again."
 
 **What to do.** Click in the main window and try again. If it still does nothing, open
 **Settings**, go to **Hotkeys**, and check that **Voice settings command (main window
 only)** is not empty. See [Changing settings by voice](voice-settings.md).
+
+### The window of voice settings changes does not appear
+
+**What's happening.** Windows sometimes opens a new window behind the app you are using.
+You still hear a short tone when the window of changes opens, and the status line says
+"Your voice settings changes are ready. Switch to Mutation to review them." The main
+window cannot be used until you deal with the window of changes.
+
+**What to do.** Press **Alt+Tab**, or click Mutation on the taskbar, to go to the window
+of changes. Then apply or reject the changes. See
+[Changing settings by voice](voice-settings.md#checking-the-changes).
 
 ### Changing settings by voice says the AI model could not work it out
 
