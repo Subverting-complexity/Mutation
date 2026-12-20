@@ -84,6 +84,10 @@ it cancels that change instead, and nothing is changed.
 If a Mutation dialog is open when you hold **Alt+A**, you hear the failure beep, and
 Mutation says "Close the dialog first, then try again."
 
+If a Mutation dialog, such as the Settings window, is still open when Mutation has
+worked out your change, you also hear the failure beep, and nothing is changed. Close
+the dialog, then hold **Alt+A** and say it again.
+
 **What to do.** Click in the main window and try again. If it still does nothing, open
 **Settings**, go to **Hotkeys**, and check that **Voice settings command (main window
 only)** is not empty. See [Changing settings by voice](voice-settings.md).

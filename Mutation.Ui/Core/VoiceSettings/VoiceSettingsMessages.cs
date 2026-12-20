@@ -152,7 +152,7 @@ internal static class VoiceSettingsMessages
 		"Mutation is still busy with a recording or with the last voice settings command, so this one did not start.";
 
 	public const string DialogOpen =
-		"A Mutation dialog, such as Settings, was opened while the change was worked out, so nothing was changed. Close the dialog, then give the voice settings command again.";
+		"A Mutation dialog, such as Settings, is still open, so nothing was changed. Close the dialog, then give the voice settings command again.";
 
 	// Feedback during and around the command (issue #491).
 
@@ -161,7 +161,7 @@ internal static class VoiceSettingsMessages
 
 	/// <summary>
 	/// Said when the shortcut is held while a Mutation dialog is open. Separate from
-	/// <see cref="DialogOpen"/>, which is about a dialog opened while the change was worked out.
+	/// <see cref="DialogOpen"/>, which is about a dialog still open when the change has been worked out.
 	/// </summary>
 	public const string DialogOpenAtStart = "Close the dialog first, then try again.";
 
