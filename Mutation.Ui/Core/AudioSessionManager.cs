@@ -346,7 +346,9 @@ public class AudioSessionManager : IDisposable
                 // started; announcing earlier would tell a screen-reader user
                 // the microphone is live while a lingering transcription still
                 // holds the recorder lock and audio is being lost.
-                var session = await _speechManager.StartRecordingAsync(_audioDeviceManager.MicrophoneDeviceIndex);
+                // The purpose goes into the recording's file name, so a Retry on it from the
+                // history, even after a restart, still knows it was a voice command (issue #486).
+                var session = await _speechManager.StartRecordingAsync(_audioDeviceManager.MicrophoneDeviceIndex, purpose: purpose);
                 StatusMessage?.Invoke(this, levelResult.Failed
                     ? "Listening — but the pinned microphone level could not be applied; recording at the current level."
                     : "Listening for audio...");
@@ -459,24 +461,45 @@ public class AudioSessionManager : IDisposable
             return;
         }
 
-        if (SelectedSession == null)
+        // Captured once, so the recording transcribed and the purpose that decides where its
+        // transcript goes cannot come from two different selections.
+        SpeechSession? session = SelectedSession;
+        if (session == null)
         {
             StatusMessage?.Invoke(this, "No session available to retry.");
             return;
         }
 
+        // A recording made for the voice settings command is retried as that command, never
+        // as a dictation: its words are an instruction, and pasting them is the one thing the
+        // command promises not to do (issue #486).
+        RetryTranscriptionPlan plan = RetryTranscriptionPlanner.For(session);
         bool cancelled = false;
+        bool nothingDelivered = false;
         try
         {
             StopPlayback();
-            StatusMessage?.Invoke(this, "Transcribing your recording...");
-            RaiseStateChanged(RecordingActivity.Transcribing);
+            StatusMessage?.Invoke(this, plan.StartStatus);
+            RaiseStateChanged(RecordingActivity.Transcribing, plan.Purpose);
 
-            string text = await _speechManager.TranscribeExistingRecordingAsync(activeService, SelectedSession, prompt, cancellationToken);
-            // Retry doesn't apply LLM processing — pass raw text only so
-            // FinalizeTranscript applies rules-based formatting as usual.
-            TranscriptReady?.Invoke(this, new TranscriptResult(text));
-            StatusMessage?.Invoke(this, "Transcript refreshed from the selected session.");
+            string text = await _speechManager.TranscribeExistingRecordingAsync(activeService, session, prompt, cancellationToken);
+            if (plan.Purpose == RecordingPurpose.VoiceSettingsCommand)
+            {
+                // The same path as the first attempt: the command works out the change, checks
+                // it and asks in its confirmation window. It shows its own status from here,
+                // so nothing more is said on this side to talk over it.
+                nothingDelivered = true;
+                VoiceCommandTranscriptReady?.Invoke(this, text);
+            }
+            else
+            {
+                // Retry doesn't apply LLM processing — pass raw text only so
+                // FinalizeTranscript applies rules-based formatting as usual.
+                TranscriptReady?.Invoke(this, new TranscriptResult(text));
+            }
+
+            if (plan.FinishedStatus is string finished)
+                StatusMessage?.Invoke(this, finished);
         }
         catch (OperationCanceledException)
         {
@@ -489,7 +512,7 @@ public class AudioSessionManager : IDisposable
         }
         finally
         {
-            RaiseStateChanged(cancelled ? RecordingActivity.Cancelled : RecordingActivity.Idle);
+            RaiseStateChanged(cancelled || nothingDelivered ? RecordingActivity.Cancelled : RecordingActivity.Idle, plan.Purpose);
         }
     }
 

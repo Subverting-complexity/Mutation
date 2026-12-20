@@ -128,6 +128,13 @@ internal static class VoiceSettingsMessages
 
 	public const string WorkingOut = "Working out the settings change you asked for...";
 
+	/// <summary>
+	/// Said when Retry is pressed on a recording made for the voice settings command (issue #486).
+	/// It runs the command again, so the user is told their words will not be pasted.
+	/// </summary>
+	public const string RetryingCommand =
+		"Transcribing the voice settings command again from the selected recording. Its words are not pasted.";
+
 	public const string NoInstruction = "Nothing was heard in the recording, so nothing was changed.";
 
 	public const string NothingMatched = "Nothing in your request matched a setting Mutation can change by voice, so nothing was changed.";
