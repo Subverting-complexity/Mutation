@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using CognitiveSupport;
@@ -111,7 +111,7 @@ public sealed partial class VoiceSettingsConfirmationWindow : Window
 				DefaultButton.Focus(FocusState.Programmatic);
 				// Low priority, so Windows has finished deciding whether the window may come
 				// to the front before it is checked.
-				DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () => ReportOpened(hWnd));
+				DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () => ReportOpened(hWnd));
 			}
 			content.Loaded += FocusDefaultButton;
 		}

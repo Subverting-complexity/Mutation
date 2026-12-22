@@ -1,4 +1,4 @@
-using CognitiveSupport;
+﻿using CognitiveSupport;
 using CognitiveSupport.VoiceSettings;
 using Mutation.Ui.Core.VoiceSettings;
 using Newtonsoft.Json.Linq;
@@ -308,7 +308,7 @@ public class VoiceSettingsChangeReviewerTests
 		var review = Review(Set("SpeechToTextSettings.TempDirectory", folder));
 
 		Assert.Empty(review.Accepted);
-		Assert.True(Assert.Single(review.Information).EndsWith(" The temp directory was not changed.", StringComparison.Ordinal));
+		Assert.EndsWith(" The temp directory was not changed.", Assert.Single(review.Information), StringComparison.Ordinal);
 		Assert.Equal(@"%USERPROFILE%\Mutation", review.Candidate.SpeechToTextSettings!.TempDirectory);
 	}
 
@@ -552,7 +552,7 @@ public class VoiceSettingsChangeReviewerTests
 		}));
 
 		Assert.Empty(refused.Accepted);
-		Assert.True(Assert.Single(refused.Information).EndsWith(" The new AI model was not added.", StringComparison.Ordinal));
+		Assert.EndsWith(" The new AI model was not added.", Assert.Single(refused.Information), StringComparison.Ordinal);
 		Assert.Equal(2, refused.Candidate.LlmSettings!.Models.Count);
 
 		var accepted = Review(Add("LlmSettings.Models", new JObject

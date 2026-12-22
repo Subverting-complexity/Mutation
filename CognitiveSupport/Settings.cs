@@ -32,6 +32,9 @@ public class AudioSettings
 {
 	private CustomBeepSettingsData? customBeepSettings;
 
+	[SettingRange(0, 30)]
+	public double RecordingBoostDb { get; set; } = 0;
+
 	[VoiceChoices(VoiceChoiceSource.Microphones)]
 	public string? ActiveCaptureDeviceFullName { get; set; }
 	[HotkeySetting]
