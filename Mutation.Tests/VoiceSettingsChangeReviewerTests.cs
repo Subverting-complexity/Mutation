@@ -1,4 +1,4 @@
-using CognitiveSupport;
+﻿using CognitiveSupport;
 using CognitiveSupport.VoiceSettings;
 using Mutation.Ui.Core.VoiceSettings;
 using Newtonsoft.Json.Linq;

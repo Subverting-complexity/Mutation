@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <UserControl
 	x:Class="Mutation.Ui.Views.SettingsUi.Pages.AudioSettingsPage"
 	xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
@@ -22,6 +22,15 @@
 			<Button VerticalAlignment="Bottom" Click="BtnResetMicViz_Click" ToolTipService.ToolTip="Reset to default" AutomationProperties.Name="Reset microphone visualization">
 				<FontIcon Glyph="&#xE72C;" FontFamily="Segoe Fluent Icons" FontSize="12" AutomationProperties.AccessibilityView="Raw" />
 			</Button>
+		</StackPanel>
+
+		<StackPanel Spacing="6">
+			<TextBlock Text="Recording input boost (dB)" Style="{StaticResource BodyStrongTextBlockStyle}" />
+			<TextBlock Text="Increase the volume of recordings made in Mutation. 0 dB leaves the input unchanged. Higher values can distort loud audio." TextWrapping="Wrap" />
+			<NumberBox x:Name="NbRecordingBoost" Minimum="0" Maximum="30" SmallChange="1" LargeChange="5"
+				Width="160" HorizontalAlignment="Left" SpinButtonPlacementMode="Inline"
+				AutomationProperties.Name="Recording input boost in decibels"
+				ValueChanged="NbRecordingBoost_ValueChanged" />
 		</StackPanel>
 
 		<controls:HotkeyEditor x:Name="HkMute" Header="Toggle microphone mute" />

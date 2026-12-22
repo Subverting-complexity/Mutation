@@ -40,7 +40,7 @@ public class SpeechToTextManager : IDisposable
 	private SpeechSession? _currentRecordingSession;
 
 	public SpeechToTextManager(Settings settings)
-		: this(settings, () => new CognitiveSupport.AudioRecorder())
+		: this(settings, () => new CognitiveSupport.AudioRecorder(settings.AudioSettings?.RecordingBoostDb ?? 0))
 	{
 	}
 

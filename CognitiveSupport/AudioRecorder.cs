@@ -10,6 +10,7 @@ namespace CognitiveSupport;
 public class AudioRecorder : IAudioRecorder
 {
 	private readonly Func<int, IAudioCaptureSource> _captureSourceFactory;
+	private readonly double _recordingGain;
 	private IAudioCaptureSource? _waveIn;
 	private IOpusEncoder? _encoder;
 	private OpusOggWriteStream? _oggStream;
@@ -58,17 +59,19 @@ public class AudioRecorder : IAudioRecorder
 	// StartRecording so no partial-frame remainder bleeds from one recording into the next.
 	private PcmFrameSplitter? _pcmFrameSplitter;
 
-	public AudioRecorder()
+	public AudioRecorder(double recordingBoostDb = 0)
 		: this(deviceIndex => new WaveInCaptureSource(
 			deviceIndex,
 			new WaveFormat(SampleRate, 16, Channels),
-			BufferMilliseconds))
+			BufferMilliseconds), recordingBoostDb)
 	{
 	}
 
-	internal AudioRecorder(Func<int, IAudioCaptureSource> captureSourceFactory)
+	internal AudioRecorder(Func<int, IAudioCaptureSource> captureSourceFactory, double recordingBoostDb = 0)
 	{
 		_captureSourceFactory = captureSourceFactory ?? throw new ArgumentNullException(nameof(captureSourceFactory));
+		double boost = double.IsFinite(recordingBoostDb) ? Math.Clamp(recordingBoostDb, 0, 30) : 0;
+		_recordingGain = Math.Pow(10, boost / 20);
 	}
 
 	public void StartRecording(int captureDeviceIndex, string outputFile, SilenceTrimmerOptions? silenceOptions = null)
@@ -176,8 +179,14 @@ public class AudioRecorder : IAudioRecorder
 
 	private void EmitFrame(short[] frame)
 	{
+		if (_recordingGain != 1)
+		{
+			for (int i = 0; i < frame.Length; i++)
+				frame[i] = (short)Math.Clamp(Math.Round(frame[i] * _recordingGain), short.MinValue, short.MaxValue);
+		}
+
 		if (_silenceTrimmer is null)
-			_oggStream?.WriteSamples(frame, 0, frame.Length);
+			WriteFrame(frame);
 		else
 			_silenceTrimmer.ProcessFrame(frame, WriteFrame);
 	}

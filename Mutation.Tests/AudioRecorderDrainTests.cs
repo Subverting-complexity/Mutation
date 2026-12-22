@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
@@ -96,6 +96,39 @@ public class AudioRecorderDrainTests : IDisposable
 		}
 
 		Assert.InRange(DecodedFrames(path), 9, 11);
+	}
+
+	[Fact]
+	public void Recording_boost_increases_encoded_audio_level()
+	{
+		double RecordAndMeasure(double boost)
+		{
+			using var capture = new FakeCaptureSource();
+			string path = Path.Combine(_workingDirectory, $"boost-{boost}.ogg");
+			using (var recorder = new AudioRecorder(_ => capture, boost))
+			{
+				recorder.StartRecording(0, path);
+				capture.Deliver(Tone(frames: 25));
+				capture.ReleaseDrain();
+				recorder.StopRecording();
+				Assert.Null(recorder.CaptureException);
+			}
+			double sumSquares = 0;
+			int count = 0;
+			OggOpusPcmDecoder.DecodeToMonoPcm(path, frame =>
+			{
+				foreach (var sample in frame)
+				{
+					sumSquares += (double)sample * sample;
+					count++;
+				}
+			});
+			return Math.Sqrt(sumSquares / count);
+		}
+
+		double normal = RecordAndMeasure(0);
+		double boosted = RecordAndMeasure(6);
+		Assert.InRange(boosted / normal, 1.7, 2.3);
 	}
 
 	private static byte[] Tone(int frames)

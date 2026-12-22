@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using CognitiveSupport;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -31,6 +31,7 @@ public sealed partial class AudioSettingsPage : UserControl
 		{
 			var aud = _settings.AudioSettings ??= new AudioSettings();
 			ToggleMicViz.IsOn = aud.EnableMicrophoneVisualization;
+			NbRecordingBoost.Value = double.IsFinite(aud.RecordingBoostDb) ? Math.Clamp(aud.RecordingBoostDb, 0, 30) : 0;
 			HkMute.Hotkey = aud.MicrophoneToggleMuteHotKey ?? string.Empty;
 
 			var beeps = aud.CustomBeepSettings ??= new AudioSettings.CustomBeepSettingsData();
@@ -45,6 +46,12 @@ public sealed partial class AudioSettingsPage : UserControl
 			TxtBeepUnmute.Text = beeps.BeepUnmuteFile ?? string.Empty;
 		}
 		finally { _suppressEvents = false; }
+	}
+
+	private void NbRecordingBoost_ValueChanged(NumberBox sender, NumberBoxValueChangedEventArgs args)
+	{
+		if (_suppressEvents || !double.IsFinite(args.NewValue)) return;
+		(_settings.AudioSettings ??= new AudioSettings()).RecordingBoostDb = Math.Clamp(args.NewValue, 0, 30);
 	}
 
 	private void BtnResetMicViz_Click(object sender, RoutedEventArgs e)
