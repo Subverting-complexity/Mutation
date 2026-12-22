@@ -262,10 +262,8 @@ public sealed partial class MainWindow : Window, IDisposable
             _audioDeviceManager,
             _settings,
             _settingsManager,
-            MicWaveformPlot,
+            MicLevelBars,
             MicWaveformOffLabel,
-            MicLevelMeter,
-            RmsLevelBar,
             MicPulseOverlay,
             ShowStatus);
         _microphoneVisualization.Initialize();

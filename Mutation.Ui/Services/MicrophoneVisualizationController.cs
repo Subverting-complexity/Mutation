@@ -4,8 +4,6 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Mutation.Ui.Core;
 using NAudio.Wave;
-using ScottPlot.Plottables;
-using ScottPlot.WinUI;
 using System;
 using XamlRectangle = Microsoft.UI.Xaml.Shapes.Rectangle;
 
@@ -23,10 +21,9 @@ internal sealed class MicrophoneVisualizationController : IDisposable
 	private readonly AudioDeviceManager _audioDeviceManager;
 	private readonly Settings _settings;
 	private readonly ISettingsManager _settingsManager;
-	private readonly WinUIPlot _waveformPlot;
+	private readonly Grid _levelBars;
+	private readonly XamlRectangle[] _bars = new XamlRectangle[39];
 	private readonly TextBlock? _offLabel;
-	private readonly Grid? _levelMeter;
-	private readonly XamlRectangle? _rmsLevelBar;
 	private readonly XamlRectangle? _pulseOverlay;
 	private readonly Action<string, string, InfoBarSeverity> _showStatus;
 
@@ -53,7 +50,6 @@ internal sealed class MicrophoneVisualizationController : IDisposable
 	// that has already been shut down.
 	private bool _captureDisposed;
 
-	private Signal? _waveformSignal;
 
 	// Null until Initialize() runs, and again after Dispose() — the capture callback and the
 	// render tick both check it rather than inspecting array lengths.
@@ -69,10 +65,8 @@ internal sealed class MicrophoneVisualizationController : IDisposable
 		AudioDeviceManager audioDeviceManager,
 		Settings settings,
 		ISettingsManager settingsManager,
-		WinUIPlot waveformPlot,
+		Grid levelBars,
 		TextBlock? offLabel,
-		Grid? levelMeter,
-		XamlRectangle? rmsLevelBar,
 		XamlRectangle? pulseOverlay,
 		Action<string, string, InfoBarSeverity> showStatus)
 	{
@@ -80,10 +74,8 @@ internal sealed class MicrophoneVisualizationController : IDisposable
 		_audioDeviceManager = audioDeviceManager ?? throw new ArgumentNullException(nameof(audioDeviceManager));
 		_settings = settings ?? throw new ArgumentNullException(nameof(settings));
 		_settingsManager = settingsManager ?? throw new ArgumentNullException(nameof(settingsManager));
-		_waveformPlot = waveformPlot ?? throw new ArgumentNullException(nameof(waveformPlot));
+		_levelBars = levelBars ?? throw new ArgumentNullException(nameof(levelBars));
 		_offLabel = offLabel;
-		_levelMeter = levelMeter;
-		_rmsLevelBar = rmsLevelBar;
 		_pulseOverlay = pulseOverlay;
 		_showStatus = showStatus ?? throw new ArgumentNullException(nameof(showStatus));
 
@@ -115,18 +107,31 @@ internal sealed class MicrophoneVisualizationController : IDisposable
 
 		_samples = new WaveformSampleBuffer(WaveformWindowSampleCount);
 
-		var plot = _waveformPlot.Plot;
-		plot.Clear();
-		_waveformSignal = plot.Add.Signal(_samples.RenderBuffer);
-		plot.Axes.SetLimitsX(0, Math.Max(1, WaveformWindowSampleCount - 1));
-		plot.Axes.SetLimitsY(-1, 1);
-		plot.HideGrid();
-		_waveformPlot.Refresh();
-		if (_settings.AudioSettings != null && !VisualizationEnabled)
+		if (_levelBars.Children.Count == 0)
 		{
-			_waveformPlot.Visibility = Visibility.Collapsed;
-			if (_offLabel != null) _offLabel.Visibility = Visibility.Visible;
+			for (int i = 0; i < _bars.Length; i++)
+			{
+				_levelBars.ColumnDefinitions.Add(new ColumnDefinition());
+				var bar = new XamlRectangle
+				{
+					Height = 3,
+					MaxWidth = 10,
+					Margin = new Thickness(2, 0, 2, 0),
+					RadiusX = 4,
+					RadiusY = 4,
+					VerticalAlignment = VerticalAlignment.Bottom
+				};
+				bar.Fill = (Microsoft.UI.Xaml.Media.Brush)Application.Current.Resources["PrimaryBrush"];
+				Grid.SetColumn(bar, i);
+				_levelBars.Children.Add(bar);
+				_bars[i] = bar;
+			}
 		}
+		foreach (var bar in _bars)
+			bar.Height = 3;
+		_levelBars.Visibility = VisualizationEnabled ? Visibility.Visible : Visibility.Collapsed;
+		if (_offLabel != null)
+			_offLabel.Visibility = VisualizationEnabled ? Visibility.Collapsed : Visibility.Visible;
 
 		_waveformTimer.Restart();
 	}
@@ -301,6 +306,7 @@ internal sealed class MicrophoneVisualizationController : IDisposable
 		else
 		{
 			Dispose();
+			_levelBars.Visibility = Visibility.Collapsed;
 			if (_offLabel != null)
 				_offLabel.Visibility = Visibility.Visible;
 		}
@@ -318,73 +324,33 @@ internal sealed class MicrophoneVisualizationController : IDisposable
 
 		_waveformTimer.Stop();
 
-		_waveformSignal = null;
 		_samples = null;
 	}
 
 	private void WaveformTimer_Tick(DispatcherQueueTimer sender, object args)
 	{
-		if (!VisualizationEnabled)
-		{
-			if (_waveformPlot.Visibility != Visibility.Collapsed)
-				_waveformPlot.Visibility = Visibility.Collapsed;
-			if (_offLabel != null)
-				_offLabel.Visibility = Visibility.Visible;
-			if (_rmsLevelBar != null)
-				_rmsLevelBar.Height = 0;
-			return;
-		}
-
-		if (_waveformPlot.Visibility != Visibility.Visible)
-			_waveformPlot.Visibility = Visibility.Visible;
-		if (_offLabel != null && _offLabel.Visibility == Visibility.Visible)
-			_offLabel.Visibility = Visibility.Collapsed;
-
-		// Nothing new has been captured since the last frame — the plot, meter, and
-		// pulse overlay are all still showing the last rendered state, so there is
-		// nothing to redraw. Skip the buffer copy, RMS scan, ScottPlot refresh, and
-		// meter writes. This is the idle path whenever no capture is running (device
-		// not resolved, capture failed, or capture stopped) and it keeps that
-		// per-frame work — and the DispatcherQueue it shares with hotkey dispatch —
-		// free instead of spinning at ~30 FPS for the app's lifetime.
-		if (!_waveformRenderGate.ConsumeShouldRender())
-			return;
-
-		if (_samples is null)
+		if (!VisualizationEnabled || !_waveformRenderGate.ConsumeShouldRender() || _samples is null)
 			return;
 
 		int validSamples = _samples.Snapshot();
 		var levels = WaveformSampleBuffer.MeasureLevels(_samples.RenderBuffer, validSamples);
-
 		_waveformRms = levels.Rms;
 		_waveformPeak = levels.Peak;
 
-		if (_waveformSignal != null)
-			_waveformPlot.Refresh();
-
-		UpdateMicLevelMeter(levels.Peak, levels.Rms);
+		double height = Math.Max(3, _levelBars.ActualHeight);
+		for (int i = 0; i < _bars.Length; i++)
+		{
+			int start = i * _samples.RenderBuffer.Length / _bars.Length;
+			int end = (i + 1) * _samples.RenderBuffer.Length / _bars.Length;
+			double peak = 0;
+			for (int sample = start; sample < end; sample++)
+				peak = Math.Max(peak, Math.Abs(_samples.RenderBuffer[sample]));
+			_bars[i].Height = Math.Max(3, Math.Min(height, height * peak));
+		}
 
 		_waveformPulse = Math.Max(_waveformPulse * 0.85, Math.Min(1.0, levels.Peak));
 		if (_pulseOverlay != null)
 			_pulseOverlay.Opacity = _waveformPulse * 0.35;
-	}
-
-	private void UpdateMicLevelMeter(double peak, double rms)
-	{
-		if (_rmsLevelBar is null)
-			return;
-
-		double waveformHeight = _waveformPlot.ActualHeight;
-		if (double.IsNaN(waveformHeight) || waveformHeight <= 0)
-			waveformHeight = _waveformPlot.Height;
-
-		if (_levelMeter is not null && waveformHeight > 0)
-			_levelMeter.Height = waveformHeight;
-
-		double levelValue = rms;
-		levelValue = Math.Min(1.0, Math.Max(0, levelValue));
-
-		_rmsLevelBar.Height = waveformHeight * levelValue;
 	}
 
 	private void OnWaveformDataAvailable(object? sender, WaveInEventArgs e)
