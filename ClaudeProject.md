@@ -142,6 +142,12 @@ Skill the execute flow offers when a `needs-refinement` story is next:
 `feature-discovery` (default, code-aware spec+AC) or `grill`
 (lightweight Q&A, no codebase exploration).
 
+## AI Attribution (optional)
+
+| Setting        | Value     |
+| -------------- | --------- |
+| ai-attribution | `allowed` |
+
 ## Session Budget
 
 Up to ~300k tokens per session. A session may run stories one after
