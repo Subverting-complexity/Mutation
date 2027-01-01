@@ -344,6 +344,9 @@ Already have a service you want to switch to Microsoft? Create the resource in
 has your key. Expand your existing service instead of adding a new one, and carry on
 from number 5.
 
+Microsoft normally hides swear words by turning them into asterisks (little stars).
+Mutation asks Microsoft not to, so your text keeps swear words just as you said them.
+
 If Microsoft dictation fails straight away, the message tells you what is wrong. See
 [Microsoft dictation fails straight away](troubleshooting.md#microsoft-dictation-fails-straight-away)
 for what each message means.

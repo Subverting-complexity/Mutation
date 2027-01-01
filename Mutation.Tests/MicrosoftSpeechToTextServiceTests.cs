@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using CognitiveSupport;
 
 namespace Mutation.Tests;
@@ -169,6 +170,36 @@ public class MicrosoftSpeechToTextServiceTests
 			.EnumerateArray().Select(p => p.GetString()!).ToArray();
 		Assert.Equal(["Dr. Bosch", "Mutation", "ZoomText"], phrases);
 		Assert.DoesNotContain("punctuate", text);
+	}
+
+	// Issue #499: Azure masks swear words with asterisks unless told not to.
+	[Fact]
+	public async Task TheDefaultDefinitionIsExactlyTheProfanityFilterOffAndEnhancedMode()
+	{
+		var (service, handler, _, _) = CreateService(_ => Transcript("hello"));
+
+		await WithAudio(path => service.ConvertAudioToText("", path, CancellationToken.None));
+
+		var sent = JsonNode.Parse(handler.Requests[0].Parts["definition"].Text);
+		var expected = JsonNode.Parse("""
+			{ "profanityFilterMode": "None", "enhancedMode": { "enabled": true, "model": "MAI-Transcribe-2.5" } }
+			""");
+		Assert.True(JsonNode.DeepEquals(expected, sent), $"The definition sent was {sent?.ToJsonString()}");
+	}
+
+	[Theory]
+	[InlineData("MAI-Transcribe-2", "", false)]
+	[InlineData("", "keyterms: Dr. Bosch, Mutation.", true)]
+	public async Task TheProfanityFilterIsOffWhateverTheModelAndPrompt(string configured, string prompt, bool hasPhraseList)
+	{
+		var (service, handler, _, _) = CreateService(Endpoint, configured, _ => Transcript("hello"));
+
+		await WithAudio(path => service.ConvertAudioToText(prompt, path, CancellationToken.None));
+
+		using var definition = JsonDocument.Parse(handler.Requests[0].Parts["definition"].Text);
+		var root = definition.RootElement;
+		Assert.Equal("None", root.GetProperty("profanityFilterMode").GetString());
+		Assert.Equal(hasPhraseList, root.TryGetProperty("phraseList", out _));
 	}
 
 	// --- Response parsing ---

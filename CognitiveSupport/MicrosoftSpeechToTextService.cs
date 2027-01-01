@@ -141,14 +141,23 @@ public class MicrosoftSpeechToTextService : ISpeechToTextService
 		new($"{endpoint}/speechtotext/transcriptions:transcribe?api-version={ApiVersion}");
 
 	/// <summary>
-	/// The <c>definition</c> part: enhanced mode naming the model, and the keyterms as a
-	/// phrase list when there are any. No <c>locales</c>, so the model detects the language
-	/// itself, and nothing else from the prompt, because the model takes no free text.
+	/// Sent as <c>profanityFilterMode</c>. Left unset, Azure uses <c>Masked</c> and turns
+	/// swear words into asterisks, so dictation would not give back what was said. Azure
+	/// takes the mode on each request, not from the resource, so every request sends it.
+	/// </summary>
+	internal const string ProfanityFilterMode = "None";
+
+	/// <summary>
+	/// The <c>definition</c> part: the profanity filter off, enhanced mode naming the model,
+	/// and the keyterms as a phrase list when there are any. No <c>locales</c>, so the model
+	/// detects the language itself, and nothing else from the prompt, because the model
+	/// takes no free text.
 	/// </summary>
 	internal static string BuildDefinition(string modelId, IReadOnlyList<string> phrases)
 	{
 		var definition = new JsonObject
 		{
+			["profanityFilterMode"] = ProfanityFilterMode,
 			["enhancedMode"] = new JsonObject
 			{
 				["enabled"] = true,
